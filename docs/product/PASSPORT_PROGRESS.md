@@ -1,0 +1,41 @@
+# Gaming Passport · Progresión, comunidad y temporadas
+
+## Permisos y fuentes
+
+El servidor deja desactivados por defecto el directorio, la indexación, el progreso público y la participación social. Un perfil publicado puede compartirse por enlace. La lista y el sitemap requieren un alias y una cuenta seleccionada, verificada, no revocada, con el vínculo vigente y el normalizador esperado. La búsqueda de juegos se limita a títulos de Steam que el propietario hizo públicos. Ocultar la lista retira el progreso público y la participación social. Los bloqueos persisten. La URL pública sigue visible para visitantes anónimos hasta despublicarla.
+
+El cliente no recibe IDs internos en los rankings ni en los datos de otro usuario. La proyección pública de XP requiere lista y consentimiento de progreso. Solo publica nivel, puntuaciones, premios, cosméticos, fechas UTC de los últimos cinco objetivos de participación y temporadas con puesto. La versión privada incluye hasta 100 eventos de historial, misiones y recompensas. El servidor conserva el registro completo. La revocación de un proveedor retira su visibilidad pública y no permite volver a cobrar el mismo hito.
+
+## Economía
+
+| Hito | XP | Elegibilidad |
+| --- | ---: | --- |
+| Crear | 25 | Un Passport del propietario autenticado |
+| Completar | 25 | Alias y biografía no vacíos |
+| Publicar | 50 | Al menos una conexión publicada válida |
+| Verificar | 50 por plataforma | Una sola vez para Steam, osu!, Roblox y Bungie |
+| Registro diario | 10 | Acción explícita y vínculo verificado, una vez por fecha UTC |
+| Semanal | 30 | Tres días distintos desde el lunes UTC |
+| Temporada | 75 | Ocho días distintos del mes UTC y una insignia de ese mes |
+
+Cada 100 XP se sube un nivel. Los umbrales de rango son Rookie 0, Bronze 100, Silver 250, Gold 500, Platinum 900, Diamond 1500, Master 2400, Grandmaster 3600, Legend 5400 e Immortal 8000. Scout requiere 100, Aurora 250, Eclipse y Collector 500, Veteran 1500. Early adopter reconoce a los primeros cien participantes verificados al sincronizar el editor. Founder requiere confirmación independiente de la identidad, el UUID del propietario y un vínculo verificado inmutable. La función restringida no acepta alias ni tiene RPC de cliente. Pendiente hasta corroborar la titularidad. No hay compras de XP ni puntos por compartir, por seguidores o por desafíos.
+
+## Reglas de clasificación
+
+Cada proveedor visible distinto da un punto de conexiones. Los empates comparten puesto y saltan el siguiente. Filtrar no cambia los puestos salvo al pedir explícitamente la clasificación de una plataforma. XP total, semanal y mensual incluyen hitos. La clasificación de temporada solo suma participación del mes, sin ventaja por antigüedad o número de plataformas. Trending usa 168 horas móviles. Rising Stars limita a 720 horas de XP y a los primeros 30 días desde la primera verificación en este sistema. Following incluye a la cuenta propia y sus seguidos elegibles. Popular cuenta seguidores voluntarios con publicación elegible. Ningún puesto es una clasificación oficial de habilidad.
+
+El archivo guarda los meses cerrados en la primera lectura pertinente, con clave única de mes y puestos originales. La participación se registra durante el mes. Una baja posterior oculta al jugador sin recalcular puestos ajenos. Un usuario ve su historial y la tabla pública muestra el mes anterior. No hay procesos periódicos adicionales. País y logros por juego quedan fuera de las puntuaciones al no existir un dato comparable voluntario y autorizado entre proveedores.
+
+## Comunidad y medición
+
+Los desafíos tienen siete días, requieren seguimiento mutuo, preferencias compatibles y confirmación bilateral. No se envían mensajes externos. Se pueden bloquear usuarios y denunciar perfiles. El procedimiento de revisión de denuncias es de operador. Ninguna cantidad de denuncias suspende automáticamente un perfil.
+
+Los contadores son por día y acción. No guardan términos de búsqueda ni alias. La conversión `editor_open` es una apertura de editor de cuenta tras una visita con `?ref=passport` en la misma pestaña dentro de 30 minutos. No mide registros únicos. Las preferencias de privacidad del navegador pueden reducir la medición. En el inicio solo se envían identificadores numéricos del catálogo tras copiar. El recuento por minuto se limita a las 24 horas anteriores. El navegador reduce repeticiones del mismo nombre a una por hora dentro de su sesión. Es una señal orientativa independiente de XP.
+
+## Operación y retorno
+
+Usar únicamente los servicios de producción existentes de TryhardNames. No ejecutar reset, datos de ejemplo ni variables de otros negocios. El historial del panel termina en `20261016071741` y contiene 13 filas. No reproducir migraciones históricas. Las ocho migraciones de diciembre se ordenan por versión, sin inventar la 00400.
+
+`node scripts/prepare-community-sql.mjs` prepara una transacción con ROLLBACK, validaciones de permisos y comprobaciones sin participantes ficticios. No se conecta a la base. Solo después de verificar el resultado, preparar la variante `--commit` con el mismo contenido. Verificar el destino antes de usar el editor. Si se usan herramientas que registran versiones automáticamente, aplicar los archivos originales sin duplicar los registros del historial. La corrección de privilegios limita la ejecución de la actualización a sus roles operativos.
+
+Una validación fallida revierte toda la transacción. Si falla la web después del cambio, restaurar la versión de producción anterior en el mismo proyecto. Conservar datos y preferencias y limitar las nuevas RPC si es necesario. Corregir hacia delante en una migración revisada. No eliminar las tablas ni restaurar permisos generales de actualización.

@@ -9,7 +9,9 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 - Rama local `feature/passport-community` desde `0c3936f`. Dirección de arte y ocho skills en `ebfed15`. Directorio, SEO y clasificaciones iniciales en `a5edafd`.
 - Fases 1 a 3 implementadas localmente. La comprobación SQL previa a la decisión de entorno único cubrió permisos, visibilidad, empate, revocación y sitemap con más de 1000 perfiles en una transacción revertida. Sin datos de prueba en el servicio. Nueva dirección visual en [Discovery](../design/discovery-review/), [Passport](../design/passport-review/) y [rangos](../design/ranks/).
 - Se revisaron los cinco motivos de exclusión en Search Console y las consultas y páginas principales a 90 días. Los dos hosts de clan-name-generator terminaban en 404. Se preparó una redirección a gamer-names. El 404 de un archivo JS con línea y columna no corresponde a una página. No publicar aquí consultas privadas ni identificadores de cuenta.
-- Fases 4 a 7 en desarrollo. Conector Supabase sin permisos sobre el proyecto correcto. Verificar acceso en la consola de producción, historial y compatibilidad antes de cualquier DDL. Sin migraciones ni despliegues de esta entrega confirmados en producción.
+- Las fases 4 a 7 están integradas en el código. Ver [reglas y operación](PASSPORT_PROGRESS.md) y [barrido visual](../design/site-review/README.md).
+- Se verificó el proyecto TryhardNames, rama principal de producción, mediante consultas de lectura en el panel. Hay 13 versiones registradas hasta `20261016071741`. El conector y la CLI no tienen acceso a esa organización. El navegador no permitió abrir el texto local de las migraciones. La base y el despliegue de producción siguen sin cambios.
+- Próxima acción concreta tras habilitar el acceso de Supabase es revisar la validación reversible del esquema, confirmar sus resultados, aplicar las ocho migraciones de diciembre y verificar permisos. Después publicar únicamente en `tryhard-names-web` y comprobar el dominio real, las preferencias voluntarias y Search Console. El último despliegue que se confirmó usaba `a212888`. Evitar la tarea de GitHub que levanta una base temporal.
 
 ## Inventario de las nueve mejoras
 
@@ -21,18 +23,18 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 | Buscador | Implementado | Validar alias, @usuario, filtros combinados, cero coincidencias y paginación con Supabase. |
 | Directorio | Implementado | Comprobar altas recientes, bajas, navegación móvil y enlaces a perfiles reales que dieron su consentimiento. |
 | ProfilePage y Person | Implementado | Validar el JSON-LD en la URL desplegada y su ausencia al retirar el permiso. |
-| Vista previa en Discord | Parcial | Hay metadatos Open Graph de texto. Falta imagen personalizada, alternativa genérica y prueba de vista previa con autorización para compartir. |
+| Vista previa en Discord | Validado localmente | La tarjeta PNG mide 1200 × 630. Comprobar caché y vista externa tras publicar. |
 | Visibilidad individual | Implementado | Verificar las cuatro combinaciones de permisos, sesión ajena, suspensión y retirada del consentimiento. |
-| Perfiles vacíos y spam | Parcial | Se exige una plataforma verificada visible. Faltan controles de abuso del directorio, pruebas de carga y validación del circuito de reportes y moderación. |
+| Perfiles vacíos y spam | Implementado localmente | Confirmar límites, deduplicación y moderación en el servicio. |
 
 ## Fases 1 a 3 · Primera entrega
 
 ### 1. Player Discovery
 
-- [x] Menú Players, enlaces en pie de página y directorio `/players` ordenado por incorporación.
+- [x] Menú Community → Discover Players, enlaces en pie de página y directorio `/players` ordenado por incorporación.
 - [x] Búsqueda por alias o identificador de Passport, filtros de osu!, Roblox, Steam y Bungie, 24 resultados por página.
 - [ ] Probar con más de 24 perfiles. Comprobar que una cuenta revocada, oculta o privada deja de aportar datos. Verificar que se puede denunciar un perfil y que una suspensión lo retira.
-- [ ] Limitar solicitudes abusivas también en el acceso directo a la función de base de datos. Medir latencia con un volumen representativo. La consulta actual procesa la proyección pública de cada participante antes de paginar.
+- [x] Se añadieron límites en la base y una consulta que pagina antes de preparar los datos gráficos. Monitorizar latencia durante el uso real.
 
 ### 2. Passport SEO
 
@@ -49,8 +51,8 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 Con ambos permisos desactivados el enlace público sigue funcionando. Las páginas del directorio pueden mostrar el alias en buscadores aunque la URL individual tenga noindex. Explicarlo en la interfaz antes del lanzamiento. Al despublicar, comprobar HTTP 404, retirada del sitemap y del directorio, y permisos desactivados al volver a publicar.
 
-- [ ] Completar la tarjeta de Discord solo con datos autorizados. Verificar que la imagen y el HTML dejan de exponerlos al retirar permisos. Documentar posibles demoras de cachés externas.
-- [ ] Registrar la línea base de Search Console. La captura histórica muestra 22 indexadas y 16 excluidas. Revisar primero las 5 rastreadas sin indexar y el 404. Confirmar las 7 redirecciones, 2 noindex y 1 canónica alternativa. Contrastar fecha, propiedad y filtros con las 110 URL observadas en el sitemap original.
+- [x] Se comprobó localmente la tarjeta dinámica de Discord y la retirada de sus datos al revocar la autorización. Las copias externas pueden demorar su actualización.
+- [x] Revisadas las cinco causas de exclusión de Search Console, los dos sitemaps históricos y las páginas rastreadas. El sitemap estático actual contiene 110 enlaces.
 - [ ] Tras publicar, revisar ambos sitemaps e inspeccionar `/players`, `/leaderboards` y `/id/thetryhardnames` si su propietario activa el permiso. Comparar consultas, impresiones, clics y páginas de destino a los 7 y 28 días. La inclusión en Google depende del buscador.
 
 ### 3. Leaderboards
@@ -61,13 +63,23 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 ### Evidencia y salida a producción
 
-En local pasaron 199 pruebas web, 4 de renderizado, compilación y lint web. Se probaron el [SQL aislado](../../scripts/test-discovery.sql) con autenticación y proyección simuladas, y la interfaz con cuatro jugadores ficticios en Chrome.
+Última ejecución por suite, con pruebas compartidas entre suites. Web 221, API 109, Passport 123, autenticación 89, SEO 181 y renderizado de compilación 4. Pasaron lint web y build. El analizador PostgreSQL aceptó 142 sentencias y los cuerpos de 17 funciones SQL. Aún faltan validación semántica y ejecución de PL/pgSQL del paquete completo.
+
+| Bloque | Commit local | Estado comprobado |
+| --- | --- | --- |
+| Privacidad, reportes y SEO | `6271026` | Integración local y prueba de proyección previa a la instrucción de entorno único |
+| Arte | `2d5dda5` | 96 recursos en biblioteca, diez rangos y versiones pequeñas, dos recompensas y arte de inicio |
+| Base | `fc80209` | Archivos revisados y sintaxis analizada. Sin aplicar en producción |
+| Progreso, temporadas, comunidad y Share Studio | `1114b3a` | Integrado y verificado con pruebas sin red. Falta sesión con base autorizada |
+| Generador, Explore, selección y web | `c8418dc` | 117 rutas en móvil y escritorio, 237 combinaciones sin desbordamientos de página |
+
+Los registros anteriores con datos sintéticos son evidencia histórica. No ejecutar suites de fixtures en el destino real.
 
 - [ ] Registrar rama y commit, producción de destino, migración aplicada, versión desplegada, fecha y resultados de la matriz. No guardar secretos ni datos privados.
 - [ ] Verificar las rutas de Vercel, los estados 200, 404 y 503, la ausencia de contenido privado en caché y el coste de las consultas. Acordar cómo volver a la versión anterior sin perder preferencias de privacidad.
 - [ ] Publicar primero la migración y después la aplicación. Repetir pruebas anónimas y autenticadas. Registrar versión desplegada e incidencias antes de cerrar las tres fases.
 
-## Fases 4 a 7 · En desarrollo
+## Fases 4 a 7 · Implementadas localmente, pendientes de validación conectada
 
 | Fase | Alcance | Criterio de cierre |
 | --- | --- | --- |
@@ -76,4 +88,4 @@ En local pasaron 199 pruebas web, 4 de renderizado, compilación y lint web. Se 
 | 6. Temporadas | Misiones, recompensas, tablas semanales, mensuales, de temporada, tendencias y nuevos talentos. | Definir ventanas, empates, cierre y archivo. Evaluar filtros por juego, logros autorizados y país declarado voluntariamente. Respetar las reglas de cada proveedor. |
 | 7. Difusión | Tarjetas de logros y posición, enlaces compartibles y desafíos. | Comprobar que compartir es voluntario, que se respetan los permisos y que se pueden medir visitas y altas sin revelar datos privados. |
 
-Medir el producto desde la primera entrega con cifras agregadas de perfiles elegibles, participación voluntaria, búsquedas sin resultados, visitas desde el directorio al perfil y retorno semanal. No se ha confirmado instrumentación para estas métricas.
+Hay contadores agregados de visitas, resultados vacíos, aperturas del editor por referencia y acciones de difusión. Estos datos todavía no existen en producción. La medalla Founder sigue pendiente de confirmar la cuenta legítima por identificadores inmutables.

@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "feature/passport-community": false
+    }
+  },
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "outputDirectory": "apps/web/dist",

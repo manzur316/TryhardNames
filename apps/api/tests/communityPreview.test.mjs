@@ -38,3 +38,49 @@ test('social image is gated on every request, including a previously shared URL'
   status = 503;
   assert.match((await request()).url,/og-image.png$/);
 });
+
+test('public JSON-LD, metadata and markup never include private progress or injected HTML', () => {
+  const shell='<head><title>Old</title><meta name="robots" content="index"></head><div id="root"></div>';
+  const visitor={slug:'alpha',indexable:true,alias:'<A & B>',bio:'</script><img src=x>',progress:{title:'PRIVATE_DATA'}};
+  const html=renderCommunity(shell,'profile',visitor);
+  assert.match(html,/rel="canonical" href="https:\/\/www.tryhardnames.com\/id\/alpha"/);
+  assert.match(html,/<h1>&lt;A &amp; B&gt;<\/h1>/);
+  assert.match(html,/name="twitter:card" content="summary_large_image"/);
+  assert.match(html,/"@type":"ProfilePage"/);
+  assert.match(html,/"@type":"Person"/);
+  assert.doesNotMatch(html,/PRIVATE_DATA|<img src=x>|<title>Old/);
+  const hidden=renderCommunity(shell,'profile',{...visitor,indexable:false});
+  assert.match(hidden,/noindex/);
+  assert.doesNotMatch(hidden,/PRIVATE_DATA|&amp; B|application\/ld\+json|alpha/);
+  assert.match(renderCommunity(shell,'rank',{players:[]},true),/noindex/);
+});
+
+test('canonical redirects, methods and sitemap boundaries fail closed', async t => {
+  const original={ ...process.env };
+  t.after(()=>{ process.env=original; });
+  process.env.VITE_SUPABASE_URL='https://test.invalid';
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY='sb_publishable_fixture';
+  let fail=false;
+  const fetchMock=t.mock.method(globalThis,'fetch', async ()=>fail ? Response.error() : Response.json({total:1001,players:['alpha']}));
+  async function send(query,method='GET'){
+    const res={code:200,headers:{},setHeader(k,v){this.headers[k]=v;},end(content){this.content=content;},
+      status(code){this.code=code;return this;},redirect(code,url){this.code=code;this.url=url;}};
+    await handler({query,method},res);
+    assert.match(res.headers['Cache-Control'],/no-store/);
+    return res;
+  }
+  const redirect=await send({view:'profile',slug:'Alpha'});
+  assert.equal(redirect.code,301);
+  assert.equal(redirect.url,'/id/alpha');
+  assert.equal((await send({view:'profile',slug:['alpha']})).code,404);
+  assert.equal((await send({view:'sitemap'},'POST')).code,405);
+  assert.equal((await send({view:'sitemap',part:'0'})).code,404);
+  assert.equal(fetchMock.mock.calls.length,0);
+  assert.match((await send({view:'sitemap'})).content,/sitemapindex/);
+  assert.match((await send({view:'sitemap',part:'2'})).content,/\/id\/alpha/);
+  assert.equal((await send({view:'sitemap',part:'3'})).code,404);
+  fail=true;
+  const offline=await send({view:'sitemap'});
+  assert.equal(offline.code,503);
+  assert.equal(offline.headers['Retry-After'],'120');
+});
