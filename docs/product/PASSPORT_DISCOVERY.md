@@ -8,6 +8,8 @@ Discover players opens the newest listings at /players. Community links to globa
 
 When the server returns your position, you can compare it with a player on another page or in filtered results. Comparisons use standings on the selected board. Signing out or losing eligibility clears the personal comparison. A successful account link or removal invalidates the old share preview and refreshes your position before you can export a new card.
 
+Signing in from a public Passport returns to that profile. Following a player still requires an explicit action. A Google sign-in or an email confirmation can recover the intended destination from the same tab for 15 minutes. Only a canonical public profile path, the editor or the Following board can be remembered. The registered callback URL stays fixed. The path is consumed once. A missing, expired or invalid destination falls back to the account page.
+
 The Season archive in Leaderboards defaults to the latest closed UTC month. Select any available month or open a ranked season from Passport history. A month without public participants shows an empty table. Search and platform filters preserve the original positions, including gaps after a player withdraws. The current season counts participation XP only. No official game skill is inferred.
 
 ## Visibility
