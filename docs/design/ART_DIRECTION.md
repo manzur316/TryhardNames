@@ -41,6 +41,14 @@ En ambas variantes, la comprobación local de luminancia relativa de los colores
 - **Controles.** Objetivo táctil de 44 × 44 px, espacio de 8 px entre acciones y radio de 6 px. Activado muestra marca y texto. Durante el guardado conservar el ancho y anunciar el resultado. Al deshabilitar, explicar la condición. Un error conserva los valores y ofrece reintento. Si se alcanza el límite de consultas, indicar la espera y evitar reintentos en bucle.
 - **Compartir.** El arte base deja 90 px laterales libres para la composición. Para una URL sin permiso de indexación, usar una imagen genérica sin alias, avatar ni datos de juego. Comprobar también la URL de la imagen tras retirar permisos. No usar perfiles privados como material de ejemplo.
 
+## Marca y acceso desde el inicio
+
+Usar en cabecera y pie el trazado SVG del logotipo TH aportado por el propietario. Conservar la diagonal violeta y la separación entre la T y la H al reducirlo. El icono de pestaña usa la variante oscura. Mantener el cian sobre azul noche y el trazo oscuro en superficies claras.
+
+En la referencia de Explore, el Passport compartía jerarquía con Identity Kit. La navegación anterior requería abrir el menú y la ilustración genérica del documento no mostraba el resultado de elegir un nombre. La nueva pestaña queda siempre visible. Tras el generador, una tarjeta inclinada sobre el horizonte muestra el nombre actual. Los cuatro emblemas ilustran plataformas compatibles sin indicar vínculos comprobados. La acción se sitúa antes de la tarjeta en móvil para que sea visible a 390 × 844. Los controles y el nombre son HTML. El foco o el puntero acerca la tarjeta durante 200 ms si el dispositivo acepta movimiento.
+
+El retrato de 240 px es una versión optimizada del avatar Moonlit de la biblioteca. Se reutilizan el marco Cyber, los emblemas de Discovery y el paisaje de comunidad. La vista conserva texto y enlaces cuando falta una imagen. Las capturas de [escritorio](passport-entry/home-1440.webp), [tableta](passport-entry/home-768.webp) y [móvil](passport-entry/home-390.webp) proceden del paquete compilado sin sesión.
+
 ## Familia de insignias
 
 Propuesta visual para la progresión futura. Las siluetas permiten distinguir niveles en escala de grises. Las reglas de desbloqueo corresponden al producto.
