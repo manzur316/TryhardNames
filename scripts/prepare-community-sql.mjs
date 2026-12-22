@@ -9,7 +9,7 @@ const releasePath='node_modules/tryhardnames-release.txt';
 
 export async function buildTransaction({managed=false}={}){
 const dir='supabase/migrations';
-const files=(await readdir(dir)).filter(f=>f.startsWith('20261222') && f.endsWith('.sql')).sort();
+const files=(await readdir(dir)).filter(f=>/^20261222000[0-8]00_.*\.sql$/.test(f)).sort();
 assert.deepEqual(files.map(f=>f.slice(0,14)),[0,1,2,3,5,6,7,8].map(n=>'20261222000'+n+'00'));
 let sql=`begin;
 set local lock_timeout='2s';
