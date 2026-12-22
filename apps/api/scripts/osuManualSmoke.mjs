@@ -1,4 +1,3 @@
-/* global URL, console, fetch, process */
 import crypto from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

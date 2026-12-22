@@ -1,4 +1,5 @@
 const ID = /^[1-9]\d{0,19}$/;
+// eslint-disable-next-line no-control-regex -- Reject ASCII controls in provider identity fields.
 const text = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v);
 export function persistentBungieSnapshot(profile) {
   if (!profile || !ID.test(profile.accountId) || typeof profile.accountId !== 'string'

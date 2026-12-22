@@ -1,6 +1,7 @@
 import { readSteamSnapshot, steamApi } from './client.js';
 import { persistentSteamSnapshot } from './snapshot.js';
 
+// eslint-disable-next-line no-control-regex -- Strip ASCII controls from provider achievement labels.
 const text = (value, max) => typeof value === 'string' ? value.replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, max) : '';
 export function achievementIcon(value) {
   try {
