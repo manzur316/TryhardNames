@@ -68,7 +68,7 @@ const oldEnv = process.env;
 process.env = { ...oldEnv, VITE_SUPABASE_URL:'https://local.invalid', VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_mock' };
 let calls = 0;
 
-async function request(path, data, status = 200, { upstream = 200, method = 'GET', rpc = true } = {}) {
+async function request(path, data, status = 200, { upstream = 200, method = 'GET', rpc = true, filters = {} } = {}) {
   const query = queryFor(path);
   let received;
   globalThis.fetch = async (url, options) => {
@@ -90,7 +90,7 @@ async function request(path, data, status = 200, { upstream = 200, method = 'GET
     assert.equal(received.options.method,'POST');
     assert.equal(received.options.headers.apikey,'sb_publishable_mock');
     assert.deepEqual(JSON.parse(received.options.body), {
-      mode:query.view === 'card' ? 'profile' : query.view, term:query.slug || '', page_no:Number(query.part || 1)-1,
+      mode:query.view === 'card' ? 'profile' : query.view, term:query.slug || '', page_no:Number(query.part || 1)-1, ...filters,
     });
   } else assert.equal(received,undefined);
   calls++;
@@ -141,11 +141,23 @@ try {
     assert.deepEqual(list.canonical,[origin+path]);
     assert.deepEqual(nodes(list.doc,'a').map(a=>[attr(a,'href'),text(a)]),[[url,profile.alias]]);
     assert.deepEqual(list.meta('robots'),['index, follow']);
-    const filtered = html(await request(path+'?q=mock',listing));
+    const filtered = html(await request(path+'?q=mock',listing,200,{ filters: { term: 'mock' } }));
     assert.deepEqual(filtered.canonical,list.canonical);
     assert.deepEqual(filtered.meta('robots'),['noindex, nofollow']);
   }
 
+  const noMatches = await request('/players?q=%40Nobody&platform=steam&page=2',{players:[]},200,
+    { filters:{ term:'Nobody', platform:'steam',page_no:1 } });
+  assert.match(noMatches.body,/No players found/);
+  assert.doesNotMatch(noMatches.body,/mock-hero/);
+  const xp = await request('/leaderboards?board=xp',{players:[{...profile,providers:['osu'],score:320,rank:1}]},200,
+    { filters:{mode:'xp'} });
+  assert.match(xp.body,/320 XP/);
+  assert.doesNotMatch(xp.body,/1 platform/);
+  await request('/players?tab=featured&search=games&q=Space',{players:[]},200,
+    { filters:{mode:'featured',term:'game:Space'} });
+  await request('/leaderboards?scope=platform&platform=osu',{players:[]},200,
+    { filters:{mode:'platform_rank',platform:'osu'} });
   const site = '/passport-sitemap.xml';
   const page = {total:1001,players:['mock-hero','bad/slug',null]};
   const index = await request(site,page);

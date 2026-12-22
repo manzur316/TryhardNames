@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { boards, readFilters, scoreLabel } from '../../../web/src/pages/discovery.js';
 import { communityMeta, profileSchema } from '../../../web/src/seo/community.js';
 import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../../../web/src/seo/constants.js';
 
@@ -7,14 +8,14 @@ const slugPattern = /^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$/;
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-async function discover(mode, term, page) {
+async function discover(mode, term, page, platform) {
   const key = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   if (!key) throw new Error('Missing public configuration');
   const url = new URL('/rest/v1/rpc/discover_players', process.env.VITE_SUPABASE_URL);
   const response = await fetch(url, {
     method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json',
       ...(key.startsWith('eyJ') ? { Authorization: 'Bearer ' + key } : {}) },
-    body: JSON.stringify({ mode, term, page_no: page }), signal: AbortSignal.timeout(6000),
+    body: JSON.stringify({ mode, term, page_no: page, platform: platform || undefined }), signal: AbortSignal.timeout(6000),
   });
   if (!response.ok) throw Object.assign(new Error('Discovery unavailable'), { status: response.status });
   return response.json();
@@ -34,7 +35,7 @@ export function sitemap(data, part) {
   return '<?xml version="1.0" encoding="UTF-8"?><' + tag + ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries.join('') + '</' + tag + '>';
 }
 
-export function renderCommunity(shell, view, data, filtered = false) {
+export function renderCommunity(shell, view, data, filtered = false, mode = view) {
   const profile = view === 'profile';
   const visible = profile ? data?.indexable === true : !!data;
   const meta = visible ? communityMeta(view, data) : { title: 'Gaming Passport | TryhardNames', description: 'Gaming Passport' };
@@ -61,9 +62,16 @@ export function renderCommunity(shell, view, data, filtered = false) {
       head += '<script data-react-helmet="true" type="application/ld+json">' + JSON.stringify(schema).replaceAll('<', '\\u003c') + '</script>';
       body = '<h1>' + escape(data.alias || data.slug) + '</h1><p>@' + escape(data.slug) + '</p><p>' + escape(data.bio || '') + '</p>';
     } else {
-      body = '<h1>' + meta.title.split(' | ')[0] + '</h1><p>' + meta.description + '</p><ul>' +
-        data.players.filter(p => typeof p?.slug === 'string' && slugPattern.test(p.slug) && Array.isArray(p.providers)).map(p => '<li><a href="/id/' + p.slug + '">' +
-          escape(p.alias || p.slug) + '</a> · ' + p.providers.length + ' verified platforms</li>').join('') + '</ul>';
+      const board = view === 'rank' && mode !== 'rank' && boards.get(mode);
+      const players = data.players.filter(p => typeof p?.slug === 'string' && slugPattern.test(p.slug) && Array.isArray(p.providers));
+      const rows = players.map(p => {
+        const { score, unit } = scoreLabel(view === 'recent' ? 'rank' : mode, p);
+        const place = view === 'rank' && Number.isSafeInteger(p.rank) ? '#' + p.rank + ' ' : '';
+        return '<li>' + place + '<a href="/id/' + p.slug + '">' + escape(p.alias || p.slug) + '</a> · ' + score + ' ' + unit + '</li>';
+      });
+      const empty = mode === 'following' ? 'Sign in to see players you follow.' : 'No players found.';
+      body = '<h1>' + escape(board ? board[0] : meta.title.split(' | ')[0]) + '</h1><p>' + escape(board ? board[1] : meta.description) + '</p>' +
+        (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<p>' + empty + '</p>');
     }
   }
   return shell.replace(/<title>.*?<\/title>|<meta [^>]*name="(?:description|robots)"[^>]*>/g, '')
@@ -87,10 +95,22 @@ export default async function handler(req, res) {
   if (!['sitemap','profile','recent','rank','card'].includes(view) ||
       ((view === 'profile' || card) && (typeof slug !== 'string' || !slugPattern.test(slug))) ||
       (view === 'sitemap' && part !== undefined && (typeof part !== 'string' || !/^[1-9][0-9]{0,4}$/.test(part)))) return res.status(404).end();
+  const listing = view === 'recent' || view === 'rank';
+  const params = new URLSearchParams();
+  if (listing) {
+    for (const key of ['q','platform','page','tab','scope','search','board']) {
+      const value = req.query[key];
+      if (typeof value === 'string') params.set(key, value);
+      else if (Array.isArray(value) && typeof value[0] === 'string') params.set(key, value[0]);
+    }
+  }
+  const filters = listing && readFilters(view === 'recent', params);
   let data;
   let status = 200;
   try {
-    data = await discover(card ? 'profile' : view, card || view === 'profile' ? slug : '', view === 'sitemap' && part ? Number(part)-1 : 0);
+    data = filters
+      ? await discover(filters.mode, filters.term, filters.page, filters.platform)
+      : await discover(card ? 'profile' : view, card || view === 'profile' ? slug : '', view === 'sitemap' && part ? Number(part)-1 : 0);
     if (card) {
       res.setHeader('X-Robots-Tag', 'noindex');
       if (data?.indexable !== true || data.slug !== slug) return res.status(404).end();
@@ -125,5 +145,5 @@ export default async function handler(req, res) {
   const shell = await readFile(join(process.cwd(), 'apps/web/dist/_app.html'), 'utf8');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   const filtered = view !== 'profile' && ['q','platform','page','tab','scope','game','search','board'].some(key => !!req.query[key]);
-  res.status(status).end(headOnly ? undefined : renderCommunity(shell, view, data, filtered));
+  res.status(status).end(headOnly ? undefined : renderCommunity(shell, view, data, filtered, filters?.mode));
 }
