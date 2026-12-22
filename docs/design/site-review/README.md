@@ -8,6 +8,8 @@ Los ocho nombres de la selección ya existían en el producto. La etiqueta de te
 
 Se comprobó la compilación en Chrome con todas las solicitudes interceptadas en memoria. No hay un servidor ni cuentas de ensayo. Los datos públicos de los 110 enlaces del sitemap y las rutas adicionales se recorrieron a 390 y 1440 px. El inicio se revisó también a 320, 768 y 1586 px. El registro de 237 combinaciones incluye encabezados, desbordamiento horizontal y errores de JavaScript. Las acciones cubren copiar, cambiar números, generar diez nombres y comprobar el menú de Stylish Text. Los carruseles horizontales se evalúan por su contenedor desplazable.
 
-Se corrigió una clase compartida entre la cabecera y Stylish Text y se evitó que el marcador flotante cubriera el inicio. Se conservó el acceso por la barra de navegación. La revisión offline no acredita sesiones reales, rendimiento en campo ni publicación.
+Se corrigió una clase compartida entre la cabecera y Stylish Text y se evitó que el marcador flotante cubriera el inicio. Se conservó el acceso por la barra de navegación. También se comprobó el flujo desde el inicio hasta el campo de alias, el cierre del menú con Escape, la creación y eliminación de un favorito y el cambio de tema en cinco anchos. Se retiró la transición de fondo que dejaba el texto oscuro sobre el fondo anterior durante el cambio. [Tema claro de escritorio](light-1440.png) · [Tema claro de móvil](light-390.png). Para repetir estos pasos se usa la opción `--interactions`.
+
+La revisión offline no acredita sesiones reales, rendimiento en campo ni publicación.
 
 Para reproducir después de compilar, ejecutar `node scripts/design/site-offline.mjs <URL-del-módulo-playwright-core> --all` con Chrome instalado. El repositorio no requiere Playwright para la compilación normal.

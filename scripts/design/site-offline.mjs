@@ -79,6 +79,32 @@ try {
           await page.locator('.tn-generator-hero .tn-copy').first().click();
           assert.ok((await page.evaluate(()=>navigator.clipboard.readText())).length>1);
           assert.equal(await page.locator('.tn-explore a').count(),19);
+          assert.equal(await page.locator('.tn-more li').count(),9);
+          if(process.argv.includes('--interactions')) {
+            const save = page.locator('.tn-caption .tn-save');
+            await save.click();
+            await page.locator('.tn-caption [aria-pressed=true]').waitFor();
+            await save.click();
+            await page.locator('.tn-caption [aria-pressed=false]').waitFor();
+            await page.locator('.tn-buttons button').first().click();
+            assert.equal(await page.locator('.tn-more li').count(),0);
+            const appearance=page.getByRole('button',{name:'Toggle dark mode'});
+            await appearance.click();
+            await page.locator('html:not(.dark)').waitFor();
+            await page.evaluate(()=>window.scrollTo(0,0));
+            const light=await page.locator('.tn-site').evaluate(el=>getComputedStyle(el).backgroundColor);
+            assert.equal(light,'rgb(239, 248, 251)');
+            if(width===390 || width===1440) await page.screenshot({path:resolve(out,'light-'+width+'.png')});
+            await appearance.click();
+            await page.locator('html.dark').waitFor();
+            const menu=page.getByRole('button',{name:'Community and more'});
+            await menu.click();
+            await page.locator('#tn-explore a[href="/players"]').waitFor();
+            await page.keyboard.press('Escape');
+            await page.locator('#tn-explore').waitFor({state:'hidden'});
+            await page.locator('.ex-identity').click();
+            await page.locator('#gp-alias:focus').waitFor();
+          }
         }else if(samples.has(path)){
           if(path==='/stylish-text-generator'){
             const menu=page.locator('.tn-actions details summary').first();
