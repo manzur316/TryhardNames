@@ -1,0 +1,43 @@
+.gp-publication-dialog .gp-withdraw-trigger,
+.gp-withdraw .gp-button {
+  --gp-line: #818ca6;
+  --gp-input: #282940;
+  --gp-accent: #80dce7;
+  background: #191f32;
+  color: #f1f3f4;
+  min-height: 44px;
+  margin: 0;
+}
+.gp-withdraw-trigger { justify-self: start; }
+.gp-publish-fields:not([hidden]) { display: contents; }
+.gp-publish-fields > p { color: #c2c9ce; line-height: 1.6; font-size: 14px; }
+.gp-publication-dialog.gp-withdraw {
+  width: min(496px, calc(100vw - 32px));
+  overscroll-behavior: contain;
+}
+.gp-withdraw-effects {
+  display: grid;
+  gap: 14px;
+  color: #cbd2df;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.gp-withdraw-effects p:nth-child(2) {
+  background: #261e26;
+  color: #ffcfb5;
+  border-left: 3px solid #e29c77;
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+.gp-withdraw .gp-withdraw-yes {
+  background: #30212b;
+  border-color: #c78d78;
+  color: #ffcdac;
+}
+.gp-withdraw .gp-button:disabled { opacity: .7; }
+@media (max-width: 480px) {
+  .gp-publication-dialog.gp-withdraw { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-publication-dialog.gp-withdraw[data-state] { animation: none; }
+}
