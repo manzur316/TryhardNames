@@ -6,6 +6,8 @@ Gaming Passport has a direct tab in the main navigation. Its short label is Pass
 
 Discover players opens the newest listings at /players. Community links to global standings at /leaderboards. Search accepts an alias or @handle. Each distinct visible verified provider counts once. Equal scores share a position, so scores 4, 4, 3 rank 1, 1, 3. Filters preserve global positions. The signed-in player's rank is independent of pagination. This measures verified connections only.
 
+When the server returns your position, you can compare it with a player on another page or in filtered results. Comparisons use standings on the selected board. Signing out or losing eligibility clears the personal comparison. A successful account link or removal invalidates the old share preview and refreshes your position before you can export a new card.
+
 The Season archive in Leaderboards defaults to the latest closed UTC month. Select any available month or open a ranked season from Passport history. A month without public participants shows an empty table. Search and platform filters preserve the original positions, including gaps after a player withdraws. The current season counts participation XP only. No official game skill is inferred.
 
 ## Visibility
@@ -16,6 +18,8 @@ Publish a Passport with at least one visible verified account. Open Public profi
 - Search indexing adds the individual URL to /passport-sitemap.xml and allows a profile HTML preview with structured data. The social image is a 1200 × 630 PNG using the public alias or handle, verified provider count and shared artwork. The service checks visibility on every request. It caches only the background in memory. External services may retain prior copies. Search engines decide when to crawl, display or remove results.
 - With both off, the shared link still works. Unpublish to disable the link and clear both preferences. Suspension, ownership changes and slug changes also clear them.
 - Listings and individual previews use the existing publication projection. Revoking the final visible account removes eligibility. Reconnecting a visible account may restore eligibility if preferences remain on.
+- A listing can use the public Moonlit portrait and its automatic frame. The directory receives a boolean for that choice. It does not need the private editor scene. An approved avatar takes priority over the default portrait.
+- Make private asks for confirmation with Keep public focused. Withdrawing permanently removes global rank history, follows, followers, alerts and challenges. Linked accounts, earned XP and blocks remain. Press Escape to cancel before confirming.
 
 ## Release checks
 

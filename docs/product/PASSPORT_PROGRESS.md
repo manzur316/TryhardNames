@@ -42,7 +42,17 @@ País y logros por juego quedan fuera de las puntuaciones al no existir un dato 
 
 Los desafíos tienen siete días, requieren seguimiento mutuo, preferencias compatibles y confirmación bilateral. No se envían mensajes externos. Se pueden bloquear usuarios y denunciar perfiles. El procedimiento de revisión de denuncias es de operador. Ninguna cantidad de denuncias suspende automáticamente un perfil.
 
-Los contadores son por día y acción. No guardan términos de búsqueda ni alias. La conversión `editor_open` es una apertura de editor de cuenta tras una visita con `?ref=passport` en la misma pestaña dentro de 30 minutos. No mide registros únicos. Las preferencias de privacidad del navegador pueden reducir la medición. En el inicio solo se envían identificadores numéricos del catálogo tras copiar. El recuento por minuto se limita a las 24 horas anteriores. El navegador reduce repeticiones del mismo nombre a una por hora dentro de su sesión. Es una señal orientativa independiente de XP.
+Los contadores son por día y acción. No guardan términos de búsqueda ni alias. La conversión `editor_open` es una apertura de editor de cuenta tras una visita con `?ref=passport` en la misma pestaña dentro de 30 minutos. No mide registros únicos. Las preferencias de privacidad del navegador pueden reducir la medición. Para las tendencias de nombres del inicio, la acción de copiar solo envía identificadores numéricos del catálogo. El recuento por minuto se limita a las 24 horas anteriores. El navegador reduce repeticiones del mismo nombre a una por hora dentro de su sesión. Es una señal orientativa independiente de XP.
+
+### Cómo medir el acceso desde el inicio
+
+Ejecutar [el informe de crecimiento](../../scripts/check-passport-growth.sql) con acceso administrativo de lectura. La tabla privada agrupa por día UTC y acción. El cuerpo de la llamada contiene únicamente el nombre del evento. El cliente respeta Do Not Track y Global Privacy Control. No se necesitan un identificador de visitante, el alias ni parámetros en el enlace.
+
+- `home_passport_seen` cuenta una vista cuando al menos la mitad del área de botones lleva 750 ms seguidos visible en una pestaña activa o se usa antes uno de los dos enlaces. Regenerar el nombre no vuelve a contar. Volver al inicio puede generar otra vista.
+- `home_passport_open` y `nav_passport_open` se cuentan en el editor al consumir el origen del acceso en la misma pestaña. `home_players_open` cuenta el clic normal en Discover players.
+- `home_alias_used` cuenta aceptar la sugerencia del inicio. La acción modifica el borrador y no implica que se haya guardado, publicado o creado una cuenta.
+
+Leer por separado las aperturas por 100 vistas y las aceptaciones por 100 aperturas. El valor queda vacío cuando falta el denominador. Son cocientes entre totales, sin deduplicación por persona ni atribución individual. Pueden influir el cambio de día, los bloqueos del navegador y los límites de solicitudes. El día de lanzamiento fue parcial. A partir del 23 de diciembre se incluyen los días UTC completos en las ventanas, que alcanzan 7 y 28 días el 30 de diciembre de 2026 y el 20 de enero de 2027. Comprobar `days_covered` antes de comparar.
 
 ## Tarjetas para compartir
 
@@ -56,7 +66,11 @@ Para repetir las pruebas aisladas, ejecutar `node apps/web/tests/gaming-passport
 
 ## Operación y retorno
 
-**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. El cambio de archivo de temporadas `20261223000200_community_season_archive.sql` se registró como `20261222053711`. El archivo local `20261222140905_independent_discovery_preferences.sql` se registró como `20261222141716`. Son 17 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. El cambio de archivo de temporadas `20261223000200_community_season_archive.sql` se registró como `20261222053711`. El archivo local `20261222140905_independent_discovery_preferences.sql` se registró como `20261222141716`. Los archivos `20261222143501_passport_entry_metrics.sql` y `20261222143506_directory_moonlit_portrait.sql` forman la versión gestionada `20261222144151 passport_entry_metrics_and_directory_portrait`. Son 18 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+
+### Accesos y retrato · 22 de diciembre de 2026
+
+`scripts/prepare-passport-entry-sql.mjs` comprobó las 17 versiones anteriores y el contenido inicial de las dos funciones. El ensayo con reversión Z0002 y la instalación usaron el mismo paquete SHA-256 `e6c78ba402726461e5e6cbff43437045a77270f47ed4d03f1174c375c0784a54`. Los cuatro eventos no válidos y las cuatro acciones de propietario sin sesión se rechazaron. Se comprobaron RLS, permisos y la proyección booleana de Moonlit. No se cargaron eventos de ejemplo. El cambio es compatible con la web `c844db2`. Para revertir la interfaz, volver a esa versión y conservar los datos y las migraciones. Si hay que corregir una función, aplicar una revisión incremental.
 
 ### Permisos independientes · 22 de diciembre de 2026
 
