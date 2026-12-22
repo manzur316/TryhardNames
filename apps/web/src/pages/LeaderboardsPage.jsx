@@ -110,7 +110,7 @@ function SingleResult({ player, directory, mode, showJoin }) {
           <Portrait player={player}/>
           <Identity player={player}/>
           <PlatformList player={player}/>
-          {!directory && <span className="dc-place">
+          {!directory && <span className="dc-place" data-podium={player.rank <= 3 ? player.rank : undefined}>
             {player.rank <= 3 && <Emblem aria-hidden="true" size={26}/>}
             <strong>#{player.rank}</strong>
             <span>{score} {unit}</span>

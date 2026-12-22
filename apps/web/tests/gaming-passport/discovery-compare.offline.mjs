@@ -34,6 +34,7 @@ const { outputFiles } = await build({
         return { client:{ rpc:async(name,{term,page_no}) => {
           if (name !== 'discover_players') throw Error(name);
           const found = players.filter(p => p.slug.includes(term) && p.slug !== window.withdrawn);
+          if (found.length === 1 && window.singleRank) found[0] = {...found[0],rank:window.singleRank};
           return {data:{players:found.slice(page_no*24,page_no*24+24), total:found.length, me:window.me}};
         }} };
       }
@@ -99,6 +100,19 @@ try {
     await refresh({me:{slug:'pilot-1',rank:26}});
     await page.getByText('Tied at #26').waitFor();
     await checkLayout('tie');
+    const place = page.locator('.dc-place');
+    assert.equal(await place.getAttribute('data-podium'),null);
+    assert.equal(await place.locator('svg').count(),0);
+    const colors = new Set([await place.evaluate(el => getComputedStyle(el).color)]);
+    for (const rank of [1,2,3]) {
+      await refresh({singleRank:rank});
+      await place.getByText('#'+rank,{exact:true}).waitFor();
+      assert.equal(await place.getAttribute('data-podium'),String(rank));
+      assert.equal(await place.locator('svg').count(),1);
+      colors.add(await place.evaluate(el => getComputedStyle(el).color));
+      await checkLayout('podium-'+rank);
+    }
+    assert.equal(colors.size,4);
     await refresh({me:null});
     await page.locator('.dc-me').waitFor({state:'detached'});
     assert.equal(await page.locator('.dc-comparison').count(),0);
