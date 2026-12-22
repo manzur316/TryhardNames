@@ -1,0 +1,60 @@
+.social-panel {
+  --sp-line:#364050;
+  --sp-text:#f1f2f5;
+  --sp-muted:#c1c9d6;
+  --sp-focus:#80dce7;
+  margin:16px auto; width:100%; max-width:1440px; min-width:0;
+  padding:16px 22px; border:1px solid var(--sp-line); border-left:3px solid var(--sp-focus);
+  border-radius:10px; background:linear-gradient(105deg,#10141e 30%,#17172a 100%);
+  color:var(--sp-text); font:500 1rem/1.45 Rajdhani,system-ui,sans-serif;
+  overflow-wrap:anywhere; letter-spacing:normal; color-scheme:dark;
+}
+.social-panel fieldset { min-width:0; display:grid; gap:12px; margin-top:12px; }
+.social-panel :is(button,summary,a,label) {
+  display:inline-flex; gap:8px; align-items:center; min-height:44px; font:inherit;
+  cursor:pointer; font-weight:600;
+}
+.social-panel :is(summary,a) { color:var(--sp-focus); }
+.social-panel a:hover { text-decoration:underline; }
+.social-panel summary::marker { content:''; }
+.social-panel :focus-visible { outline:3px solid var(--sp-focus); outline-offset:3px; }
+.social-panel button {
+  padding:6px 13px; border:1px solid #798393; border-radius:6px;
+  color:var(--sp-text); background:#161c29; width:fit-content;
+}
+.social-panel button:hover { border-color:var(--sp-focus); }
+.social-panel button:disabled { cursor:default; opacity:.6; }
+.social-panel .social-primary { background:#7250be; color:white; border-color:#b69aff; }
+.social-panel .social-primary:hover { background:#7953c4; }
+.social-panel :is(p,small) { color:var(--sp-muted); max-width:72ch; }
+.social-panel .social-heading, .social-panel .social-actions, .social-panel .social-tabs,
+.social-panel .social-join, .social-panel .social-confirm, .social-panel .social-people li {
+  display:flex; align-items:center; flex-wrap:wrap; gap:10px;
+}
+.social-heading > strong, .social-challenge > strong {
+  display:inline-flex; align-items:center; gap:10px; font-size:1.2rem; margin-right:auto;
+}
+.social-heading > strong svg { color:var(--sp-focus); }
+.social-panel .social-tabs button { text-transform:capitalize; }
+.social-panel .social-tabs button[aria-pressed="true"] { border-color:var(--sp-focus); color:var(--sp-focus); background:#153039; }
+.social-panel .social-people li { border-top:1px solid var(--sp-line); padding:6px 0; justify-content:space-between; }
+.social-people small { display:block; font-size:.9rem; }
+.social-panel .social-prefs label { display:flex; gap:12px; }
+.social-panel .social-prefs input { flex:none; width:18px; height:18px; accent-color:#7250be; }
+.social-platforms { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.social-platforms > div { border-top:1px solid var(--sp-line); padding-top:10px; }
+.social-platforms span { display:flex; align-items:center; gap:6px; margin:6px 0; }
+.social-challenge {
+  padding:16px; border-radius:8px; border:1px solid #5b506f;
+  background:linear-gradient(90deg,#101421 12%,#101421cb 100%), url('/passport/discovery-compass.webp') center right / auto 100% no-repeat;
+}
+.social-challenge > strong { color:#edc77c; }
+.social-challenge .social-actions:not(:empty) { margin-top:12px; }
+.social-panel .social-confirm { padding:8px; border:1px solid #a78bfa; border-radius:6px; }
+@media (max-width:520px) {
+  .social-panel { padding:12px; }
+  .social-panel button { padding-inline:9px; }
+  .social-panel .social-tabs { gap:6px; }
+  .social-panel .social-heading { gap:6px; }
+  .social-platforms { grid-template-columns:minmax(0,1fr); }
+}

@@ -19,12 +19,13 @@ const games = {
   steam: { name: 'Steam', art: '/passport/backgrounds/neon-gateway.webp' },
 };
 
-export default function PublicPassportProfile({ passport }) {
+export default function PublicPassportProfile({ passport, community, progress }) {
   return <div className="gp-profile-presentation">
-    <PassportIdentityScene alias={passport.alias} avatarUrl={passport.avatarUrl} bio={passport.bio} scene={passport.scene}
-      slug={passport.slug} updatedAt={passport.updatedAt} isPublished publicPresentation gameHighlights={publicGameHighlights(passport.games)} />
+    <PassportIdentityScene key={passport.slug} progress={progress?.shared === true ? progress : null}
+      alias={passport.alias} avatarUrl={passport.avatarUrl} bio={passport.bio} scene={passport.scene}
+      slug={passport.slug} updatedAt={passport.updatedAt} isPublished publicPresentation community={community} gameHighlights={publicGameHighlights(passport.games)} />
     {passport.games.length > 0 && <section className="gp-public-content" id="gp-linked-games" tabIndex={-1}>
-      <div className="gp-profile-games-heading"><h2><Gamepad2 size={23} aria-hidden="true" />Linked games</h2>
+      <div className="gp-profile-games-heading"><h2><Gamepad2 size={23} aria-hidden="true" />Account details</h2>
         <span>{passport.games.length} verified {passport.games.length === 1 ? 'account' : 'accounts'}</span></div>
       <div className="gp-profile-games">{passport.games.map((game, index) => <PublicGameCard game={game} index={index} key={`${game.provider}-${index}`} />)}</div>
     </section>}
@@ -39,7 +40,7 @@ function PublicGameCard({ game, index }) {
   const activity = game.provider === 'steam' ? game.stats : null;
   const identityOnly = game.provider === 'bungie' || (game.provider === 'steam' && !activity);
   const timestamp = identityOnly ? game.verifiedAt : game.updatedAt;
-  return <article className="gp-profile-game" id={`gp-public-game-${index}`} tabIndex={-1} data-provider={game.provider} aria-labelledby={heading}>
+  return <article className="gp-profile-game" id={`gp-public-game-${index}`} tabIndex={-1} data-provider={game.provider} data-expanded={Boolean(stats.length || activity)} aria-labelledby={heading}>
     <img className="gp-profile-game-art" src={presentation.art} alt="" loading="lazy" width="1280" height="720" />
     <div className="gp-profile-game-body">
       <GameLogo game={presentation.name} className="gp-profile-game-badge" />
@@ -52,7 +53,7 @@ function PublicGameCard({ game, index }) {
       {stats.length > 0 ? <dl className="gp-profile-game-stats">{stats.map(([key, label, unit]) => <div key={key}>
         <dt>{key === 'medals' && <Trophy size={13} aria-hidden="true" />}{label}</dt>
         <dd>{key.endsWith('Rank') ? '#' : ''}{number.format(game.stats[key])}{unit && <span>{unit}</span>}</dd>
-      </div>)}</dl> : <div className="gp-profile-identity-only"><ShieldCheck size={22} aria-hidden="true" /><span>Verified account</span></div>}
+      </div>)}</dl> : null}
     </div>
     {activity && <section className="gp-profile-steam-activity" aria-label="Shared Steam activity">
       <div className="gp-profile-steam-summary"><h4>Games &amp; achievements</h4>
@@ -62,7 +63,7 @@ function PublicGameCard({ game, index }) {
           : <SteamLibrary library={activity.library} achievements={activity.achievements} />}
     </section>}
     <footer className="gp-profile-game-footer" data-stale={game.stale}>
-      <span><Clock3 size={13} aria-hidden="true" />{game.stale ? 'Snapshot needs updating' : 'Account verified'}</span>
+      <span><Clock3 size={13} aria-hidden="true" />{game.stale ? 'Snapshot needs updating' : 'Account snapshot'}</span>
       {timestamp && <time dateTime={timestamp}>
         {identityOnly ? 'Verified' : 'Updated'} {new Date(timestamp).toLocaleDateString('en', {dateStyle:'medium', timeZone:'UTC'})}</time>}
     </footer>

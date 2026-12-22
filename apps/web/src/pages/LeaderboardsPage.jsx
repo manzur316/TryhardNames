@@ -1,121 +1,241 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Search, ShieldCheck, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, ChevronLeft, ChevronRight, Crown, Gamepad2, Gem, Medal, Orbit, Search, Trophy, Users, Sparkles } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
-import { PUBLIC_PROVIDER_NAMES } from '@/gaming-passport/data/publicPassportV2.js';
+import { PUBLIC_PROVIDER_NAMES as platforms } from '@/gaming-passport/data/publicPassportV2.js';
+import { resolveAvatarFrame } from '@/gaming-passport/data/avatarFrames.js';
+import { resolveProfileBackground } from '@/gaming-passport/data/profileBackgrounds.js';
 import { communityMeta } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
+import { boards, compareRanks, distinctions, readFilters, publicAvatar, pageSize, scoreLabel } from './discovery.js';
+import { recordEvent } from '@/community/metrics.js';
+import './discovery.css';
 
-const button = 'rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/10 disabled:opacity-40';
-const pageSize = 24;
+function usePlayers({ mode, platform, term, page }, user, retry) {
+  const [result, setResult] = useState(null);
+  const key = JSON.stringify([mode, term, platform, page, user, retry]);
+  useEffect(() => {
+    if (mode === 'following' && !user) return;
+    let active = true;
+    let pending = false;
+    let measured = false;
+    const load = async () => {
+      if (pending || document.hidden) return;
+      pending = true;
+      try {
+        const { client } = await getSupabaseRuntime();
+        if (!active) return;
+        const { data, error } = await client.rpc('discover_players', {
+          mode, term, platform, page_no: page,
+        });
+        if (!active) return;
+        if (error || !Array.isArray(data?.players)) {
+          setResult({ key, error: true, limited: error?.code === 'PT429' });
+        } else {
+          if (!measured && term && data.total === 0 && page === 0) recordEvent('empty_search');
+          measured = true;
+          setResult({ ...data, key });
+        }
+      } catch {
+        if (active) setResult({ key, error: true });
+      } finally { pending = false; }
+    };
+    const timer = setTimeout(load, term ? 250 : 0);
+    const refresh = setInterval(load, 60000);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      clearInterval(refresh);
+      document.removeEventListener('visibilitychange', load);
+    };
+  }, [key, mode, term, platform, page, user]);
+  return result?.key === key ? result : null;
+}
+
+function Portrait({ player }) {
+  const src = publicAvatar(player.avatarUrl);
+  const [failed, setFailed] = useState(null);
+  const frame = distinctions(player).frame
+    ? { size:74, top:12.7, src:'/passport/rewards/frame_aurora.webp' }
+    : resolveAvatarFrame(player.avatarFrameId);
+  const tint = [...player.slug].reduce((total, c) => total + c.codePointAt(0), 0) % 360;
+  const crop = frame.src ? { width: frame.size + '%', top: frame.top + '%', left: (100-frame.size)/2 + '%' } : {};
+  return <span className="dc-portrait" aria-hidden="true" style={{ '--tint': tint }}>
+    <span className="dc-face" style={crop}>
+      {src && src !== failed ? <img loading="lazy" decoding="async" alt="" referrerPolicy="no-referrer" src={src} onError={() => setFailed(src)} />
+        : <span>{Array.from(player.alias || player.slug)[0]}</span>}
+    </span>
+    {frame.src && <img className="dc-ornament" loading="lazy" decoding="async" alt="" src={frame.id ? '/passport/discovery/frame-' + frame.id + '.webp' : frame.src}/>}
+  </span>;
+}
+
+function PlatformList({ player }) {
+  return <span className="dc-providers">
+    {player.providers.map(id => <span key={id}>
+      <img loading="lazy" decoding="async" src={'/passport/discovery/game-badges-' + id + '.webp'} width="21" height="21" alt=""/>
+      {platforms[id]}
+    </span>)}
+  </span>;
+}
+
+const badgeArt = { founder: [Crown,'Founder'], early_adopter: [Orbit,'Early adopter'], collector: [Gem,'Collector'] };
+function Identity({ player }) {
+  const { rank, badges } = distinctions(player);
+  return <span className="dc-name">
+    <strong title={player.alias}><bdi>{player.alias || player.slug}</bdi></strong>
+    <span>@{player.slug}</span>
+    {(rank || badges.length > 0) && <span className="dc-awards">
+      {rank && <span title={'Passport rank · ' + rank}>
+        <img src={'/passport/ranks/' + rank + '.small.webp'} width="24" height="24" loading="lazy" alt=""/>
+        <span className="sr-only">Passport rank </span>{rank}
+      </span>}
+      {badges.map(id => {
+        const [Icon, label] = badgeArt[id];
+        return <span key={id} title={label}><Icon size={16} aria-hidden="true"/><span className="sr-only">{label}</span></span>;
+      })}
+    </span>}
+  </span>;
+}
+
+function PlayerCard({ player }) {
+  const scene = resolveProfileBackground(player.backgroundId);
+  const cover = distinctions(player).background ? '/passport/rewards/background_eclipse.webp'
+    : scene.id === 'default' ? '/passport/discovery/citadel.webp' : scene.thumbnail;
+  return <Link className="dc-card" state={{ fromPlayers: true }} to={'/id/' + player.slug}>
+    <img className="dc-cover" loading="lazy" decoding="async" src={cover} alt=""/>
+    <ArrowUpRight className="dc-open" size={28} aria-hidden="true"/>
+    <Portrait player={player}/>
+    <Identity player={player}/>
+    <PlatformList player={player}/>
+    {!!player.gameTitles?.length && <span className="dc-games" title={player.gameTitles.join(' · ')}>{player.gameTitles.join(' · ')}</span>}
+  </Link>;
+}
+
+function Standings({ data, mode }) {
+  const [picks, setPicks] = useState([]);
+  const selected = data.players.filter(p => picks.includes(p.slug));
+  function toggle(slug) {
+    const current = selected.map(p => p.slug);
+    setPicks(current.includes(slug) ? current.filter(id => id !== slug) : [...current.slice(-1), slug]);
+  }
+  return <>
+    <div className="dc-comparison" aria-live="polite">
+      {selected.length === 2 ? compareRanks(...selected) : selected.length ? 'Select a second player to compare with @' + selected[0].slug : 'Select two players to compare positions.'}
+      {!!selected.length && <button onClick={() => setPicks([])}>Clear</button>}
+    </div>
+    <ol className="dc-ranks">
+      {data.players.map(player => {
+        const { score, unit } = scoreLabel(mode,player);
+        const podium = player.rank <= 3;
+        const Emblem = player.rank === 1 ? Crown : player.rank === 2 ? Trophy : Medal;
+        return <li key={player.slug} data-place={podium ? player.rank : undefined} className={distinctions(player).background ? 'dc-eclipse' : undefined}>
+          <Link state={{ fromPlayers: true }} to={'/id/' + player.slug}>
+            <span className="dc-position">{podium && <Emblem size={20} aria-hidden="true"/>}#{player.rank}</span>
+            <Portrait player={player}/>
+            <Identity player={player}/>
+            <PlatformList player={player}/>
+            <span className="dc-score"><strong>{score}</strong>{unit}</span>
+          </Link>
+          <label><input type="checkbox" checked={picks.includes(player.slug)} onChange={() => toggle(player.slug)} aria-label={'Compare @' + player.slug}/></label>
+        </li>;
+      })}
+    </ol>
+  </>;
+}
+
+const views = [
+  ['recent', Users, 'Recent', '/players'],
+  ['featured', Sparkles, 'Featured', '/players?tab=featured'],
+  ['rank', Trophy, 'Leaderboard', '/leaderboards'],
+];
 
 export default function LeaderboardsPage({ directory = false }) {
-  const mode = directory ? 'recent' : 'rank';
   const { session } = useAuth();
   const [params, setParams] = useSearchParams();
-  const query = (params.get('q') || '').slice(0, 64);
-  const platform = params.get('platform') || '';
-  const page = Math.min(100000, Math.max(0, parseInt(params.get('page'), 10) - 1 || 0));
+  const filters = readFilters(directory, params);
+  const { query, platform, page, mode, game } = filters;
   const [retry, setRetry] = useState(0);
-  const [result, setResult] = useState(null);
-  const user = session?.user?.id;
-  const key = JSON.stringify([mode, query, platform, page, user, retry]);
-  const data = result?.key === key ? result : null;
-  const meta = communityMeta(mode);
+  const data = usePlayers(filters, session?.user?.id, retry);
+  const heading = useRef(null);
+  const platformRank = mode === 'platform_rank';
+  const board = platformRank ? 'rank' : mode;
+  const [label,rules] = boards.get(board) || [];
+  const signedOut = mode === 'following' && !session?.user?.id;
+  const meta = communityMeta(directory ? 'recent' : 'rank');
   function update(field, value) {
     const next = new URLSearchParams(params);
     next.delete('page');
     if (value) next.set(field, value);
     else next.delete(field);
+    if ((field === 'platform' && !value) || field === 'board') next.delete('scope');
     setParams(next, { replace: field === 'q' });
+    if (field === 'page') heading.current?.focus();
   }
-
-  useEffect(() => {
-    let active = true;
-    const timer = setTimeout(async () => {
-      try {
-        const { client } = await getSupabaseRuntime();
-        const response = await client.rpc('discover_players', {
-          mode, term: query.trim().replace(/^@/, ''), platform, page_no: page,
-        });
-        if (response.error?.code === 'PT429') {
-          if (active) setResult({ key, error: true, limited: true });
-          return;
-        }
-        if (response.error || !Array.isArray(response.data?.players)) throw new Error();
-        if (active) setResult({ ...response.data, key });
-      } catch {
-        if (active) setResult({ key, error: true });
-      }
-    }, query ? 250 : 0);
-    return () => { active = false; clearTimeout(timer); };
-  }, [key, mode, query, platform, page]);
-
-  return <main className="min-h-[75vh] bg-[#080b12] text-slate-100">
-    <SeoHead {...meta} noIndex={!!(query || platform || page)} />
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:py-16">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-300">
-          <ShieldCheck size={18}/> Gaming Passport
+  return <section className="discovery" aria-labelledby="dc-title">
+    <SeoHead {...meta} noIndex={!!(query || platform || page || mode === 'featured' || game || params.has('board'))} />
+    <header className="dc-hero">
+      <div className="dc-shell">
+        <Link to="/gaming-passport" className="dc-passport"><Gamepad2 size={18}/> Gaming Passport <ArrowUpRight size={16}/></Link>
+        <h1 id="dc-title">{directory ? 'Discover Players' : 'Leaderboard'}</h1>
+        <div className="dc-filters">
+          <label><Search size={21}/>
+            <input type="search" aria-label={game ? 'Public Steam game title' : 'Search alias, @handle or public Steam game'} placeholder={game ? 'Shared Steam game title' : 'Search alias, @handle or game'} value={query} maxLength={game ? 100 : 64} onChange={e => update('q', e.target.value)}/>
+          </label>
+          <button aria-pressed={game} onClick={() => update('search', game ? '' : 'games')} title="Search only publicly shared Steam game titles"><Gamepad2 size={17}/>Games only</button>
+          <select aria-label="Platform" value={platform} onChange={e => update('platform', e.target.value)}>
+            <option value="">All platforms</option>
+            {Object.entries(platforms).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+          {board === 'rank' && platform && <select aria-label="Ranking scope" value={platformRank ? 'platform' : ''} onChange={e => update('scope', e.target.value)}>
+            <option value="">Global rank</option><option value="platform">{platforms[platform]} rank</option>
+          </select>}
         </div>
-        <Link className={button} to="/gaming-passport">My Passport ↗</Link>
-      </div>
-      <h1 className="mt-4 text-4xl font-bold tracking-tight sm:text-5xl">{directory ? 'Discover Players' : 'Verified Platforms'}</h1>
-      <p className="mt-3 max-w-2xl text-slate-400">{meta.description}</p>
-      <nav aria-label="Community" className="my-7 flex gap-6 border-b border-white/10">
-        {[['/players', Users, 'Recent players'], ['/leaderboards', Trophy, 'Leaderboard']].map(([path, Icon, label]) =>
-          <Link key={path} to={path} aria-current={meta.path === path ? 'page' : undefined}
-            className={'flex items-center gap-2 border-b-2 pb-3 font-semibold ' + (meta.path === path ? 'border-cyan-300 text-cyan-300' : 'border-transparent text-slate-400')}>
-            <Icon size={17}/>{label}
+        <nav aria-label="Community">
+          {views.map(([id, Icon, name, path]) => <Link key={id} to={path} aria-current={(directory ? mode : 'rank') === id ? 'page' : undefined}>
+            <Icon size={17} aria-hidden="true"/>{name}
           </Link>)}
-      </nav>
-      {!directory && <div className="mb-5 flex flex-wrap justify-between gap-2 rounded-xl border border-violet-400/30 bg-violet-400/10 p-4">
-        {data?.me ? <Link to={'/id/' + data.me.slug} className="font-bold text-violet-200">Your global rank · #{data.me.rank} ↗</Link>
-          : <Link to="/gaming-passport" className="text-violet-200">Join from Public profile → Discovery</Link>}
-        <span className="text-sm text-slate-300">One point per visible verified platform. Filters keep global ranks.</span>
-      </div>}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <label className="flex flex-1 items-center gap-3 rounded-lg border border-white/15 bg-white/5 px-4">
-          <Search size={18} className="text-slate-400"/>
-          <input type="search" aria-label="Find a player" placeholder="Search alias or @handle" className="w-full bg-transparent py-3"
-            value={query} maxLength={64} onChange={e => update('q', e.target.value)}/>
-        </label>
-        <select aria-label="Platform" className="rounded-lg border border-white/15 bg-[#141823] p-3" value={platform}
-          onChange={e => update('platform', e.target.value)}>
-          <option value="">All platforms</option>
-          {Object.entries(PUBLIC_PROVIDER_NAMES).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-        </select>
+        </nav>
       </div>
-      <div className="mt-6" aria-live="polite">
-        {!data ? <p>Loading players…</p> : data.error ? <div>{data.limited ? 'Too many searches. Try again in a minute.' : 'Players are temporarily unavailable.'} <button className={button} onClick={() => setRetry(retry+1)}>Retry</button></div>
-          : !data.players.length ? <div className="rounded-xl border border-dashed border-white/20 p-8 text-center">
-            {query || platform || page ? <button className={button} onClick={() => setParams({})}>No results · Clear filters</button>
-              : <><h2 className="text-xl font-bold">Be the first to join</h2><p className="my-3 text-slate-400">Publish a verified account, then enable listing in Public profile.</p>
-                <Link className="text-cyan-300" to="/gaming-passport">Open Gaming Passport →</Link></>}
-          </div> : <>
-            <p className="mb-3 text-sm text-slate-400">{data.total} {data.total === 1 ? 'player' : 'players'} · {directory ? 'Recently listed' : 'Global standings'}</p>
-            <ol className={directory ? 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3' : 'grid gap-2'}>
-              {data.players.map(player => <li key={player.slug} className="min-w-0">
-                <Link to={'/id/' + player.slug} className={'flex h-full items-center gap-3 rounded-xl border border-white/10 bg-gradient-to-br from-[#191d2b] to-[#10141d] p-4 hover:border-cyan-400/60 ' + (directory ? 'flex-wrap' : '')}>
-                  {directory ? <span className="grid h-10 w-10 place-items-center rounded-full bg-violet-400/20 font-bold text-violet-200">{Array.from(player.alias || player.slug)[0].toUpperCase()}</span>
-                    : <strong className={player.rank <= 3 ? 'text-amber-300' : 'text-slate-400'}>#{player.rank}</strong>}
-                  <div className="min-w-0 flex-1"><h2 className="truncate font-bold">{player.alias || player.slug}</h2>
-                    <p className="truncate text-sm text-slate-400">@{player.slug}</p></div>
-                  <div className={'text-xs text-cyan-200 ' + (directory ? 'order-last w-full' : 'hidden sm:block')}>
-                    {player.providers.map(id => PUBLIC_PROVIDER_NAMES[id]).join(' · ')}</div>
-                  {!directory && <strong aria-label={player.providers.length + ' platforms'}>{player.providers.length}</strong>}
-                  <ArrowUpRight className="text-slate-400" size={16}/>
-                </Link>
-              </li>)}
-            </ol>
-            {data.total > pageSize && <div className="mt-5 flex items-center justify-between">
-              <button className={button} disabled={!page} onClick={() => update('page', page)}>Previous</button>
-              {page+1} / {Math.ceil(data.total/pageSize)}
-              <button className={button} disabled={(page+1)*pageSize >= data.total} onClick={() => update('page', page+2)}>Next</button>
-            </div>}
-          </>}
+    </header>
+    <div className="dc-shell dc-results">
+      <div className="dc-meta">
+        {!directory && <select className="dc-board" aria-label="Leaderboard type" value={board} onChange={e => update('board', e.target.value === 'rank' ? '' : e.target.value)}>
+          {[...boards].map(([id,[title]]) => <option key={id} value={id}>{title}</option>)}
+        </select>}
+        <h2 tabIndex={-1} ref={heading}><BadgeCheck size={18} aria-hidden="true"/>
+          {directory ? (mode === 'featured' ? 'Most verified platforms' : 'Recently listed')
+            : board === 'rank' ? (platformRank ? platforms[platform] : 'Global') + ' standings' : label}
+          {data && !data.error && <span> · {data.total} {data.total === 1 ? 'player' : 'players'}</span>}
+        </h2>
+        {!directory && data?.me && <Link to={'/id/' + data.me.slug} className="dc-me">Your rank · #{data.me.rank} ↗</Link>}
+        <details>
+          <summary>{directory ? 'About listings' : 'Ranking rules'}</summary>
+          <p>{directory ? 'Players choose to join from Public profile → Discovery. Featured players share the highest number of distinct public verified platforms. Search includes publicly shared Steam game titles.'
+            : rules + ' Ties share a position. Filters preserve positions. XP sharing is voluntary. These are community standings, independent of official game skill.'}</p>
+          <Link to="/gaming-passport">Open Gaming Passport ↗</Link>
+        </details>
       </div>
+      <div role="status" className="sr-only">{signedOut ? 'Sign in required' : !data ? 'Loading players' : data.error ? 'Unable to load players' : data.total + ' results. Page ' + (page + 1)}</div>
+      {signedOut ? <p className="dc-notice"><Link to="/sign-in?returnTo=%2Fleaderboards%3Fboard%3Dfollowing">Sign in to see players you follow ↗</Link></p>
+        : !data ? <p className="dc-notice">Loading players…</p> : data.error ? <div className="dc-notice" role="alert">
+        {data.limited ? 'Too many searches. Try again in a minute.' : 'Players are temporarily unavailable.'}
+        <button onClick={() => setRetry(retry+1)}>Retry</button>
+      </div> : !data.players.length ? <div className="dc-notice">
+        {query || platform || page ? <>No players found.<button onClick={() => setParams(mode === 'featured' ? { tab: 'featured' } : !directory && board !== 'rank' ? { board } : {})}>Clear filters</button></>
+          : mode === 'archive' ? 'No closed season is available yet.'
+          : !directory && board !== 'rank' ? <>No eligible players yet.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>
+          : <>Be the first to list a verified account.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>}
+      </div> : <>
+        {directory ? <ul className="dc-grid">{data.players.map(player => <li key={player.slug}><PlayerCard player={player}/></li>)}</ul>
+          : <Standings key={data.key} data={data} mode={mode}/>}
+        {data.total > pageSize && <nav aria-label="Pages" className="dc-pages">
+          <button disabled={!page} onClick={() => update('page', page)}><ChevronLeft size={16}/> Previous</button>
+          {page+1} / {Math.ceil(data.total/pageSize)}
+          <button disabled={(page+1)*pageSize >= data.total} onClick={() => update('page', page+2)}>Next <ChevronRight size={16}/></button>
+        </nav>}
+      </>}
     </div>
-  </main>;
+  </section>;
 }

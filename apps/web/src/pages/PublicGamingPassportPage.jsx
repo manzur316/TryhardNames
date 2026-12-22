@@ -13,6 +13,8 @@ import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { communityMeta, profileSchema } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 
+const CommunityPanel = React.lazy(() => import('@/community/CommunityPanel.jsx'));
+
 export default function PublicGamingPassportPage() {
   const { slug = '' } = useParams();
   const normalizedSlug = useMemo(() => normalizePublicSlug(slug), [slug]);
@@ -50,7 +52,7 @@ export default function PublicGamingPassportPage() {
           setState({ status: 'not-found', passport: null, error: '' });
           return;
         }
-        setState({ status: 'ready', passport, indexable: visibility.data?.indexable === true, error: '' });
+        setState({ status: 'ready', passport, progress: visibility.data?.progress, indexable: visibility.data?.indexable === true, error: '' });
       } catch {
         if (!cancelled && current === revision) {
           setState({
@@ -77,7 +79,7 @@ export default function PublicGamingPassportPage() {
   }, [slug]);
 
   if (state.status === 'ready' && state.passport) {
-    return <PublicPassportLoaded passport={state.passport} indexable={state.indexable} />;
+    return <PublicPassportLoaded progress={state.progress} passport={state.passport} indexable={state.indexable} />;
   }
 
   if (state.status === 'loading') {
@@ -107,7 +109,7 @@ export default function PublicGamingPassportPage() {
   );
 }
 
-function PublicPassportLoaded({ passport, indexable }) {
+function PublicPassportLoaded({ passport, indexable, progress }) {
   const meta = indexable ? communityMeta('profile', passport) : {
     title: 'Gaming Passport | TryhardNames', description: 'Gaming Passport', path: '/id/' + passport.slug,
   };
@@ -120,7 +122,9 @@ function PublicPassportLoaded({ passport, indexable }) {
         jsonLd={indexable ? [profileSchema(passport)] : []}
       />
       <main className="gp-public bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
-        {passport.schemaVersion === 2 ? <><PublicPassportProfile passport={passport} /><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard passport={passport} />}
+        {passport.schemaVersion === 2 ? <><PublicPassportProfile passport={passport} progress={progress} community={
+          <React.Suspense fallback={null}><CommunityPanel key={passport.slug} passport={passport} progress={progress}/></React.Suspense>
+        }/><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard passport={passport} />}
 
         {passport.schemaVersion !== 2 && <section className="gp-public-content">
           {passport.featuredProofs.length > 0 && <div>

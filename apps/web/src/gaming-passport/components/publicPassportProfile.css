@@ -40,7 +40,15 @@
 .gp-profile-game-stats dt svg { color: #edca78; }
 .gp-profile-game-stats dd { font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .gp-profile-game-stats dd span { font-size: 11px; color: var(--game-accent); margin-left: 4px; }
-.gp-profile-identity-only { justify-self: end; display: flex; align-items: center; gap: 10px; color: #abe3cc; font-size: 13px; }
+.gp-profile-game[data-expanded="false"] .gp-profile-game-body { grid-template-columns: 84px minmax(0,1fr); gap: 18px; }
+.gp-profile-game[data-expanded="false"] .gp-profile-game-badge { width: 84px; height: 90px; }
+.gp-profile-game:target { border-color: var(--game-accent); box-shadow: 0 0 0 2px var(--game-accent); }
+.gp-profile-game-stats { font-variant-numeric: tabular-nums; }
+@media (min-width: 980px) {
+ .gp-profile-games { display: flex; flex-wrap: wrap; }
+ .gp-profile-game { flex: 1 1 calc(50% - 9px); }
+ .gp-profile-game[data-expanded="true"] { flex-basis: 100%; }
+}
 .gp-profile-game-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 28px; border-top: 1px solid #ffffff1c; font-size: 11px; color: #c2cad3; background: #0d101573; }
 .gp-profile-game-footer > span { display: flex; align-items: center; gap: 6px; }
 .gp-profile-game-footer[data-stale=true] > span { color: #edcb83; }
@@ -51,7 +59,6 @@
 @media (max-width: 1100px) {
  .gp-profile-game-body { grid-template-columns: 88px minmax(0,1fr); gap: 18px; }
  .gp-profile-game-stats { grid-column: 1 / -1; }
- .gp-profile-identity-only { display: none; }
 }
 @media (max-width: 640px) {
  .gp-profile-steam-activity { padding-inline: 16px; }
@@ -59,8 +66,8 @@
  .gp-profile-presentation .gp-scene-owner .gp-identity :is(h1,h2) { font-size: 28px; }
  .gp-profile-presentation .gp-public-content { padding: 24px 16px; }
  .gp-profile-games-heading h2 { font-size: 19px; }
- .gp-profile-game-body { padding: 20px 16px; grid-template-columns: 70px minmax(0,1fr); gap: 16px; }
- .gp-profile-game .gp-profile-game-badge { width: 70px; height: 84px; }
+ .gp-profile-game[data-expanded] .gp-profile-game-body { padding: 20px 16px; grid-template-columns: 70px minmax(0,1fr); gap: 16px; }
+ .gp-profile-game[data-expanded] .gp-profile-game-badge { width: 70px; height: 84px; }
  .gp-profile-game-identity h3 { font-size: 21px; }
  .gp-profile-game-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 12px; }
  .gp-profile-game-stats > div { padding-left: 10px; }

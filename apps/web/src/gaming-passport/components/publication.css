@@ -1,4 +1,25 @@
-.gp-publication-dialog { width: min(560px, calc(100vw - 32px)); grid-template-columns: minmax(0, 1fr); max-height: calc(100dvh - 48px); overflow-y: auto; background: #141719; color: #f1f3f4; border: 1px solid #42474b; border-radius: 8px; letter-spacing: 0; }
+.gp-publication-dialog { width: min(560px, calc(100vw - 32px)); grid-template-columns: minmax(0, 1fr); max-height: calc(100dvh - 48px); overflow-y: auto; background: linear-gradient(#191931,#101420 150px); color: #f1f3f4; border: 1px solid #42474b; border-top: 2px solid #80dce7; border-radius: 12px; letter-spacing: 0; font-family: 'DM Sans',system-ui,sans-serif; }
+[role="dialog"].gp-publication-dialog { width: min(560px, calc(100vw - 32px)); overscroll-behavior: contain; }
+.gp-publication-dialog :focus-visible { outline: 2px solid #80dce7; outline-offset: 3px; }
+.gp-publication-dialog .gp-publication-actions { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.gp-publication-dialog > button.absolute { width: 40px; height: 40px; display: grid; place-items: center; top: 8px; right: 8px; }
+.gp-publication-account .gp-game-logo { font-size: 10px; }
+.gp-publication-dialog .gp-publication-accounts legend { color: #80dce7; padding: 0 6px; }
+.gp-publication-dialog .gp-publication-accounts { padding: 0 14px 12px; background: #171c29; border: 1px solid #454a61; border-radius: 8px; }
+.gp-publication-accounts .gp-publication-consent { padding-block: 10px; }
+.gp-publication-accounts .gp-publication-consent + p { line-height: 1.6; color: #cbd2df; }
+.gp-publication-dialog label { cursor: pointer; }
+.gp-publication-dialog .gp-publication-address { border-color: #798393; }
+.gp-publication-actions .gp-button { min-height: 44px; }
+.gp-publication-dialog .gp-button:not(.gp-primary):hover { background: #282940; border-color: #a594de; }
+@media (max-width: 480px) {
+  [role="dialog"].gp-publication-dialog { padding: 16px; }
+  .gp-publication-dialog .gp-publication-account .gp-game-badge { flex-basis: 36px; width: 36px; height: 44px; }
+  .gp-publication-actions .gp-button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [role="dialog"].gp-publication-dialog[data-state] { animation: none; }
+}
 .gp-publication-title { font-size: 20px; letter-spacing: 0; padding-right: 24px; }
 .gp-publication-dialog > p { color: #c2c9ce; line-height: 1.6; font-size: 14px; }
 .gp-publication-label, .gp-publication-accounts legend { font-size: 14px; font-weight: 600; }
@@ -10,7 +31,7 @@
 .gp-publication-account > div { min-width: 0; }
 .gp-publication-account label, .gp-publication-consent { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.5; }
 .gp-publication-account strong { display: block; overflow-wrap: anywhere; }
-.gp-publication-dialog input[type=checkbox] { flex-shrink: 0; width: 16px; height: 16px; margin-top: 3px; accent-color: #69d4bf; }
+.gp-publication-dialog input[type=checkbox] { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; accent-color: #69d4bf; }
 .gp-publication-stats { margin-top: 8px; color: #b8c2ca; }
 .gp-publication-share { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gp-publication-share a { flex: 1; min-width: 0; overflow-wrap: anywhere; color: #80ded2; font-size: 13px; }

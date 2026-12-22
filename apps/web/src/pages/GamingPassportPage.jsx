@@ -2,6 +2,8 @@ import React from 'react';
 import SeoHead from '@/seo/SeoHead.jsx';
 import PassportWorkspace from '@/gaming-passport/components/PassportWorkspace.jsx';
 
+const CommunityPanel = React.lazy(() => import('@/community/CommunityPanel.jsx'));
+
 export default function GamingPassportPage() {
   return (
     <div className="bg-slate-50 dark:bg-slate-950 text-slate-950 dark:text-white">
@@ -10,7 +12,9 @@ export default function GamingPassportPage() {
         description="TryhardNames Gaming Passport is a private-first, visual gaming resume for verified player identity, planned Riot account ownership, and user-controlled public proofs."
         path="/gaming-passport"
       />
-      <PassportWorkspace />
+      <PassportWorkspace community={(passport, onProgress) => <React.Suspense fallback={null}>
+        <CommunityPanel key={passport.id} owner passport={passport} onProgress={onProgress}/>
+      </React.Suspense>}/>
       <details className="gp-policy">
         <summary>Privacy, integrations & legal</summary>
         <p>Parent Auth signs you into TryhardNames; it is never a public badge or proof. Public generators remain usable without an account. Saving a local draft does not publish it. Account publication requires consent and server-side eligibility checks.</p>

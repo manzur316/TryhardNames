@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Check, Copy, LockKeyhole, Share2, UserRound } from 'lucide-react';
+import { Camera, Check, Copy, LockKeyhole, Share2, UserRound } from 'lucide-react';
 import { sanitizeCosmeticLoadout } from '../cosmetics/index.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { resolveAvatarFrame } from '../data/avatarFrames.js';
@@ -7,9 +7,25 @@ import { resolveProfileBackground } from '../data/profileBackgrounds.js';
 import PrivateGameHighlights from './PrivateGameHighlights.jsx';
 import '../passport.css';
 import './privateIdentityScene.css';
+import './passportPanorama.css';
+
+const aurora = { id: 'frame_aurora', src: '/passport/rewards/frame_aurora.webp', size: 74, top: 12.7 };
+const eclipse = { id: 'background_eclipse', src: '/passport/rewards/background_eclipse.webp', width: 2160, height: 720 };
+// React 18 forwards the lowercase HTML attribute to the image element.
+const coverPriority = { fetchpriority: 'high' };
+
+// The progression response, not editable Passport metadata, controls earned cosmetics.
+export function equippedLook(progress) {
+  return {
+    frame: progress?.cosmetic?.frame === aurora.id ? aurora : null,
+    background: progress?.cosmetic?.background === eclipse.id ? eclipse : null,
+    title: ['Scout', 'Veteran'].includes(progress?.title) ? progress.title : null,
+  };
+}
 
 export default function PassportIdentityScene({
-  alias, avatarUrl, bio, scene = {}, slug, updatedAt, privatePreview = false, publicPresentation = false, localOnly = false, isPublished = false, gameHighlights = [], probeHighlights = [],
+  progress, previewBase = false,
+  alias, avatarUrl, bio, scene = {}, slug, updatedAt, privatePreview = false, publicPresentation = false, localOnly = false, isPublished = false, gameHighlights = [], probeHighlights = [], onEditAvatar, community,
 }) {
   const [brokenAvatar, setBrokenAvatar] = useState('');
   const [shareMessage, setShareMessage] = useState('');
@@ -18,8 +34,12 @@ export default function PassportIdentityScene({
   const title = alias || (privatePreview ? 'Your identity' : slug);
   const decorated = loadout.themeId === 'theme.obsidian-pulse';
   const richPresentation = privatePreview || publicPresentation;
-  const frame = richPresentation ? resolveAvatarFrame(scene.avatarFrameId, decorated) : null;
-  const background = richPresentation ? resolveProfileBackground(scene.backgroundId) : null;
+  const canShow = publicPresentation ? progress?.shared === true : privatePreview && !localOnly;
+  const look = equippedLook(canShow ? progress : null);
+  const baseFrame = richPresentation ? resolveAvatarFrame(scene.avatarFrameId, decorated) : null;
+  const baseBackground = richPresentation ? resolveProfileBackground(scene.backgroundId) : null;
+  const frame = previewBase ? baseFrame : look.frame ?? baseFrame;
+  const background = previewBase ? baseBackground : look.background ?? baseBackground;
   const frameStyle = frame?.src ? { '--avatar-size': `${frame.size}%`, '--avatar-left': `${(100 - frame.size) / 2}%`, '--avatar-top': `${frame.top}%` } : undefined;
   const avatarSource = avatarUrl || (decorated ? '/passport/moonlit-avatar.webp' : '');
   const hasAvatar = avatarSource && avatarSource !== brokenAvatar
@@ -50,7 +70,7 @@ export default function PassportIdentityScene({
   }
 
   const identity = <div className="gp-identity">
-    <p className="gp-overline">Gaming Passport</p>
+    <p className="gp-overline">Gaming Passport{look.title && <span className="gp-earned-title">{look.title}</span>}</p>
     <Heading className={title?.length > 28 ? 'gp-long-alias' : undefined}>{title}</Heading>
     {!privatePreview && slug && <p className="gp-handle">@{slug}</p>}
     {richPresentation && bio && <p className="gp-bio">{bio}</p>}
@@ -65,24 +85,26 @@ export default function PassportIdentityScene({
     {shareMessage && <p className="gp-share-message" role="status">{shareMessage.startsWith('Could') ? <Copy size={14} /> : <Check size={14} />}{shareMessage}</p>}
   </div>;
 
-  return (
+  return <>
     <section className={`gp-scene gp-accent-${accent} ${richPresentation ? 'gp-scene-owner' : ''} ${hasHighlights ? 'gp-scene-with-games' : ''} ${decorated ? 'gp-scene-pulse' : ''} ${scene.layout === 'compact' ? 'gp-scene-compact' : ''} ${scene.density === 'dense' ? 'gp-scene-dense' : ''}`} data-highlight-count={richPresentation ? highlightCount : undefined} aria-label={privatePreview ? 'Private Gaming Passport preview' : 'Gaming Passport'}>
-      {!richPresentation && <img className="gp-cover" src="/passport/passport-citadel.webp" alt="" fetchPriority="high" width="2160" height="720" />}
-      {richPresentation && <img className="gp-owner-backdrop" data-background={background.id} src={background.src} alt="" aria-hidden="true" width={background.width} height={background.height} />}
+      {!richPresentation && <img className="gp-cover" src="/passport/passport-citadel.webp" alt="" {...coverPriority} width="2160" height="720" />}
+      {richPresentation && <img className="gp-owner-backdrop" data-background={background.id} src={background.src} alt="" aria-hidden="true" {...coverPriority} width={background.width} height={background.height} />}
       <div className="gp-scene-inner">
         {richPresentation ? <>
           <div className="gp-owner-profile">
             <div className={`gp-owner-avatar ${frame.src ? 'gp-owner-avatar-ornate' : ''}`} data-frame={frame.id} style={frameStyle}>
               {portrait}
               {frame.src && <img className="gp-avatar-ornament" src={frame.src} width="640" height="640" alt="" aria-hidden="true" />}
+              {privatePreview && onEditAvatar && <button type="button" data-editor-only="" aria-label="Edit avatar" className="gp-edit-avatar" onClick={onEditAvatar}><Camera aria-hidden="true" size={19}/></button>}
             </div>
             {identity}
           </div>
-          {hasHighlights && <PrivateGameHighlights highlights={gameHighlights} probeHighlights={probeHighlights} publicPresentation={publicPresentation} />}
         </> : <>{portrait}{identity}</>}
       </div>
     </section>
-  );
+    {publicPresentation && community}
+    {hasHighlights && <PrivateGameHighlights highlights={gameHighlights} probeHighlights={probeHighlights} publicPresentation={publicPresentation} />}
+  </>;
 }
 
 function formatSceneDate(value) {

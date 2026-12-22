@@ -3,7 +3,7 @@ import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { getPublicPassportBySlug } from '../data/publicPassportRepository.js';
 import PublicPassportProfile from './PublicPassportProfile.jsx';
 
-export default function PublishedPassportPreview({ slug, updatedAt, dirty }) {
+export default function PublishedPassportPreview({ slug, updatedAt, dirty, progress }) {
   const [state, setState] = useState({ status: 'loading', passport: null });
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function PublishedPassportPreview({ slug, updatedAt, dirty }) {
     <div className="gp-public-preview-note"><strong>Public preview</strong><span>{dirty ? 'Save your edits to update the published profile.' : 'Saved profile and publicly selected accounts'}</span>
       <a href={`/id/${encodeURIComponent(slug)}`} target="_blank" rel="noopener noreferrer">Open public profile</a></div>
     {state.status === 'loading' && <p role="status">Loading public profile...</p>}
-    {state.status === 'ready' && <PublicPassportProfile passport={state.passport} />}
+    {state.status === 'ready' && <PublicPassportProfile passport={state.passport} progress={progress} />}
     {['error', 'unavailable'].includes(state.status) && <div role="status"><p>{state.status === 'error' ? 'Could not load the public preview.' : 'This profile is not currently public.'}</p>
       <button className="gp-button" onClick={() => setRetry(value => value + 1)}>Retry</button></div>}
   </div>;

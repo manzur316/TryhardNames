@@ -6,8 +6,9 @@ import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { exportNodeToPng, downloadDataUrl } from '@/utils/imageExport.js';
 import { getOrCreatePrivateDraft, mapPassportToPresentationForm, updatePassportPresentation, validatePresentationInput } from '../data/passportRepository.js';
 import { getBrowserDraftStorage, readWorkspaceDraft, removeLegacyPresentationParams, saveWorkspaceDraft } from '../data/workspaceDraft.js';
-import PassportIdentityScene from './PassportIdentityScene.jsx';
+import PassportIdentityScene, { equippedLook } from './PassportIdentityScene.jsx';
 import AvatarFramePicker from './AvatarFramePicker.jsx';
+import { resolveProfileBackground } from '../data/profileBackgrounds.js';
 import BackgroundPicker from './BackgroundPicker.jsx';
 import PersistentRobloxConnections from './PersistentRobloxConnections.jsx';
 import PersistentSteamConnections from './PersistentSteamConnections.jsx';
@@ -20,23 +21,31 @@ import { isPrivateOsuProbeEnabled } from '../data/privateOsuProbe.js';
 import { isPrivateOsuPersistenceEnabled } from '../data/privateOsuPersistence.js';
 import { isPrivateRobloxProbeEnabled } from '../data/privateRobloxProbe.js';
 import '../passport.css';
+import './passportStudio.css';
+
+const looks = [
+  { backgroundId: 'astral-nexus', avatarFrameId: 'astral', accent: 'violet' },
+  { backgroundId: 'sky-islands', avatarFrameId: 'glacier', accent: 'cyan' },
+  { backgroundId: 'luminous-grove', avatarFrameId: 'verdant', accent: 'emerald' },
+];
 
 const PrivateOsuProbe = import.meta.env.DEV ? lazy(() => import('./PrivateOsuProbe.jsx')) : null;
 const PersistentOsuConnections = import.meta.env.DEV ? lazy(() => import('./PersistentOsuConnections.jsx')) : null;
 const PrivateRobloxProbe = import.meta.env.DEV ? lazy(() => import('./PrivateRobloxProbe.jsx')) : null;
 
-export default function PassportWorkspace() {
+export default function PassportWorkspace({ community }) {
   const auth = useAuth();
   // Changing owner remounts the workspace; a refreshed session does not.
-  return <OwnerWorkspace key={auth.user?.id || 'local'} auth={auth} />;
+  return <OwnerWorkspace key={auth.user?.id || 'local'} auth={auth} community={community} />;
 }
 
-function OwnerWorkspace({ auth }) {
+function OwnerWorkspace({ auth, community }) {
   const [params, setParams] = useSearchParams();
   const [localDraft] = useState(() => readWorkspaceDraft(getBrowserDraftStorage(), params.toString()));
   const [form, setForm] = useState(() => auth.user ? mapPassportToPresentationForm(null) : localDraft.form);
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
+  const [progress, setProgress] = useState(null);
   const [gameHighlights, setGameHighlights] = useState([]);
   const [robloxHighlight, setRobloxHighlight] = useState(null);
   const [linkedRobloxHighlights, setLinkedRobloxHighlights] = useState([]);
@@ -55,6 +64,8 @@ function OwnerWorkspace({ auth }) {
   const [tab, setTab] = useState('identity');
   const [retry, setRetry] = useState(0);
   const sceneRef = useRef(null);
+  const aliasRef = useRef(null);
+  const avatarRef = useRef(null);
   const sessionRef = useRef(auth.session);
   const mounted = useRef(true);
   sessionRef.current = auth.session;
@@ -66,6 +77,9 @@ function OwnerWorkspace({ auth }) {
   const showRobloxProbe = isPrivateRobloxProbeEnabled(import.meta.env.DEV, window.location);
   const showSteamLinking = isSteamLinkingEnabled(import.meta.env.DEV, window.location);
   const publicPreview = mode === 'preview' && passport?.status === 'published' && Boolean(passport.slug);
+  const ownerProgress = ownerId && passport ? progress : null;
+  const look = equippedLook(ownerProgress);
+  const previewBase = mode === 'edit' && tab === 'style' && Boolean(look.frame || look.background);
 
   useEffect(() => {
     mounted.current = true;
@@ -113,7 +127,21 @@ function OwnerWorkspace({ auth }) {
     setDirty(true);
     setMessage('');
   }
+  const focusedIdentity = useRef(false);
+  useEffect(() => {
+    if (loading || auth.isLoading || focusedIdentity.current || window.location.hash !== '#gp-alias') return;
+    focusedIdentity.current = true;
+    editIdentity(aliasRef);
+  }, [loading, auth.isLoading]);
   function editScene(patch) { edit({ sceneConfig: { ...form.sceneConfig, ...patch } }); }
+  function editIdentity(field) {
+    setMode('edit');
+    setTab('identity');
+    requestAnimationFrame(() => {
+      field.current?.focus({ preventScroll: true });
+      field.current?.scrollIntoView({ block: 'center' });
+    });
+  }
 
   async function save(event) {
     event?.preventDefault();
@@ -150,7 +178,7 @@ function OwnerWorkspace({ auth }) {
     setError('');
     try {
       const png = await exportNodeToPng(sceneRef.current, { backgroundColor: '#111315', pixelRatio: 2,
-        filter: (node) => !node.hasAttribute?.('data-private-probe') });
+        filter: (node) => !node.hasAttribute?.('data-private-probe') && !node.hasAttribute?.('data-editor-only') });
       downloadDataUrl(png, 'gaming-passport-private-preview.png');
       if (mounted.current) setMessage('Private preview downloaded.');
     } catch {
@@ -161,13 +189,13 @@ function OwnerWorkspace({ auth }) {
   }
 
   return (
-    <div className="gp-workspace">
+    <div className="gp-workspace" data-workspace-mode={mode}>
       <header className="gp-workspace-header">
         <div className="gp-product-title"><Gamepad2 size={28} aria-hidden="true" /><div><h1>Gaming Passport</h1><p>Your games. Your identity.</p></div></div>
         <div className="gp-toolbar">
           {ownerId && passport && <PassportVisibilityControls passport={passport} session={auth.session} dirty={dirty} disabled={busy} onPassportChange={setPassport} />}
           <div className="gp-mode-switch" role="group" aria-label="Workspace view">
-            <button aria-pressed={mode === 'edit'} onClick={() => setMode('edit')}><Pencil size={15} />Edit</button>
+            <button aria-pressed={mode === 'edit'} onClick={() => editIdentity(aliasRef)}><Pencil size={15} />Edit</button>
             <button aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}><Eye size={15} />Preview</button>
           </div>
           <button className="gp-icon-button" title="Download private preview" aria-label="Download private preview" onClick={exportPreview} disabled={exporting || busy || publicPreview}><Download size={17} /></button>
@@ -175,14 +203,22 @@ function OwnerWorkspace({ auth }) {
         </div>
       </header>
 
-      <div className="gp-save-status" aria-live="polite"><span className="gp-status-dot" /><span>{loading ? 'Loading your Passport...' : dirty ? 'Unsaved changes' : ownerId ? 'Account workspace' : 'Local workspace'}</span><span className="gp-status-divider" />{passport?.status === 'published' ? 'Published Passport: saved presentation changes affect your profile.' : 'Private draft / Not published'}</div>
+      <div className="gp-save-status" aria-live="polite" data-dirty={dirty}><span className="gp-status-dot" /><span>{loading ? 'Loading your Passport...' : dirty ? 'Unsaved changes' : ownerId ? 'Account workspace' : 'Local workspace'}</span>{passport?.status === 'published' && <><span className="gp-status-divider" />Saved changes update your public profile.</>}</div>
       {message && <p role="status" className="gp-feedback"><Check size={16} />{message}</p>}
       {error && <div role="alert" className="gp-feedback gp-error">{error}{ownerId && !passport && <button className="gp-button" onClick={() => setRetry((value) => value + 1)}>Retry</button>}</div>}
 
-      {publicPreview && <PublishedPassportPreview key={passport.slug} slug={passport.slug} updatedAt={passport.updatedAt} dirty={dirty} />}
+      {publicPreview && <PublishedPassportPreview key={passport.slug} slug={passport.slug} updatedAt={passport.updatedAt} dirty={dirty} progress={ownerProgress?.shared === true ? ownerProgress : null} />}
       <div hidden={publicPreview}>
-      <div className="gp-identity-banner" ref={sceneRef}><PassportIdentityScene alias={form.alias} avatarUrl={form.avatarUrl} bio={form.bioShort} scene={form.sceneConfig} privatePreview localOnly={!ownerId} isPublished={passport?.status === 'published'} gameHighlights={ownerId && passport ? [...gameHighlights, ...linkedRobloxHighlights, ...linkedSteamHighlights, ...linkedBungieHighlights] : []} probeHighlights={showRobloxProbe && robloxHighlight ? [robloxHighlight] : []} /></div>
+      <div className="gp-identity-banner" ref={sceneRef}><PassportIdentityScene alias={form.alias} avatarUrl={form.avatarUrl} bio={form.bioShort} scene={form.sceneConfig} privatePreview localOnly={!ownerId} isPublished={passport?.status === 'published'}
+        progress={ownerProgress} previewBase={previewBase}
+        onEditAvatar={mode === 'edit' && !busy && (!ownerId || passport) ? () => editIdentity(avatarRef) : undefined}
+        gameHighlights={ownerId && passport ? [...gameHighlights, ...linkedRobloxHighlights, ...linkedSteamHighlights, ...linkedBungieHighlights] : []} probeHighlights={showRobloxProbe && robloxHighlight ? [robloxHighlight] : []} /></div>
 
+      {mode === 'edit' && (look.frame || look.background || look.title) && <p className="gp-reward-visibility">
+        {ownerProgress.shared === true && passport.status === 'published'
+          ? 'Your equipped rewards appear on your public Passport.'
+          : 'Only you can see your equipped rewards here. Publish your Passport and share progress to show them publicly.'}
+      </p>}
       <div className={`gp-editor-layout ${mode === 'preview' ? 'gp-preview-mode' : ''}`}>
         {mode === 'edit' && <aside className="gp-inspector" aria-label="Passport editor">
           <div className="gp-inspector-tabs" role="group" aria-label="Editor sections">
@@ -194,11 +230,11 @@ function OwnerWorkspace({ auth }) {
               {tab === 'identity' ? <>
                 <h2>Your player identity</h2>
                 <label htmlFor="gp-alias">Alias <span>{form.alias.length}/64</span></label>
-                <input id="gp-alias" value={form.alias} maxLength={64} placeholder="Your gaming name" onChange={(event) => edit({ alias: event.target.value })} />
+                <input id="gp-alias" ref={aliasRef} value={form.alias} maxLength={64} placeholder="Your gaming name" onChange={(event) => edit({ alias: event.target.value })} />
                 <label htmlFor="gp-bio">Bio <span>{form.bioShort.length}/200</span></label>
                 <textarea id="gp-bio" value={form.bioShort} rows={3} maxLength={200} placeholder="A few words about your gaming journey" onChange={(event) => edit({ bioShort: event.target.value })} />
                 <label htmlFor="gp-avatar">Avatar URL</label>
-                <input id="gp-avatar" type="url" value={form.avatarUrl} maxLength={500} placeholder="https://..." onChange={(event) => edit({ avatarUrl: event.target.value })} aria-invalid={Boolean(validation.errors.avatarUrl)} aria-describedby={validation.errors.avatarUrl ? 'gp-avatar-error' : undefined} />
+                <input id="gp-avatar" ref={avatarRef} type="url" value={form.avatarUrl} maxLength={500} placeholder="https://..." onChange={(event) => edit({ avatarUrl: event.target.value })} aria-invalid={Boolean(validation.errors.avatarUrl)} aria-describedby={validation.errors.avatarUrl ? 'gp-avatar-error' : undefined} />
                 {validation.errors.avatarUrl && <p id="gp-avatar-error" className="gp-field-error">{validation.errors.avatarUrl}</p>}
                 <div className="gp-avatar-options">
                   <button type="button" className="gp-avatar-option" aria-label="Use Moonlit avatar" title="Use Moonlit avatar" onClick={() => edit({ avatarUrl: '', sceneConfig: { ...form.sceneConfig, themeId: 'theme.obsidian-pulse' } })}><img src="/passport/moonlit-avatar.webp" alt="" width="48" height="48" /><span>Moonlit</span></button>
@@ -207,6 +243,7 @@ function OwnerWorkspace({ auth }) {
                 {ownerId && (localDraft.form.alias || localDraft.form.bioShort) && <button type="button" className="gp-text-button" onClick={() => edit(localDraft.form)}>Use my local draft <ArrowRight size={14} /></button>}
               </> : <>
                 <h2>Make it yours</h2>
+                {previewBase && <p className="gp-reward-base">Editing your base look. Equipped rewards return in Identity. Remove them in Rewards to keep this look visible.</p>}
                 <label htmlFor="gp-theme">Portrait style</label>
                 <select id="gp-theme" value={form.sceneConfig.themeId} onChange={(event) => editScene({ themeId: event.target.value })}><option value="theme.clean-dark">Minimal / Initials</option><option value="theme.obsidian-pulse">Obsidian / Moonlit</option></select>
                 <p className="gp-field-label" id="gp-accent-label">Accent</p>
@@ -215,6 +252,7 @@ function OwnerWorkspace({ auth }) {
                 <AvatarFramePicker value={form.sceneConfig.avatarFrameId} onChange={(avatarFrameId) => editScene({ avatarFrameId })} />
               </>}
             </fieldset>
+            {dirty && <button className="gp-button gp-primary gp-save-inline" type="submit" disabled={busy || !validation.ok || (Boolean(ownerId) && !passport)}><Save size={16}/>{saving ? 'Saving...' : ownerId ? 'Save Passport' : 'Save draft'}</button>}
           </form>
           <div className="gp-inspector-footer">
             <button className="gp-text-button" disabled={!dirty || busy} onClick={() => { setForm(savedForm); setDirty(false); setMessage('Changes discarded.'); }}><RotateCcw size={14} />Discard changes</button>
@@ -223,6 +261,19 @@ function OwnerWorkspace({ auth }) {
         </aside>}
 
         <div className="gp-canvas" id={publicPreview ? undefined : 'gp-linked-games'} tabIndex={-1}>
+          {!ownerId && mode === 'edit' && <section className="gp-looks">
+            <div className="gp-section-heading"><h2>Featured looks</h2><Palette size={18} aria-hidden="true" /></div>
+            <p>Try a background, frame and accent together. Keep your avatar.</p>
+            <div className="gp-look-options">{looks.map(look => {
+              const background = resolveProfileBackground(look.backgroundId);
+              return <button type="button" key={look.backgroundId} disabled={busy}
+                aria-pressed={Object.entries(look).every(([key, value]) => form.sceneConfig[key] === value)}
+                onClick={() => { editScene(look); sceneRef.current?.scrollIntoView({ block: 'center' }); }}>
+                <img src={background.thumbnail} alt="" width="320" height="180" loading="lazy" />
+                <span>{background.name}</span><Check size={14} aria-hidden="true" />
+              </button>;
+            })}</div>
+          </section>}
           {ownerId && passport && !showOsuPersistence && !showOsuProbe && <SavedOsuConnections key={passport.id} ownerId={ownerId} passportId={passport.id} onHighlightsChange={setGameHighlights} />}
           {ownerId && passport && !showRobloxProbe && <PersistentRobloxConnections ownerId={ownerId} onHighlightsChange={setLinkedRobloxHighlights} onAvailabilityChange={setRobloxAvailable} />}
           {ownerId && passport && showSteamLinking && <PersistentSteamConnections ownerId={ownerId} onHighlightsChange={setLinkedSteamHighlights} onAvailabilityChange={setSteamAvailable} onBeforeConnect={() => !dirty || window.confirm('Leave with unsaved Passport changes?')} />}
@@ -239,6 +290,7 @@ function OwnerWorkspace({ auth }) {
         </div>
       </div>
       </div>
+      {mode === 'edit' && ownerId && passport && (typeof community === 'function' ? community(passport, setProgress) : community)}
     </div>
   );
 }
