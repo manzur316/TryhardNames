@@ -37,6 +37,17 @@ create table private.passport_xp (
   primary key(passport_id,event_key,period)
 );
 create index passport_xp_recent on private.passport_xp(earned_at,passport_id);
+-- Last observed global placement on each UTC day the owner opens or syncs
+-- a listed Passport. A row contains only the owner's score and position.
+create table private.passport_positions (
+  passport_id uuid references private.passport_progress(passport_id) on delete cascade,
+  observed_on date not null,
+  place bigint not null check(place>0),
+  platforms integer not null check(platforms>0),
+  primary key(passport_id,observed_on)
+);
+alter table private.passport_positions enable row level security;
+revoke all on private.passport_positions from public,anon,authenticated;
 -- Save voluntary participation when it happens. A later opt-out may hide a past
 -- finish, but must never renumber other players in that closed month.
 create table private.season_participation (
@@ -80,6 +91,7 @@ create function private.stop_progress_sharing() returns trigger
 language plpgsql security definer set search_path='' as $$
 begin
   if tg_op='DELETE' or not new.listed then
+    delete from private.passport_positions where passport_id=old.passport_id;
     update private.passport_progress set shared=false where passport_id=old.passport_id and shared;
   end if;
   return null;
@@ -193,6 +205,9 @@ declare
   days_month integer;
   played boolean;
   current_progress private.passport_progress;
+  visible_count integer;
+  current_place bigint;
+  observations jsonb:='[]'::jsonb;
   output jsonb;
 begin
   perform set_config('response.headers','[{"Cache-Control":"private, no-store"}]',true);
@@ -258,12 +273,24 @@ begin
     insert into private.season_participation(month_start,passport_id)
       values(date_trunc('month',today::timestamp)::date,p_id) on conflict do nothing;
   end if;
+  select count(distinct provider) into visible_count from private.directory_links where passport_id=p_id;
+  if is_listed and visible_count>0 then
+    -- The same competition ranking as discover_players('rank'): ties share
+    -- a place, regardless of the viewer's filters or visible page.
+    select 1+count(*) into current_place from private.directory_members
+      where listed and cardinality(directory_members.providers)>visible_count;
+    insert into private.passport_positions as previous(passport_id,observed_on,place,platforms)
+      values(p_id,today,current_place,visible_count)
+      on conflict(passport_id,observed_on) do update set place=excluded.place,platforms=excluded.platforms
+      where (previous.place,previous.platforms) is distinct from (excluded.place,excluded.platforms);
+    delete from private.passport_positions where passport_id=p_id and observed_on<today-29;
+    select jsonb_agg(jsonb_build_object('day',observed_on,'rank',place,'platforms',platforms)
+      order by observed_on desc) into observations from private.passport_positions where passport_id=p_id;
+  end if;
   output:=private.passport_progress_data(p_id,true);
   return output||jsonb_build_object(
     'eligible',played,'weekDays',days_week,'seasonDays',days_month,'listed',is_listed,'shared',current_progress.shared,
-    'platforms',(select count(distinct provider) from private.directory_links where passport_id=p_id),
-    'position',case when is_listed then 1+(select count(*) from private.directory_members
-      where listed and cardinality(directory_members.providers)>(select count(distinct provider) from private.directory_links where passport_id=p_id)) end,
+    'platforms',visible_count,'position',current_place,'positionHistory',observations,
     'missions',(select jsonb_agg(jsonb_build_object('key',m.event_key,'xp',m.amount,'period',m.kind,'done',x.passport_id is not null))
       from private.passport_missions(today) m left join private.passport_xp x on x.passport_id=p_id and x.event_key=m.event_key and x.period=m.bucket),
     'rewards',(select jsonb_agg(jsonb_build_object('id',id,'label',label,'type',kind,'unlocked',unlocked)) from private.passport_rewards(points)));

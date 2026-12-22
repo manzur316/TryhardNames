@@ -22,6 +22,17 @@ const ProgressPanel = component('community/ProgressPanel.jsx');
 const render = (data,owner=false) => renderToStaticMarkup(React.createElement(ProgressPanel, { data,owner,onAction:async () => {} }));
 
 const rank = { rank:'diamond', xp:1550, minXp:1500, nextXp:2400, nextRank:'master', level:16, shared:true };
+test('global position observations are private and need separate valid UTC dates for a comparison', () => {
+  const current = { day:'2026-12-21',rank:2,platforms:3 };
+  const before = { day:'2026-12-18',rank:6,platforms:1 };
+  const data = { ...rank, listed:true, position:2, positionHistory:[current,before] };
+  assert.match(render(data,true),/Up 4 places/);
+  assert.doesNotMatch(render(data,false),/Global position|Up 4 places|Dec 18/);
+  assert.doesNotMatch(render({...data,listed:false},true),/Global position/);
+  for (const row of [null, current, {...before,rank:0}, {...before,day:'2026-11-31'}]) {
+    assert.doesNotMatch(render({...data,positionHistory:[current,row]},true),/pp-change/);
+  }
+});
 const missions = [
   { key:'check_in',period:'day',xp:10,done:false },
   { key:'weekly',period:'week',xp:20,done:false },

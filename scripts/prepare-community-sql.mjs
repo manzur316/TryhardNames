@@ -33,6 +33,7 @@ do $checks$
 declare r regclass; n text; output jsonb;
 begin
   foreach r in array array['private.passport_progress'::regclass,'private.passport_xp'::regclass,
+    'private.passport_positions'::regclass,
     'private.social_preferences'::regclass,'private.social_follows'::regclass,'private.social_blocks'::regclass,
     'private.social_notices'::regclass,'private.social_challenges'::regclass,'private.passport_archive'::regclass,
     'private.season_participation'::regclass,'private.passport_seasons'::regclass,'private.passport_metrics'::regclass,'private.home_copy_counts'::regclass,

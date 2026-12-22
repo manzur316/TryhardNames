@@ -20,7 +20,10 @@ const {outputFiles} = buildSync({
       progress={{shared,title:'Veteran',cosmetic:{frame:'frame_aurora',background:'background_eclipse'}}}
       community={<ProgressPanel data={{shared,rank:'diamond',level:20,xp:1990,minXp:1500,nextXp:2400,nextRank:'master'}}/>}
     /></div>);
-    window.draw = (owner, xp) => root.render(<ProgressPanel owner={owner} data={{
+    window.draw = (owner, xp, previous = 4, listed = true) => root.render(<ProgressPanel owner={owner} data={{
+      listed, position:2, positionHistory:[
+        {day:'2026-12-21',rank:2,platforms:3}, {day:'2026-12-18',rank:previous,platforms:2},
+      ],
       shared:true, rank:'silver', level:Math.floor(xp / 100)+1, xp, minXp:250, nextXp:500, nextRank:'gold',
       season:{ id:'2026-12',xp:50,endsAt:'2027-01-01T00:00:00Z' },
       badges:['collector','season_2026-11'],weekDays:2,seasonDays:5,
@@ -50,6 +53,8 @@ try {
   await page.getByText('Passport rank guide',{exact:true}).click();
   await page.getByText('XP history',{exact:true}).click();
   await page.getByText('Season archive',{exact:true}).click();
+  await page.locator('.pp-positions summary').click();
+  await page.getByText('Up 2 places since Dec 18, 2026').waitFor();
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:1200});
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
@@ -63,9 +68,19 @@ try {
   await page.getByRole('button',{name:'Equip Aurora'}).click();
   assert.equal(await page.getByRole('button',{name:'Locked Eclipse'}).isDisabled(),true);
   assert.deepEqual(await page.evaluate(()=>window.requests),[['check_in',''],['equip','frame_aurora']]);
+  await page.evaluate(()=>window.draw(true,400,2));
+  await page.getByText('Unchanged since Dec 18, 2026').waitFor();
+  await page.evaluate(()=>window.draw(true,400,1));
+  await page.getByText('Down 1 place since Dec 18, 2026').waitFor();
+  await page.evaluate(()=>window.draw(true,400,null));
+  await page.locator('.pp-change').waitFor({state:'detached'});
+  assert.equal(await page.locator('.pp-positions li').count(),1);
+  await page.evaluate(()=>window.draw(true,400,3,false));
+  await page.locator('.pp-positions').waitFor({state:'detached'});
   await page.evaluate(()=>window.draw(false,400));
   await page.locator('button').first().waitFor({ state:'detached' });
   assert.equal(await page.locator('button').count(),0);
+  assert.equal(await page.locator('.pp-positions').count(),0);
   await page.evaluate(()=>window.cover(true));
   await page.getByText('Veteran').waitFor();
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.gp-scene img')].map(img=>img.decode())));

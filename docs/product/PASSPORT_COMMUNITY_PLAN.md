@@ -60,7 +60,7 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 - [x] `/leaderboards` muestra la posición global y la personal. Cada plataforma verificada visible cuenta una vez. Con 4, 4 y 3 plataformas los puestos son 1, 1 y 3. El filtro conserva el puesto global.
 - [ ] Probar sesión real, empates, duplicados, revocaciones, cuenta fuera de la primera página y usuarios sin participación. Confirmar que solo se muestra información publicada.
-- [ ] Documentar cómo se presentarán varios líderes empatados. Con cuatro proveedores hay pocos puntajes posibles. Mantener esta tabla como clasificación de conexiones verificadas y distinguirla de XP y de la habilidad en un juego.
+- [x] Se documentó el podio compartido y el historial de posición global en [progreso](PASSPORT_PROGRESS.md). El editor solo compara puestos de dos fechas observadas. Sigue pendiente comprobar el registro con sesión real.
 
 ### Evidencia y salida a producción
 

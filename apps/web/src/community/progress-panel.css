@@ -74,6 +74,12 @@
 .pp-progress details[open] > summary svg:last-child { transform: rotate(180deg); }
 .pp-progress summary span, .pp-progress .pp-open { color: var(--pp-muted); font-size: 13px; }
 .pp-progress summary:hover { color: var(--pp-light); }
+.pp-positions { background: linear-gradient(105deg, #1043564d, transparent 60%, #30215a4d); }
+.pp-positions summary strong { color: var(--pp-light); }
+.pp-positions .pp-change { margin: 0 0 8px; color: #8cdeb3; font-weight: 700; }
+.pp-positions .pp-change[data-trend="down"] { color: #feda8c; }
+.pp-progress .pp-positions ol { max-height: 17rem; overflow-y: auto; padding-right: 10px; }
+.pp-positions li span:nth-child(2) { color: var(--pp-muted); font-size: 13px; }
 .pp-progress :is(summary,button):focus-visible { outline: 2px solid #b69aff; outline-offset: 2px; }
 .pp-progress :is(ul,ol) { margin: 0; padding: 0 0 12px; list-style: none; }
 .pp-progress li {

@@ -107,6 +107,32 @@ function Missions({ items, data, send, disabled }) {
   </>;
 }
 
+function PositionHistory({ data }) {
+  const rows = list(data.positionHistory).filter(item =>
+    validNumber(item?.rank) && item.rank > 0 && validNumber(item.platforms) && item.platforms > 0
+    && validDate(item.day) && new Date(item.day).toISOString().slice(0, 10) === item.day);
+  const [latest, previous] = rows;
+  if (!latest || latest.rank !== data.position) return null;
+  const change = previous && previous.day < latest.day ? previous.rank - latest.rank : null;
+  return <details className="pp-positions">
+    <summary><Trophy size={17} aria-hidden="true"/>Global position <strong>#{number.format(latest.rank)}</strong>
+      <ChevronDown aria-hidden="true" size={16}/></summary>
+    {change !== null && <p className="pp-change" data-trend={change < 0 ? 'down' : 'up'}>
+      {change === 0 ? 'Unchanged' : (change > 0 ? 'Up ' : 'Down ') + number.format(Math.abs(change))
+        + (Math.abs(change) === 1 ? ' place' : ' places')} since {dateFormat.format(new Date(previous.day))}
+    </p>}
+    <p className="pp-guide">Only you can see this history. Each entry shows your last synced position that day
+      by visible verified platforms. Tied players share a place. Removing your listing clears these entries.</p>
+    <ol aria-label="Global positions in the last 30 days, UTC">
+      {rows.map(({ day, rank, platforms }) => <li key={day}>
+        <span><time dateTime={day}>{dateFormat.format(new Date(day))}</time></span>
+        <span>{number.format(platforms)} {platforms === 1 ? 'platform' : 'platforms'}</span>
+        <strong>#{number.format(rank)}</strong>
+      </li>)}
+    </ol>
+  </details>;
+}
+
 function Experience({ data, owner, onAction }) {
   const lastLevel = useRef(data.level);
   const [award, setAward] = useState(null);
@@ -164,6 +190,7 @@ function Experience({ data, owner, onAction }) {
       {pending ? 'Saving…' : message}
     </div>}
     <Collection data={data} />
+    {owner && data.listed === true && <PositionHistory data={data}/>}
     {missions.length > 0 && <details open>
       <summary><Target size={17} aria-hidden="true"/>Missions <span>{missions.filter(m => m.done).length} / {missions.length}</span><ChevronDown aria-hidden="true" size={16}/></summary>
       <Missions items={missions} data={data} send={send} disabled={disabled} />

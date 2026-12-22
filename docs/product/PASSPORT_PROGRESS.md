@@ -6,6 +6,12 @@ El servidor deja desactivados por defecto el directorio, la indexación, el prog
 
 El cliente no recibe IDs internos en los rankings ni en los datos de otro usuario. La proyección pública de XP requiere lista y consentimiento de progreso. Solo publica nivel, puntuaciones, premios, cosméticos, fechas UTC de los últimos cinco objetivos de participación y temporadas con puesto. La versión privada incluye hasta 100 eventos de historial, misiones y recompensas. El servidor conserva el registro completo. La revocación de un proveedor retira su visibilidad pública y no permite volver a cobrar el mismo hito.
 
+## Posición global
+
+Cada sincronización del editor de un Passport listado registra el último puesto del día UTC por número de plataformas públicas verificadas. La clave combina Passport y fecha. La sincronización actualiza la fila solo cuando cambia el puesto o la puntuación y recorta las anteriores a los últimos 30 días. No se rellenan días sin observación. El editor compara las dos últimas fechas disponibles. Deslistar o retirar la publicación elimina las observaciones. Los puestos de temporada se archivan por separado.
+
+La tabla privada con RLS no concede acceso a clientes. Solo la respuesta de la acción autenticada del propietario incluye este historial. No se usa la función de proyección pública para leerlo. Ni los filtros de la página ni el XP afectan al puesto. Para 4, 4 y 3 plataformas el podio muestra dos coronas con puesto 1 y una medalla de puesto 3. El orden por slug solo estabiliza la paginación y nunca decide el ganador.
+
 ## Economía
 
 | Hito | XP | Elegibilidad |
