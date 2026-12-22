@@ -1,0 +1,59 @@
+.gp-publication-dialog .gp-discovery {
+  color: #f1f3f4;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.gp-discovery p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #cbd2df;
+  line-height: 1.5;
+}
+.gp-discovery .gp-publication-consent {
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  padding-bottom: 4px;
+}
+.gp-discovery .gp-publication-consent + p {
+  padding-left: 30px;
+  margin: 0;
+}
+.gp-discovery p + label, .gp-discovery p + p {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #394058;
+}
+.gp-discovery .gp-discovery-confirm {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 6px;
+  border: 1px solid #996957;
+  background: #261e26;
+  font-size: 14px;
+  color: #ffcdac;
+}
+.gp-discovery-confirm > div, .gp-discovery [role="alert"] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.gp-discovery .gp-button {
+  min-height: 44px;
+  border: 1px solid #868ca1;
+  background: #1b1f2f;
+  color: #f1f3f4;
+}
+.gp-discovery-confirm .gp-button:last-child {
+  border-color: #c78d78;
+  color: #ffcdac;
+}
+.gp-discovery [role="status"]:not(:empty) {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #80dce7;
+}
+.gp-discovery [role="alert"] { color: #ffbcae; font-size: 14px; }

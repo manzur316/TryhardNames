@@ -45,7 +45,9 @@ try {
       const method = url.pathname.split('/').at(-1);
       if (method === 'discovery_preferences' && route.request().method() === 'POST') {
         const body = route.request().postDataJSON();
-        if (body.p_listed !== undefined) preferences = { listed: body.p_listed, searchable: body.p_searchable };
+        assert.ok(body.p_listed === undefined || body.p_searchable === undefined);
+        if (typeof body.p_listed === 'boolean') preferences.listed = body.p_listed;
+        if (typeof body.p_searchable === 'boolean') preferences.searchable = body.p_searchable;
       }
       const data = method === 'get_public_gaming_passport_projection' ? projection : {
         discover_players: { indexable:projection !== null },
