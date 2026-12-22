@@ -47,11 +47,6 @@ body .tn-site {
 .tn-questions summary{font-size:clamp(16px,1.4vw,21px);color:var(--tn-ink);cursor:pointer;font-weight:650;padding-block:14px}
 .tn-questions summary::marker{color:var(--tn-accent)}
 .tn-questions p{max-width:78ch;padding:0 18px 16px}
-.tn-community-links{display:flex;flex-wrap:wrap;gap:14px}
-.tn-community-links a{flex:1 0 min(100%,270px);padding:24px;background:linear-gradient(117deg,var(--tn-soft),var(--tn-panel));border:1px solid var(--tn-line);border-radius:14px;color:var(--tn-ink);display:flex;gap:16px;align-items:center;font-weight:750;font-size:18px}
-.tn-community-links a:hover{border-color:var(--tn-accent)}
-.tn-community-links svg:first-child{color:var(--tn-accent)}
-.tn-community-links svg:last-child{margin-left:auto}
 @media(max-width:540px){
   .tn-tools .tn-actions>div:first-child{width:100%;position:relative}
   .tn-tools .tn-actions details{position:static}

@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Gamepad2 } from 'lucide-react';
+import { communityEnabled } from '../../config/communityRelease.js';
 import './explore.css';
 
 const highlights = [
-  ['Gaming Passport','Your private player profile.','Open Passport','/gaming-passport','passport'],
+  ['Saved picks','Revisit your favorite names.','View saved picks','/favorites','passport'],
   ['Identity Kit','Build your gaming identity.','Create Identity','/gaming-passport#gp-alias','identity'],
 ];
 const tools = [
@@ -59,7 +60,10 @@ export default function ExploreSection({ games, styles }) {
     </div>
     <div className="ex-foot"><h3>Browse by style</h3>
       <div>{styles.map(({label,to}) => <Link key={label} to={to}>{label}</Link>)}</div>
-      <span><Link to="/about">About</Link> · <Link to="/contact">Contact</Link></span>
+      <span>
+        {communityEnabled && <Link to="/leaderboards">Leaderboards</Link>}
+        <Link to="/gamer-bio-generator">Gamer bio</Link>
+      </span>
     </div>
   </section>;
 }

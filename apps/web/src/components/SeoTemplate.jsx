@@ -6,17 +6,15 @@ import CopyButton from '@/components/CopyButton.jsx';
 import FavoriteStarButton from '@/components/FavoriteStarButton.jsx';
 import AnalyticsDebugPanel from '@/components/AnalyticsDebugPanel.jsx';
 import { trackEvent } from '@/utils/analytics.js';
-import LiveActivityStrip from '@/components/LiveActivityStrip.jsx';
+import { sampleNames } from '../utils/nameGenerator.js';
 import TrendingNamesModule from '@/components/TrendingNamesModule.jsx';
 import { getEditorialBlocks } from '@/seo/editorial/editorialSections.js';
 import EditorialSection from '@/components/editorial/EditorialSection.jsx';
 import InternalLinkGrid from '@/components/editorial/InternalLinkGrid.jsx';
 import {
   evolveContextualName,
-  generateContextualNames,
   getContextKeyFromPage,
   getContextLabel,
-  pickWhyThisWorks,
 } from '@/utils/contextualNameEngine.js';
 import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import {
@@ -109,7 +107,13 @@ function sanitizeRerollCandidates(candidates, fallbackCandidates = [], fallbackN
   return neutral ? [neutral] : [];
 }
 
-const SeoTemplate = ({ pageData }) => {
+// React Router reuses DynamicPage for sibling slugs. Keep the current draw,
+// persisted filters, similar names and the KR session scoped to one collection.
+function SeoTemplate({ pageData }) {
+  return <CollectionPage key={pageData.slug} pageData={pageData}/>;
+}
+
+const CollectionPage = ({ pageData }) => {
   const path = `/${pageData.slug}`;
   const [category, keyword] = useMemo(() => {
     const parts = String(pageData.slug || '').split('/').filter(Boolean);
@@ -119,12 +123,24 @@ const SeoTemplate = ({ pageData }) => {
   const initialNames = useMemo(() => pageData.names || [], [pageData.names]);
   const [names, setNames] = useState(initialNames);
   const [krDiscoverySurfacesLocal, setKrDiscoverySurfacesLocal] = useState(() => pageData.krDiscoverySurfaces || []);
-  const [lengthFilter, setLengthFilter] = useState('all'); // all | short | medium
-  const [asciiOnly, setAsciiOnly] = useState(false);
-  const [riotSafe, setRiotSafe] = useState(false);
-  const [streamSafe, setStreamSafe] = useState(false);
+  const recentKey = `tryhardnames:recent:v1:${pageData.slug}`;
+  const [recentState, setRecentState] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(recentKey)) || {};
+    } catch {
+      return {};
+    }
+  });
+  const threeLetters = keyword === '3-letter';
+  const [lengthFilter, setLengthFilter] = useState(
+    recentState.lengthFilter === 'short' || (!threeLetters && recentState.lengthFilter === 'medium')
+      ? recentState.lengthFilter : 'all'
+  );
+  const [asciiOnly, setAsciiOnly] = useState(recentState.asciiOnly === true);
+  const [riotSafe, setRiotSafe] = useState(recentState.riotSafe === true);
+  const [streamSafe, setStreamSafe] = useState(recentState.streamSafe === true);
+  const [drawStyle, setDrawStyle] = useState();
 
-  const recentKey = useMemo(() => `tryhardnames:recent:v1:${pageData.slug || 'unknown'}`, [pageData.slug]);
   const favoriteStore = useContext(FavoritesContext);
   const favorites = useMemo(() => new Set(favoriteStore?.favorites?.map(item => item.name)), [favoriteStore?.favorites]);
   const [activeEvolution, setActiveEvolution] = useState(null); // { base: string, variants: string[] }
@@ -133,15 +149,18 @@ const SeoTemplate = ({ pageData }) => {
   useEffect(() => {
     if (activeEvolution) similarPanel.current?.focus();
   }, [activeEvolution]);
-  const [recentState, setRecentState] = useState(() => ({
-    recentNames: [],
-    lastMode: null,
-    lengthFilter: 'all',
-    asciiOnly: false,
-    riotSafe: false,
-    streamSafe: false,
-    updatedAt: null,
-  }));
+  useEffect(() => {
+    setActiveEvolution(null);
+  }, [lengthFilter]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(recentKey, JSON.stringify({
+        ...recentState, lengthFilter, asciiOnly, riotSafe, streamSafe, updatedAt: new Date().toISOString(),
+      }));
+    } catch {
+      // Storage can be disabled. In-memory filters still work.
+    }
+  }, [recentState, recentKey, lengthFilter, asciiOnly, riotSafe, streamSafe]);
 
   const filteredNames = useMemo(() => {
     const base = names.length ? names : initialNames;
@@ -208,141 +227,54 @@ const SeoTemplate = ({ pageData }) => {
     return map[keyword] || null;
   }, [keyword]);
 
-  const contextKey = useMemo(() => getContextKeyFromPage({ category, keyword }), [category, keyword]);
+  const contextKey = useMemo(() => getContextKeyFromPage({ category }), [category]);
   const contextLabel = useMemo(() => (contextKey ? getContextLabel({ contextKey }) : null), [contextKey]);
 
   const editorialBlocks = useMemo(() => {
     return getEditorialBlocks({ category, keyword, slug: pageData.slug });
   }, [category, keyword, pageData.slug]);
 
-  const shuffle = (arr) => {
-    const a = [...arr];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  };
-
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
-  const pickPrefix = (arr) => arr[Math.floor(Math.random() * arr.length)];
-  const pickSuffix = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-  const toAscii = (s) => String(s).replace(/[^\x20-\x7E]/g, '');
-  const stripNonWord = (s) => String(s).replace(/[^\w]/g, '');
-  const collapse = (s) => String(s).replace(/\s+/g, '');
-
   const pushRecentName = (name) => {
-    const n = String(name);
-    setRecentState((prev) => {
-      const next = [n, ...(prev.recentNames || []).filter((x) => x !== n)].slice(0, 12);
-      const out = { ...prev, recentNames: next, updatedAt: new Date().toISOString() };
-      try {
-        localStorage.setItem(recentKey, JSON.stringify({ ...out, lengthFilter, asciiOnly, riotSafe, streamSafe }));
-      } catch {
-        // ignore
-      }
-      return out;
+    setRecentState(prev => {
+      const recent = Array.isArray(prev.recentNames) ? prev.recentNames : [];
+      return { ...prev, recentNames: [name, ...recent.filter(item => item !== name)].slice(0, 12) };
     });
   };
 
-  const setLastMode = (mode) => {
-    trackEvent('QUICK_MODE_USED', { pageSlug: pageData.slug, category, keyword, mode });
-    setRecentState((prev) => {
-      const out = { ...prev, lastMode: mode, updatedAt: new Date().toISOString() };
-      try {
-        localStorage.setItem(recentKey, JSON.stringify({ ...out, lengthFilter, asciiOnly, riotSafe, streamSafe }));
-      } catch {
-        // ignore
-      }
-      return out;
-    });
+  // Keep the collection's format even when a quick mode changes its tone.
+  // The collection filters use 3–6 and 7–12, independent of the home presets.
+  const drawOptions = {
+    game: category, keyword: drawStyle === '' ? '' : keyword, style: drawStyle,
+    length: threeLetters ? 'three' : keyword === 'one-word' ? 'word' : '',
+    minLength: lengthFilter === 'medium' ? 7 : 3,
+    maxLength: lengthFilter === 'short' ? 6 : 12,
+    exclude: names,
   };
 
   const applyMode = (mode) => {
-    const contextualBase = contextKey ? generateContextualNames({ contextKey, count: 24 }) : [];
-    const base = uniq([...(contextualBase || []), ...((initialNames.length ? initialNames : names).slice(0, 24).map(String) || [])]);
-    const ctx = { category, keyword };
-    const suffixSkill =
-      ctx.category === 'valorant' ? ['VCT', 'RR', 'IGL', 'ACE'] : ctx.category === 'gta-rp' ? ['Lux', 'Vice', 'Noir'] : ['FPS', 'TV', 'YT', 'GG'];
-    const suffixStream = ['TTV', 'YT', 'LIVE'];
-    const darkBits = ctx.category === 'gta-rp' ? ['Don', 'Capo', 'Vice', 'Noir', 'Santos'] : ['Void', 'Nyx', 'Hex', 'Noir', 'Abyss'];
-    const aestheticBits = ctx.category === 'roblox' ? ['Aura', 'Plush', 'Moon', 'Cherry', 'Cloud'] : ['Luna', 'Aura', 'Mist', 'Cloud', 'Bloom'];
-    const symbolsSoft = ['✨', '♡', '•'];
-    const symbolsHard = ['★', '⚡', '◆'];
-
-    const variants = [];
-    for (const raw of base) {
-      const clean = collapse(raw);
-      const word = stripNonWord(toAscii(clean));
-      const short = word.slice(0, Math.max(3, Math.min(6, word.length)));
-
-      if (mode === 'cleaner') {
-        // cluster-aware cleaner
-        variants.push(word);
-        variants.push(short);
-        if (contextKey === 'valorant') variants.push(short + pickSuffix(['VCT', 'RR']));
-        if (contextKey === 'cs2') variants.push(short);
-      } else if (mode === 'shorter') {
-        variants.push(short);
-        variants.push(word.length > short.length ? word : short);
-      } else if (mode === 'sweaty') {
-        if (contextKey === 'valorant') {
-          variants.push(short + pickSuffix(['RR', 'ACE', '1Tap']));
-          variants.push(pickPrefix(['Tap', 'Clutch', 'Retake']) + short);
-        } else if (contextKey === 'gta-rp') {
-          variants.push(pickPrefix(['Don', 'Capo', 'El']) + word);
-          variants.push(word + pickSuffix(['Lux', 'Vice']));
-        } else {
-          variants.push(word);
-          variants.push(short);
-          if (contextKey) variants.push(short + symbolsHard[variants.length % symbolsHard.length]);
-        }
-      } else if (mode === 'og') {
-        variants.push(short);
-        variants.push(word);
-        variants.push(short.toUpperCase());
-      } else if (mode === 'streamer') {
-        const suf = suffixStream[variants.length % suffixStream.length];
-        variants.push(word + suf);
-        variants.push(short + suf);
-      } else if (mode === 'esports') {
-        const suf = suffixSkill[variants.length % suffixSkill.length];
-        variants.push(word + suf);
-        variants.push(short + suf);
-      } else if (mode === 'darker') {
-        const bit = darkBits[variants.length % darkBits.length];
-        variants.push(bit + short);
-        variants.push(short + bit);
-      } else if (mode === 'aesthetic') {
-        const bit = aestheticBits[variants.length % aestheticBits.length];
-        const sym = symbolsSoft[variants.length % symbolsSoft.length];
-        variants.push(bit + sym + short);
-        variants.push(short + sym);
-      }
+    const styles = {
+      remix: '', cleaner: 'minimal', sweaty: 'competitive', og: 'minimal',
+      streamer: 'aesthetic', esports: 'competitive', darker: 'dark', aesthetic: 'aesthetic',
+    };
+    const style = styles[mode];
+    const options = { ...drawOptions, keyword: mode === 'remix' ? '' : keyword, style };
+    if (mode === 'shorter') {
+      options.minLength = 3;
+      options.maxLength = 6;
     }
+    if (mode === 'og' && !threeLetters) options.length = 'word';
+    if (mode === 'esports' || mode === 'streamer') options.maxLength = Math.min(9, options.maxLength);
 
-    setLastMode(mode);
-    setNames(shuffle(sanitizeRerollCandidates(uniq([...variants, ...base]), base)));
-  };
-
-  const remixNames = () => {
-    const base = (initialNames.length ? initialNames : names).slice(0, 16);
-    const suffixes =
-      keyword === 'pro' || keyword === '3-letter' || keyword === 'one-word' ? ['', 'X', '', ''] : ['', '', 'ii', ''];
-    const separators = ['','_','.' ];
-    const remixed = [];
-    for (let i = 0; i < base.length && remixed.length < 28; i++) {
-      const n = String(base[i]);
-      const suf = suffixes[i % suffixes.length];
-      const sep = separators[(i + 1) % separators.length];
-      const clean = n.replace(/\s+/g, '');
-      remixed.push(`${clean}${suf}`);
-      if (clean.length >= 4) remixed.push(`${clean.slice(0, 4)}${sep}${clean.slice(4)}`.replace(/\.$/, ''));
-    }
-    setNames(shuffle(sanitizeRerollCandidates([...remixed, ...base], base)));
-    trackEvent('QUICK_MODE_USED', { pageSlug: pageData.slug, category, keyword, mode: 'remix' });
+    const next = sampleNames(initialNames.length, options);
+    if (!next.length) return;
+    if (mode === 'shorter') setLengthFilter('short');
+    setActiveEvolution(null);
+    setDrawStyle(style);
+    setNames(next);
+    trackEvent('QUICK_MODE_USED', { pageSlug: pageData.slug, category, keyword, mode });
+    setRecentState(prev => ({ ...prev, lastMode: mode }));
   };
 
   const evolveName = (baseName) => {
@@ -353,83 +285,41 @@ const SeoTemplate = ({ pageData }) => {
       return;
     }
 
-    if (contextKey) {
-      const variants = sanitizeRerollCandidates(evolveContextualName({ contextKey, baseName }), [baseName]).slice(0, 10);
-      pushRecentName(baseName);
-      setActiveEvolution({ base: baseName, variants });
-      return;
-    }
-
-    const base = collapse(baseName);
-    const ascii = toAscii(base);
-    const word = stripNonWord(ascii) || ascii;
-    const a = word;
-    const b = a.replace(/o/gi, 'ø').replace(/a/gi, 'å');
-    const c = a.replace(/o/gi, '0').replace(/a/gi, '4').replace(/e/gi, '3');
-    const d = a.replace(/[aeiou]/gi, (m) => (m.toLowerCase() === 'o' ? 'x' : m)).replace(/oo/gi, 'o');
-    const suffix = category === 'valorant' ? ['FPS', 'VCT', 'RR'] : ['FPS', 'TV', 'GG'];
-    const e = a + suffix[0];
-    const f = a + suffix[1];
-    const g = a + suffix[2];
-    const variants = uniq([a, b, c, d, e, f, g]).slice(0, 10);
+    // Contextual evolutions are hints for ranking only. Every result must be a
+    // distinct catalog base in this game and match the current format.
+    const hints = contextKey && !drawOptions.length
+      ? sanitizeRerollCandidates(evolveContextualName({ contextKey, baseName }), [], baseName)
+      : [baseName];
+    const roots = new Set(hints.flatMap(splitNameTokens).map(token => token.toLowerCase()));
+    const distance = candidate => Math.abs(candidate.length - baseName.length)
+      - (candidate[0].toLowerCase() === baseName[0].toLowerCase() ? 3 : 0)
+      - (splitNameTokens(candidate).some(token => roots.has(token.toLowerCase())) ? 5 : 0);
+    const pool = sampleNames(40, drawOptions);
+    const variants = pool.sort((a, b) => distance(a) - distance(b)).slice(0, 8);
     pushRecentName(baseName);
     setActiveEvolution({ base: baseName, variants });
   };
 
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(recentKey);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        setRecentState((prev) => ({ ...prev, ...parsed }));
-        if (parsed.lengthFilter) setLengthFilter(parsed.lengthFilter);
-        if (typeof parsed.asciiOnly === 'boolean') setAsciiOnly(parsed.asciiOnly);
-        if (typeof parsed.riotSafe === 'boolean') setRiotSafe(parsed.riotSafe);
-        if (typeof parsed.streamSafe === 'boolean') setStreamSafe(parsed.streamSafe);
-      }
-    } catch {
-      // ignore
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recentKey]);
-
-  useEffect(() => {
-    setRecentState((prev) => ({ ...prev, lengthFilter, asciiOnly, riotSafe, streamSafe }));
-    try {
-      const next = {
-        ...recentState,
-        lengthFilter,
-        asciiOnly,
-        riotSafe,
-        streamSafe,
-        updatedAt: new Date().toISOString(),
-      };
-      localStorage.setItem(recentKey, JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lengthFilter, asciiOnly, riotSafe, streamSafe, recentKey]);
-
-  useEffect(() => {
-    // non-destructive: enrich the interactive tool output with contextual DNA on mount
-    if (!contextKey) return;
-    const next = generateContextualNames({ contextKey, count: 24 });
-    if (next && next.length) setNames((prev) => (prev && prev.length ? prev : next));
-    // only on slug change
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [contextKey, pageData.slug]);
-
-  const toggleFavorite = (name) => {
+  const toggleFavorite = async (name) => {
     if (!favoriteStore || favoriteStore.isLoading) return;
     const saved = favoriteStore.isFavorite(name);
-    if (saved) favoriteStore.removeFavorite(name);
-    else favoriteStore.addFavorite(name, category, pageData.slug, 'Neutral', { sourcePath: path, keyword });
+    if (saved) await favoriteStore.removeFavorite(name);
+    else if (!await favoriteStore.addFavorite(name, category, pageData.slug, 'Neutral', { sourcePath: path, keyword })) return;
     trackEvent(saved ? 'REMOVE_FAVORITE' : 'SAVE_FAVORITE', { pageSlug: pageData.slug, category, keyword, name });
   };
 
   const isLolKoreanLane = pageData.laneExperience === 'lol-korean';
+  // A previous all-short draw can otherwise leave the medium filter empty
+  // even though the collection has plenty of matching bases.
+  useEffect(() => {
+    if (isLolKoreanLane || filteredNames.length || lengthFilter === 'all') return;
+    const matches = sampleNames(initialNames.length, {
+      game: category, style: drawStyle, keyword: drawStyle === '' ? '' : keyword,
+      minLength: lengthFilter === 'medium' ? 7 : 3,
+      maxLength: lengthFilter === 'short' ? 6 : 12,
+    });
+    if (matches.length) setNames(matches);
+  }, [category, keyword, isLolKoreanLane, drawStyle, filteredNames.length, lengthFilter, initialNames.length]);
   const laneUi = pageData.laneUi || {};
 
   const applyKrEcologyNewDraw = () => {
@@ -647,14 +537,14 @@ const SeoTemplate = ({ pageData }) => {
                     <>
                       <button
                         type="button"
-                        onClick={() => setNames(shuffle(initialNames))}
+                        onClick={() => applyMode('another')}
                         className={actionButtonClass}
                       >
                         Another mix
                       </button>
                       <button
                         type="button"
-                        onClick={remixNames}
+                        onClick={() => applyMode('remix')}
                         className="px-4 py-2 rounded-full text-sm font-bold bg-white/90 border border-slate-200 text-slate-700 shadow-sm hover:border-violet-300 hover:text-violet-700 hover:bg-violet-50/50 transition-colors dark:bg-dark-900 dark:border-dark-700 dark:text-dark-50 dark:hover:text-accent-purple dark:hover:border-accent-purple/50"
                       >
                         Adjacent styles
@@ -719,6 +609,8 @@ const SeoTemplate = ({ pageData }) => {
                         type="button"
                         onClick={() => {
                           setNames(initialNames);
+                          setActiveEvolution(null);
+                          setDrawStyle(undefined);
                           setLengthFilter('all');
                           setAsciiOnly(false);
                           setRiotSafe(false);
@@ -763,7 +655,7 @@ const SeoTemplate = ({ pageData }) => {
                   >
                     {laneUi.filterShort || 'Short'}
                   </button>
-                  <button
+                  {!threeLetters && <button
                     type="button"
                     aria-pressed={lengthFilter === 'medium'}
                     onClick={() => {
@@ -777,7 +669,7 @@ const SeoTemplate = ({ pageData }) => {
                     }`}
                   >
                     {laneUi.filterMedium || 'Medium'}
-                  </button>
+                  </button>}
                   <button
                     type="button"
                     aria-pressed={asciiOnly}
@@ -838,7 +730,9 @@ const SeoTemplate = ({ pageData }) => {
               </div>
 
               <div className="order-2 mt-5 flex justify-center">
-                <LiveActivityStrip presetId={category === 'gta-rp' ? 'gta-rp' : category} category={category} pageSlug={pageData.slug} />
+                <Link className={cn(chipLinkClass,'inline-flex items-center min-h-11 px-5 rounded-xl text-sm font-bold')} to="/favorites">
+                  View saved names
+                </Link>
               </div>
 
               <div
@@ -909,11 +803,6 @@ const SeoTemplate = ({ pageData }) => {
                               ? `${len} letters`
                               : `${len} chars${hasSymbols ? ' • symbols' : ''}`}
                           </span>
-                          {contextKey && i < 3 && !isLolKoreanLane && (
-                            <span className="block text-[11px] text-slate-600 dark:text-dark-300 mt-2 leading-snug">
-                              {pickWhyThisWorks({ contextKey })}
-                            </span>
-                          )}
                         </div>
 
                         <div className="tn-cluster-actions mt-auto flex flex-col gap-2">
@@ -1049,19 +938,22 @@ const SeoTemplate = ({ pageData }) => {
             }
           />
 
-          {/* Popular this week (local + curated, lightweight) */}
-          <div className="mb-16">
+          {!isLolKoreanLane && <div className="mb-16">
             <TrendingNamesModule
-              presetId={category === 'gta-rp' ? 'gta-rp' : category}
+              key={[lengthFilter, ...names, ...(activeEvolution?.variants || [])].join('/')}
+              editorial={names === initialNames && !activeEvolution && lengthFilter === 'all'}
+              drawOptions={{ ...drawOptions, exclude: [...names, ...(activeEvolution?.variants || [])] }}
+              disabled={favoriteStore?.isLoading}
+              presetId={category}
               category={category}
               keyword={keyword}
               pageSlug={pageData.slug}
               favorites={favorites}
               onToggleFavorite={(n) => toggleFavorite(n)}
-              title="Trending here"
+              title="More names to try"
               compact
             />
-          </div>
+          </div>}
 
           {/* Topic Hub recommendation (one per page, contextual) */}
           {pageData.topicHub && !isLolKoreanLane && (

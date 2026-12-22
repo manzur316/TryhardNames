@@ -11,6 +11,7 @@ export const useNameGenerator = (type, category) => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState(null);
   const generationRef = useRef(0);
+  const previous = useRef([]);
 
   const generateNames = useCallback(
     (count = 10) => {
@@ -26,7 +27,8 @@ export const useNameGenerator = (type, category) => {
         }
 
         try {
-          const names = generateRandomNames(type, category, count);
+          const names = generateRandomNames(type, category, count, previous.current);
+          previous.current = names;
           if (!names || names.length === 0) {
             setGeneratedNames([]);
             setError('No names found for this category.');

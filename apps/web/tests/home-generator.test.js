@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { firstPick, drawPicks, formatPick } from '../src/components/identity/generatorModel.js';
 
-test('the initial name is stable and switches are reversible', () => {
+import { collectionBases, games, styles, namePool } from '../src/utils/nameCatalog.js';
+import { sampleNames } from '../src/utils/nameGenerator.js';
+import { getAllProgrammaticSlugs, getProgrammaticPageBySlug } from '../src/seo/programmatic/pages.js';
+import { generateRandomNames } from '../src/features/nameGenerators/services/nameGeneratorService.js';
+
+test('the HTML fallback is stable and switches are reversible', () => {
   assert.equal(formatPick(firstPick, false, true), '✨VenomFatal✨');
   assert.equal(formatPick(firstPick, true, true), '✨VenomFatal27✨');
   assert.equal(formatPick(firstPick, true, false), 'VenomFatal27');
@@ -30,5 +35,73 @@ test('generate again and generate 10 always change the base and remain unique wi
       assert.equal(formatPick(pick, false, true), pick.symbol + pick.base + pick.symbol);
     }
     current = picks[0].base;
+  }
+});
+
+
+test('each game and style collection owns 16 initial and six additional bases', () => {
+  const special = 'league-of-legends/korean';
+  const used = new Set(getProgrammaticPageBySlug(special).names.map(name => name.toLowerCase()));
+  for (const slug of getAllProgrammaticSlugs().filter(path => path !== special)) {
+    const [game, keyword] = slug.split('/');
+    const pool = namePool({ game, keyword });
+    const { names } = getProgrammaticPageBySlug(slug);
+    const more = collectionBases(slug, true);
+    assert.equal(names.length, 16, slug);
+    assert.equal(more.length, 6, slug);
+    for (const name of [...names, ...more]) {
+      assert.match(name, /^[a-z]{3,12}$/i);
+      assert.ok(!used.has(name.toLowerCase()), slug + ' repeats ' + name);
+      assert.ok(pool.includes(name), slug + ' omitted ' + name);
+      used.add(name.toLowerCase());
+    }
+    const next = sampleNames(16, { game, keyword, exclude: [...names, ...more] });
+    assert.equal(new Set(next).size, 16, slug);
+    if (keyword === '3-letter') assert.ok(next.every(n => n.length === 3));
+    if (keyword === 'one-word') assert.ok(next.every(n => /^[A-Z]?[a-z]+$/.test(n)));
+  }
+});
+
+test('every game, style and length has fresh batches with strict display options', () => {
+  for (const game of ['', ...Object.keys(games)]) {
+    for (const style of ['', ...Object.keys(styles)]) {
+      for (const [length, min, max] of [['',3,12],['short',3,5],['medium',6,8],['long',9,12]]) {
+        const filters = { game, style, length };
+        const previous = sampleNames(40, filters);
+        const next = drawPicks(true, previous[0], filters, previous);
+        assert.equal(new Set([...previous, ...next.map(p => p.base)].map(n => n.toLowerCase())).size, 50);
+        for (const pick of next) {
+          assert.ok(pick.base.length >= min && pick.base.length <= max);
+          assert.match(formatPick(pick, true, false), /^[A-Za-z]+[0-9]{2}$/);
+          assert.equal(formatPick(pick, false, true), pick.symbol + pick.base + pick.symbol);
+        }
+      }
+    }
+  }
+});
+
+test('the generator draws diverse bases without decoration, including with a constant RNG', () => {
+  let seed = 12345;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const seen = new Set();
+  let previous = [];
+  for (let i = 0; i < 10000; i++) {
+    previous = sampleNames(1, { exclude: previous, random });
+    seen.add(previous[0].toLowerCase());
+    random(); random(); // digits and symbol consumed by the home display
+  }
+  assert.ok(seen.size > 5000);
+  for (const game of ['', ...Object.keys(games)]) {
+    for (const name of namePool({ game })) assert.doesNotMatch(name, /^(.+)\1$|ttv|^kys$/i);
+  }
+  assert.equal(new Set(sampleNames(10, { random: () => 0 })).size, 10);
+  assert.deepEqual(sampleNames(10, { minLength: 17 }), []);
+});
+
+test('Roblox and gamer generators use the catalogue and skip the previous draw', () => {
+  for (const type of ['gamer', 'roblox']) for (const category of ['all', 'cool', 'funny']) {
+    const first = generateRandomNames(type, category, 12);
+    const second = generateRandomNames(type, category, 12, first);
+    assert.equal(new Set([...first, ...second]).size, 24);
   }
 });

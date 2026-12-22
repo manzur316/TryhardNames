@@ -1,49 +1,5 @@
-const nameDatabase = {
-  roblox: {
-    cool: [
-      'ShadowNinja', 'FrostBite', 'NeonStrike', 'CyberPunk', 'VoidWalker', 'StormChaser', 'NightHawk', 'CrimsonBlade',
-      'SilverStorm', 'EchoVoid', 'VortexKing', 'IcePhoenix', 'ThunderStrike', 'NeonGhost', 'DarkMatter', 'SolarFlare',
-      'QuantumLeap', 'AbyssWalker', 'PhantomStrike', 'Venomous'
-    ],
-    funny: [
-      'SirFartsALot', 'NoobSlayer9000', 'CouchPotato', 'ToastCruncher', 'WaffleNinja', 'BaconBandit', 'CerealKiller', 'DerpMaster',
-      'PizzaLover99', 'CatWalksOnKeyboard', 'BananaSlippers', 'LaggingLlama', 'ControllerThrower', 'CasualNoob', 'AFK_Forever',
-      'BreadPitt', 'JuliusCheeser', 'MorganFreeFarming', 'DarthVaderTots', 'ObiWanCannoli'
-    ],
-    aesthetic: [
-      'lxzyclouds', 'moonlightbae', 'stxrrynight', 'peachyvibes', 'softpetals', 'oceanbreeze', 'velvetdreams', 'cherryblossom',
-      'MoonlightDreams', 'SilverMist', 'VioletSky', 'PearlWhisper', 'autumnleaves', 'goldenhour', 'crystaltears', 'pastelgoth',
-      'etherealbeauty', 'serendipity', 'auroraborealis', 'lunaeclipse'
-    ],
-    tryhard: [
-      '1v4Clutch', 'SweatyPalms', 'AimBotZ', 'ToxicSlayer', 'NoScopeKing', 'TryHardPro', 'SweatBand', 'RageQuit',
-      'ProGamer2024', 'CompetitiveKing', 'RankGrinder', 'SkillMaster', 'Faker', 'Simple', 'TenZ', 'Scump',
-      'HeadshotMachine', 'FlickShot', 'WallBang', 'ClutchGod'
-    ]
-  },
-  gamer: {
-    cool: [
-      'PhantomStrike', 'NeonPulse', 'CyberGhost', 'QuantumLeap', 'SilverBullet', 'EchoBlade', 'NovaStorm', 'ApexPredator',
-      'ShadowAssassin', 'NeonBlade', 'VortexMaster', 'IceWolf', 'ThunderFury', 'SilentHunter', 'VoidKnight', 'CrimsonKnight',
-      'DarkReaper', 'ShadowDemon', 'VoidWalker', 'StormBringer'
-    ],
-    funny: [
-      'CerealKillah', 'BreadPitt', 'JuliusCheeser', 'MorganFreeFarming', 'DarthVaderTots', 'ObiWanCannoli', 'BilboBaggins', 'FrodoTebaggins',
-      'LaggingLlama', 'ControllerThrower', 'CasualNoob', 'AFK_Forever', 'SirFartsALot', 'NoobSlayer9000', 'CouchPotato', 'ToastCruncher',
-      'WaffleNinja', 'BaconBandit', 'CerealKiller', 'DerpMaster'
-    ],
-    pro: [
-      'Faker', 'Simple', 'TenZ', 'Scump', 'Caps', 'ShowMaker', 'Rookie', 'Chovy',
-      'ProPlayer2024', 'EsportsChampion', 'CompetitiveEdge', 'RankGrinder', 'AimBotZ', 'ToxicSlayer', 'NoScopeKing', 'TryHardPro',
-      'Lethal', 'Precision', 'Apex', 'Zenith'
-    ],
-    edgy: [
-      'GrimReaper', 'SoulTaker', 'BloodLust', 'DarkMatter', 'Venomous', 'DeathWish', 'ShadowFiend', 'AbyssWalker',
-      'DarkReaper', 'ShadowDemon', 'VoidWalker', 'CrimsonKnight', 'NightHawk', 'CrimsonBlade', 'SilverStorm', 'EchoVoid',
-      'VortexKing', 'IcePhoenix', 'ThunderStrike', 'NeonGhost'
-    ]
-  }
-};
+import { namePool } from '../../../utils/nameCatalog.js';
+import { sampleNames } from '../../../utils/nameGenerator.js';
 
 const categoryMetadata = {
   roblox: {
@@ -60,26 +16,17 @@ const categoryMetadata = {
   }
 };
 
+function optionsFor(type, category) {
+  if (!Object.hasOwn(categoryMetadata, type)) return null;
+  const game = type === 'roblox' ? 'roblox' : 'general';
+  if (category === 'all') return { game };
+  if (!Object.hasOwn(categoryMetadata[type], category)) return null;
+  return { game, keyword: category };
+}
+
 export const getNamesByCategory = (type, category) => {
-  if (!nameDatabase[type]) return [];
-
-  /** Hub pages use category `all` — merge every pool for that game type (deduped). */
-  if (category === 'all') {
-    const seen = new Set();
-    const merged = [];
-    for (const pool of Object.values(nameDatabase[type])) {
-      for (const name of pool) {
-        if (name && !seen.has(name)) {
-          seen.add(name);
-          merged.push(name);
-        }
-      }
-    }
-    return merged;
-  }
-
-  if (!nameDatabase[type][category]) return [];
-  return [...nameDatabase[type][category]];
+  const options = optionsFor(type, category);
+  return options ? namePool(options) : [];
 };
 
 export const getCategoriesForType = (type) => {
@@ -95,22 +42,9 @@ export const getCategoryInfo = (type, category) => {
   return categoryMetadata[type][category];
 };
 
-export const generateRandomName = (type, category) => {
-  const names = getNamesByCategory(type, category);
-  if (names.length === 0) return '';
-  const randomIndex = Math.floor(Math.random() * names.length);
-  return names[randomIndex];
+export const generateRandomNames = (type, category, count = 10, exclude = []) => {
+  const options = optionsFor(type, category);
+  return options ? sampleNames(count, { ...options, exclude }) : [];
 };
 
-export const generateRandomNames = (type, category, count = 10) => {
-  const names = getNamesByCategory(type, category);
-  if (names.length === 0) return [];
-  
-  // Shuffle array
-  const shuffled = [...names].sort(() => 0.5 - Math.random());
-  
-  // If requested count is more than available, we might need to duplicate or just return max available
-  // For a generator, returning max available unique is usually better, or we can allow duplicates if needed.
-  // Here we'll just return up to the max available unique names to keep it simple and high quality.
-  return shuffled.slice(0, Math.min(count, names.length));
-};
+export const generateRandomName = (type, category) => generateRandomNames(type, category, 1)[0] || '';

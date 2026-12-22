@@ -3,12 +3,12 @@ export const HOME_PAGE_FAQS = [
   {
     question: 'What makes a strong gaming handle?',
     answer:
-      'Clarity beats noise: short enough to read at a glance, easy to say in voice chat, and consistent with the vibe you want (competitive, funny, or aesthetic). Symbols and numbers can help—until they hurt readability. Toggle symbols off when a platform is picky.',
+      'Pick a base length you can read in a scoreboard and a style you can say out loud. Choose a game to limit your handle to letters and optional numbers. Use Any game to add decorative symbols for profiles.',
   },
   {
     question: 'Will my generated name be unique everywhere?',
     answer:
-      'Names here are assembled from curated word pools, patterns, and toggles—not scraped from live platforms—so you get usable ideas fast. Availability always depends on the game or network; copy what you like and check it where you play.',
+      'You can draw names from handpicked collections, invented syllables and word pairs. Check the final name in your game before committing to it. Availability and platform rules vary.',
   },
   {
     question: 'Can I use these names on console (PlayStation / Xbox)?',
@@ -33,6 +33,6 @@ export const HOME_PAGE_FAQS = [
   {
     question: 'Is TryhardNames free?',
     answer:
-      'Yes. Generate, preview, and copy without paywalls. Saved favorites stay on your device unless you export them yourself.',
+      'Yes. Generate, copy and save names for free. Guests save picks on this device. Signed-in players can sync favorites to their account.',
   },
 ];

@@ -110,7 +110,7 @@
 .tn-output-name bdi {
   transform: skewX(-14deg);
   padding-inline: .08em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
   min-width: 0;
 }
 .tn-output-name > span {
@@ -177,51 +177,85 @@
 }
 .tn-option[aria-checked=true] span { background: var(--tn-accent); }
 .tn-option[aria-checked=true] span::after { transform: translateX(1.26em); background: #fff; box-shadow: 0 1px 4px #00232335; }
-.tn-generator-shortcuts {
+.tn-generator-hero .tn-filter-toggle {
+  margin: 0 8px 0 auto;
+  padding-inline: 8px;
+  gap: 7px;
+  font-weight: 650;
+  color: var(--tn-secondary);
+}
+.tn-filter-toggle[aria-expanded=true], .tn-filter-toggle:hover { color: var(--tn-focus); }
+.tn-filter-toggle span {
+  background: var(--tn-accent);
+  color: #011218;
+  font-size: .8em;
+  line-height: 1.5;
+  width: 1.5em;
+  border-radius: 50%;
+}
+.tn-filter-row {
   display: grid;
-  width: min(84.7%,1344px);
-  margin: clamp(22px,2vw,32px) auto 0;
-  grid-template-columns: repeat(4,minmax(0,1fr));
-  gap: clamp(14px,1.22vw,20px);
+  grid-template-columns: 1.3fr 1fr 1fr auto;
+  align-items: end;
+  gap: 16px;
+  margin: 10px 0;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--tn-divider);
 }
-.tn-generator-shortcuts a {
-  border-radius: clamp(8px,.78vw,12px);
-  border: 1px solid var(--tn-rim);
-  padding: .74em .78em .74em 1.36em;
-  min-height: clamp(66px,5.55vw,89px);
-  font-size: clamp(1rem,1.36vw,1.4rem);
+.tn-filter-row label {
+  font-size: .88rem;
   font-weight: 600;
-  line-height: 1.22;
-  background: var(--tn-surface);
-  gap: .8em;
+  color: var(--tn-secondary);
+  min-width: 0;
 }
-.tn-generator-shortcuts svg:first-child { width: 1.65em; height: 1.65em; }
-.tn-generator-shortcuts svg:last-child { width: 1.24em; height: 1.24em; margin-left: auto; }
-.tn-generator-shortcuts a:hover, .tn-generator-hero .tn-secondary:hover { border-color: var(--tn-focus); background-color: #00d6df12; }
+.tn-filter-row select {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--tn-rim);
+  background: #fff;
+  color: var(--tn-ink);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.dark .tn-filter-row select { background: #101c29; color-scheme: dark; }
+.tn-filter-row select:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+.tn-filter-row button { color: var(--tn-focus); font-weight: 650; }
+.tn-filter-row button:disabled,.tn-option:disabled { color: var(--tn-secondary); cursor: not-allowed; }
+.tn-compatible { margin-top: 10px; color: var(--tn-secondary); font-size: .92rem; text-align: right; }
+.tn-generator-hero .tn-secondary:hover { border-color: var(--tn-focus); background-color: #00d6df12; }
 .tn-more,.tn-save-notice { margin-top: 24px; }
 .tn-more ul { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 24px; margin-top: 16px; }
 .tn-more li { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--tn-divider); padding-top: 10px; }
 .tn-more bdi { margin-right: auto; overflow-wrap: anywhere; font-weight: 650; }
 .tn-more .tn-copy { font-size: 1rem; min-height: 44px; min-width: 6em; }
 @media (max-width:1100px) {
-  .tn-generator-panel,.tn-generator-shortcuts { width: calc(100% - 64px); }
-  .tn-generator-shortcuts a { gap: .6em; padding-inline: .82em; }
+  .tn-generator-panel { width: calc(100% - 64px); }
   .tn-generator-hero .tn-option { gap: .55em; }
   .tn-options { padding-left: 4%; padding-right: 0; }
 }
 @media (max-width:930px) {
-  .tn-generator-panel,.tn-generator-shortcuts { width: calc(100% - 40px); }
+  .tn-generator-panel { width: calc(100% - 40px); }
   .tn-generator-controls { display: grid; grid-template-columns: minmax(0,1fr); gap: 18px; }
   .tn-buttons,.tn-options { width: 100%; }
   .tn-options { padding-inline: 6%; border: 0; justify-content: space-evenly; }
-  .tn-generator-shortcuts { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .tn-more ul { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width:640px) {
-  .tn-generator-hero { padding-block: 28px 62px; }
+  .tn-generator-hero { padding-block: 28px 50px; }
+  .tn-caption h2 { font-size: .7rem; letter-spacing: .16em; }
+  .tn-generator-hero .tn-filter-toggle { margin-right: 0; font-size: .89rem; gap: 4px; padding-inline: 4px; }
+  .tn-filter-row { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .tn-filter-row label:first-child,.tn-filter-row button { grid-column: 1/-1; }
+  .tn-filter-row select { padding-inline: 5px; }
+  .tn-compatible { text-align: left; }
+  .tn-options .tn-option:disabled { gap: 4px; }
   .tn-generator-intro h1 { font-size: clamp(1.85rem,8.2vw,2.5rem); }
   .tn-generator-intro p { font-size: 1rem; }
-  .tn-generator-panel,.tn-generator-shortcuts { width: calc(100% - 32px); margin-top: 26px; }
+  .tn-generator-panel { width: calc(100% - 32px); margin-top: 26px; }
   .tn-generator-panel { padding: 8px 16px 12px; }
   .tn-result { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); margin-bottom: 18px; }
   .tn-output { display: grid; align-items: center; min-height: 66px; }
@@ -232,17 +266,14 @@
   .tn-generator-hero .tn-action { font-size: .94rem; padding: 8px; gap: 7px; min-height: 46px; }
   .tn-generator-hero .tn-option { font-size: .94rem; }
   .tn-action svg { width: 19px; height: 19px; }
-  .tn-generator-shortcuts { gap: 10px; }
-  .tn-generator-shortcuts a { font-size: .93rem; gap: .55em; padding: 10px; min-height: 60px; }
-  .tn-generator-shortcuts svg:first-child { width: 1.4em; height: 1.4em; }
-  .tn-generator-shortcuts svg:last-child { width: 1.1em; height: 1.1em; }
   .tn-more li { flex-wrap: wrap; gap: 4px; }
   .tn-more li bdi { width: 100%; }
 }
 @media (max-width:415px) {
   .tn-buttons svg { display: none; }
-  .tn-generator-shortcuts a { font-size: .875rem; }
-  .tn-generator-shortcuts svg:last-child { display: none; }
+}
+@media (max-width:360px) {
+  .tn-output-name { font-size: clamp(.8rem,var(--tn-fit),2.6rem); }
 }
 /* Keep the first Passport action in view on shorter laptops and phones. */
 @media (min-width:931px) and (max-height:870px) {

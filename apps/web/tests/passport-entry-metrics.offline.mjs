@@ -42,6 +42,7 @@ async function exercise(privacy) {
     Object.defineProperties(navigator, {
       doNotTrack: { value: mode === 'DNT' ? '1' : '0' },
       globalPrivacyControl: { value: mode === 'GPC' },
+      clipboard: { value: { writeText: async () => {} } }, // Never touch the system clipboard.
     });
   }, privacy);
   await page.route('**/*', route => {
@@ -77,7 +78,7 @@ async function exercise(privacy) {
   const open = page.locator('.tn-pass-open');
   const offer = page.locator('.gp-alias-offer');
   const alias = page.locator('#gp-alias');
-  const now = Date.now();
+  const now = Date.UTC(2026, 11, 23, 12); // Keep this sequence clear of the UTC cut-off.
   await page.clock.install({ time: now });
   await page.clock.pauseAt(now + 10000);
   await page.goto(origin);
@@ -118,12 +119,23 @@ async function exercise(privacy) {
   assert.notEqual(current, previous);
   await reveal(1);
   await page.clock.runFor(1000);
+  await check('home_generate_start');
+  const copy = page.locator('#generator .tn-copy').first();
+  const save = page.locator('#generator .tn-save').first();
+  await copy.click();
+  await check('home_copy_after_generate');
+  await copy.click(); // Immediate repeat is rejected by the clipboard helper.
+  await check();
+  await save.click();
+  await check('home_save_after_copy');
+  await save.click(); // Removing a favorite is not a save.
   await check();
   await open.click();
   await offer.waitFor();
   assert.equal(page.url(), origin + '/gaming-passport');
   assert.equal(await offer.locator('bdi').textContent(), current);
-  await check('home_passport_open');
+  await check('home_passport_after_save');
+  if (privacy) assert.equal(await page.evaluate(() => sessionStorage.getItem('tn-generator-progress')), null);
   await offer.getByRole('button', { name: 'Dismiss' }).click();
   await check();
 
@@ -160,5 +172,5 @@ async function exercise(privacy) {
 }
 try {
   for (const mode of ['', 'DNT', 'GPC']) await exercise(mode);
-  console.log('PASS · Passport entry metrics · visibility, regeneration, navigation, alias, DNT and GPC');
+  console.log('PASS · Passport metrics · visibility, generator steps, navigation, alias, DNT and GPC');
 } finally { await browser.close(); }

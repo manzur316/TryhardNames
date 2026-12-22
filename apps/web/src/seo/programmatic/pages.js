@@ -1,11 +1,11 @@
+import { collectionBases } from '../../utils/nameCatalog.js';
 import { faqPageSchema } from '../schema.js';
 import { getTopicHubRouteBySlug } from './topicHubRoutes.js';
 import { buildLolKoreanSummonerNames, mergeLolKoreanLanePageData } from '../leagueOfLegends/lolKoreanLane.js';
 
 /**
  * Programmatic SEO architecture (data-driven).
- * Generates hundreds of pages from a small set of datasets + templates.
- * No per-URL hardcoding.
+ * Each supported route combines an editorial selection and a shared template.
  */
 
 const CATEGORY_DEFS = {
@@ -292,7 +292,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Dominate the lobby', 'Clean formats that win'],
-    seed: ['Clutch', 'Flick', 'Tap', 'Peak', 'Frag', 'Demon', 'Radiant', 'Cracked'],
   },
   funny: {
     label: 'Funny',
@@ -315,7 +314,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Humor that gets reactions', 'Formats that stay readable'],
-    seed: ['NoScopeDad', 'LagWizard', 'BotLobby', 'SnackTime', 'FreeELO', 'NotMyFault', 'MuteMe', 'GGez'],
   },
   pro: {
     label: 'Pro',
@@ -338,7 +336,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['A tag that looks “signed”', 'Minimalism that scales'],
-    seed: ['Nova', 'Vex', 'Aero', 'Pulse', 'Keen', 'Zero', 'Proxy', 'Cipher'],
   },
   cute: {
     label: 'Cute',
@@ -361,7 +358,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Cozy vibes that stand out', 'Readable cute formats'],
-    seed: ['Bunny', 'Mochi', 'Peach', 'Cloudy', 'Luna', 'Kiki', 'Starry', 'Daisy'],
   },
   cool: {
     label: 'Cool',
@@ -384,7 +380,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Modern names that pop', 'Patterns that look premium'],
-    seed: ['Shadow', 'Neon', 'Vortex', 'Ghost', 'Onyx', 'Rogue', 'Nova', 'Hyper'],
   },
   aesthetic: {
     label: 'Aesthetic',
@@ -407,7 +402,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Minimal vibe, maximum effect', 'Clean layouts for profiles'],
-    seed: ['Luna', 'Dusk', 'Mist', 'Echo', 'Bloom', 'Sage', 'Aura', 'Drift'],
   },
   tryhard: {
     label: 'Tryhard',
@@ -430,7 +424,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Intimidation + clarity', 'Competitive patterns that work'],
-    seed: ['Wraith', 'Reaper', 'Venom', 'Abyss', 'Phantom', 'Savage', 'Void', 'Rival'],
   },
   edgy: {
     label: 'Edgy',
@@ -453,7 +446,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Dark themes that still look premium', 'Readable “dark” formats'],
-    seed: ['Void', 'Abyss', 'Nyx', 'Hex', 'Grim', 'Ruin', 'Shade', 'Blight'],
   },
   clean: {
     label: 'Clean',
@@ -476,7 +468,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Clean esports tags that look pro', 'Minimal patterns that stay readable'],
-    seed: ['Vex', 'Cipher', 'Onyx', 'Nova', 'Rogue', 'Pulse', 'Keen', 'Prime'],
   },
   aim: {
     label: 'Aim',
@@ -499,7 +490,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Aim-demon tags for clips', 'Precision patterns that look clean'],
-    seed: ['OneTap', 'Flick', 'Discipline', 'Crosshair', 'TapGod', 'CleanFlick', 'AngleTap', 'AimKeen'],
   },
   tactical: {
     label: 'Tactical',
@@ -522,7 +512,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Tactical aliases that feel “VCT”', 'Utility-coded naming recipes'],
-    seed: ['AngleHolder', 'Anchor', 'Retake', 'Default', 'MidControl', 'SilentRotate', 'EcoToAce', 'Lockdown'],
   },
   radiant: {
     label: 'Radiant',
@@ -545,7 +534,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Radiant vibes without the cringe', 'Ranked-coded patterns that stay clean'],
-    seed: ['RadiantVex', 'RRPrime', 'TopFrag', 'ImmortalKeen', 'RankedCipher', 'CleanRadiant', 'VCTReady', 'AceRate'],
   },
   jett: {
     label: 'Jett',
@@ -568,7 +556,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Jett vibes for entry fraggers', 'Dash-coded patterns for clip culture'],
-    seed: ['JettFlick', 'DashKnife', 'OPAngle', 'EntryNova', 'KnifeDrift', 'SliceDash', 'CloudPeek', 'FastRetake'],
   },
   reyna: {
     label: 'Reyna',
@@ -591,7 +578,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Reyna clutch vibes', 'Dark-clean patterns that still look premium'],
-    seed: ['ReynaClutch', 'SoulTap', 'Dismissed', 'VoidClutch', 'AceVow', 'ShadowSoul', 'ClutchRuin', 'CleanVenom'],
   },
   chamber: {
     label: 'Chamber',
@@ -614,7 +600,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Chamber premium vibes', 'Minimal patterns that feel “expensive”'],
-    seed: ['ChamberOnyx', 'GoldTap', 'VelvetAce', 'NoirOp', 'PrimeTap', 'CrownAngle', 'SilkClutch', 'CleanCipher'],
   },
   vct: {
     label: 'VCT',
@@ -637,7 +622,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['VCT-ready esports aliases', 'Brandable patterns for competitive identity'],
-    seed: ['VCTCipher', 'VCTX', 'ProVex', 'KeenVCT', 'NovaIGL', 'EchoOp', 'PrimeAce', 'CleanIGL'],
   },
   og: {
     label: 'OG',
@@ -660,7 +644,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Classic names that age well', 'Availability-friendly variants'],
-    seed: ['Ace', 'King', 'Frost', 'Wolf', 'Nexus', 'Blade', 'Ghost', 'Prime'],
   },
   best: {
     label: 'Best',
@@ -683,7 +666,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['What “best” actually means', 'How to pick your final name'],
-    seed: ['Shadow', 'Nova', 'Rogue', 'Vex', 'Pulse', 'Echo', 'Prime', 'Blaze'],
   },
   anime: {
     label: 'Anime',
@@ -706,7 +688,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Fandom vibes without copying', 'Clean formats for profiles'],
-    seed: ['Senpai', 'Shinobi', 'Kitsune', 'Ronin', 'Shogun', 'Akuma', 'Kage', 'Sakura'],
   },
   smp: {
     label: 'SMP',
@@ -729,7 +710,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['SMP vibes that feel authentic', 'Builder-friendly naming patterns'],
-    seed: ['Oakbound', 'Mossroot', 'Wanderer', 'Blocksmith', 'Lantern', 'Hearth', 'Meadow', 'Ender'],
   },
   pvp: {
     label: 'PvP',
@@ -752,7 +732,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['PvP tags that look clean in fights', 'Formats that win tab-list readability'],
-    seed: ['Flick', 'Clutch', 'Combo', 'Aim', 'Edge', 'Tap', 'Wraith', 'Peak'],
   },
   bedwars: {
     label: 'Bedwars',
@@ -775,7 +754,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Bedwars names for clips', 'Clean patterns that look “main”'],
-    seed: ['Skybridge', 'Rush', 'Final', 'Pearl', 'Combo', 'Clutch', 'Ace', 'Void'],
   },
   survival: {
     label: 'Survival',
@@ -798,7 +776,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Survival names that feel like a character', 'Patterns for long-term servers'],
-    seed: ['Hearth', 'Lantern', 'Meadow', 'Oak', 'Ranger', 'Smith', 'Warden', 'Cinder'],
   },
   medieval: {
     label: 'Medieval',
@@ -821,7 +798,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Kingdom RP names that feel real', 'Medieval patterns that stay readable'],
-    seed: ['NetherKnight', 'IronSquire', 'EmberScribe', 'StoneBaron', 'OakWarden', 'FrostMonk', 'DawnKnight', 'Crownforge'],
   },
   rp: {
     label: 'Roleplay',
@@ -844,7 +820,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['RP names that fit the world', 'Character-first naming patterns'],
-    seed: ['StarryRP', 'LanternRanger', 'KitsuneVibe', 'CityScribe', 'DollCore', 'OakWarden', 'MoonClerk', 'SkyNomad'],
   },
   soft: {
     label: 'Soft',
@@ -867,7 +842,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Soft vibes without being generic', 'Patterns that look good on profiles'],
-    seed: ['SoftBlox', 'Mochi', 'Peach', 'Cloudy', 'DollCore', 'Starry', 'Luna', 'Cozy'],
   },
   tiktok: {
     label: 'TikTok',
@@ -890,7 +864,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Handle-first names for mobile', 'Avatar branding patterns'],
-    seed: ['VibeEra', 'DollCore', 'SoftCore', 'PixelEra', 'Cloudcore', 'StarEra', 'MochiCore', 'AestheticBlox'],
   },
   avatar: {
     label: 'Avatar',
@@ -913,7 +886,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Profile-first usernames that match your look', 'Premium patterns for avatar handles'],
-    seed: ['AvatarAura', 'VibeMuse', 'SoftLuxe', 'PixelDoll', 'NeonMuse', 'CloudAura', 'StarMuse', 'DollCore'],
   },
   'one-word': {
     label: 'One-Word',
@@ -936,7 +908,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['One-word aliases that look pro', 'Availability-friendly patterns'],
-    seed: ['Rogue', 'Onyx', 'Cipher', 'Wraith', 'Vex', 'Prime', 'Echo', 'Drift'],
   },
   korean: {
     label: 'KR ladder minimal',
@@ -967,7 +938,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Minimal handles that read fast in client', 'Culturally aware, restrained'],
-    seed: ['Soo', 'Min', 'Jin', 'Hane', 'Rae', 'Kyul', 'Nae', 'Eon'],
   },
   movement: {
     label: 'Movement',
@@ -990,7 +960,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Movement tags that feel authentic', 'Clean patterns for high-mobility games'],
-    seed: ['Strafe', 'Slide', 'Glide', 'Zipline', 'Skate', 'Dash', 'Drift', 'Beam'],
   },
   predator: {
     label: 'Predator',
@@ -1013,7 +982,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Pred vibes without the cringe', 'Ranked-ready clean patterns'],
-    seed: ['PredVex', 'ApexWraith', 'RankedVoid', 'MasterCipher', 'SweatPrime', 'ClutchPred', 'VoidPred', 'BeamPred'],
   },
   realistic: {
     label: 'Realistic',
@@ -1036,7 +1004,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Realistic identities for serious RP', 'Patterns that feel believable'],
-    seed: ['Vito', 'Rossi', 'Marconi', 'Navarro', 'Santos', 'DeLuca', 'Moretti', 'Valenti'],
   },
   mafia: {
     label: 'Mafia',
@@ -1059,7 +1026,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Mafia aliases that feel believable', 'Clean patterns for serious RP'],
-    seed: ['Rossi', 'Marconi', 'Moretti', 'DeLuca', 'Valenti', 'Capo', 'Consigliere', 'Santos'],
   },
   cartel: {
     label: 'Cartel',
@@ -1082,7 +1048,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Coded aliases without being edgy', 'Believable patterns for RP'],
-    seed: ['Sombra', 'Navarro', 'Isla', 'Santos', 'Cielo', 'Oro', 'Distrito', 'Rosa'],
   },
   luxury: {
     label: 'Luxury',
@@ -1105,7 +1070,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Luxury identities that feel premium', 'Elegant patterns for high-end RP'],
-    seed: ['GoldDistrict', 'SantosCrown', 'Velvet', 'Crown', 'Marble', 'Silk', 'District', 'Noir'],
   },
   gang: {
     label: 'Gang',
@@ -1128,7 +1092,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Crew-style aliases that feel real', 'Believable patterns for street arcs'],
-    seed: ['StreetSaint', 'NoirCrew', 'DistrictGhost', 'SantosKid', 'GoldBoy', 'SideStreet', 'RogueKid', 'NightCrew'],
   },
   street: {
     label: 'Street',
@@ -1151,7 +1114,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Street-coded names without keyword spam', 'Patterns for believable voice RP'],
-    seed: ['NightDistrict', 'SideStreet', 'SantosNoir', 'DistrictSaint', 'StreetGhost', 'GoldSide', 'NoirSaint', 'CrownStreet'],
   },
   brandable: {
     label: 'Brandable',
@@ -1174,7 +1136,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Brand-friendly names that scale', 'Patterns that improve recall'],
-    seed: ['Nova', 'Rogue', 'Onyx', 'Echo', 'Pulse', 'Vortex', 'Prime', 'Cipher'],
   },
   '3-letter': {
     label: '3-Letter',
@@ -1197,7 +1158,6 @@ const STYLE_DEFS = {
       },
     ],
     sectionAngles: ['Minimalism that looks premium', 'How to find available variants'],
-    seed: ['VEX', 'NOVA', 'AIM', 'LUX', 'ZEN', 'KOS', 'RIP', 'ARC'],
   },
 };
 
@@ -1668,61 +1628,7 @@ function buildNames({ category, keyword }) {
   if (category === 'league-of-legends' && keyword === 'korean') {
     return buildLolKoreanSummonerNames();
   }
-
-  const style = STYLE_DEFS[keyword];
-  const cat = CATEGORY_DEFS[category];
-
-  const base = style.seed || [];
-  const extras =
-    category === 'valorant'
-      ? ['VLR', 'Radiant', 'Flick', 'Dash', 'Omen', 'Jett']
-      : category === 'fortnite'
-        ? ['Build', 'Edit', 'Arena', 'Zone', 'Pump', 'Solo']
-        : category === 'roblox'
-          ? ['Blox', 'Studio', 'Obby', 'RP', 'Vibe', 'Pixel', 'Core', 'Era']
-          : category === 'minecraft'
-            ? ['Block', 'Nether', 'Ender', 'Creeper', 'Warden', 'Pearl', 'Skybridge', 'SMP']
-            : category === 'cs2'
-              ? ['Dust', 'Inferno', 'Mirage', 'Nuke', 'OneTap', 'Clutch', 'Peek', 'Ace']
-              : category === 'apex'
-                ? ['Strafe', 'Slide', 'Beam', 'Zip', 'Pred', 'Apex', 'Ranked', 'Arena']
-                : category === 'gta-rp'
-                  ? ['District', 'Noir', 'Crown', 'Gold', 'Santos', 'Rossi', 'Navarro', 'Crew']
-          : category === 'cod'
-            ? ['Warzone', 'Squad', 'Drop', 'Loadout', 'Raven', 'Recoil']
-            : ['Clip', 'Main', 'GG', 'Nova', 'Echo', 'Prime'];
-
-  const symbols = keyword === 'cute' || keyword === 'aesthetic' ? ['✨', '♡', '•'] : ['★', '⚡', '◆'];
-  /** Identity-governed pools: avoid cyclic X/99 spam; keep tokens readable for SEO samples */
-  const suffixes =
-    keyword === 'pro' || keyword === '3-letter'
-      ? ['', '', '', 'X']
-      : keyword === 'sweaty' || keyword === 'tryhard'
-        ? ['', '', '', '']
-        : ['', '', 'ii', ''];
-
-  const merged = unique([...base, ...extras]);
-
-  const names = [];
-  for (let i = 0; i < merged.length && names.length < 24; i++) {
-    const w = merged[i];
-    const sym = symbols[i % symbols.length];
-    const suf = suffixes[i % suffixes.length];
-    const candidate =
-      keyword === '3-letter'
-        ? String(w).slice(0, 3).toUpperCase()
-        : keyword === 'aesthetic' || keyword === 'cute'
-          ? `${w}${sym}${suf}`.replace(/•/g, '•')
-          : `${w}${suf}${i % 6 === 0 ? sym : ''}`;
-    names.push(candidate);
-  }
-
-  // Ensure we always have something indexable.
-  if (names.length < 12) {
-    names.push(`${cat.label}${style.label}`, `${style.label}${cat.label}`);
-  }
-
-  return unique(names).slice(0, 24);
+  return collectionBases(category + '/' + keyword);
 }
 
 function buildTitle({ category, keyword }) {

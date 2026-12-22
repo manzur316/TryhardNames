@@ -1,12 +1,12 @@
-import React, { useContext, useState } from 'react';
-import { Bookmark, Check, Copy, Layers, RefreshCw } from 'lucide-react';
+import React, { useContext, useRef, useState } from 'react';
+import { Bookmark, Check, Copy, Layers, RefreshCw, SlidersHorizontal, LockKeyhole } from 'lucide-react';
 import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
-import { trackEvent } from '@/utils/analytics.js';
-import HomeExploreAside from '@/components/HomeExploreAside.jsx';
+import { recordEvent } from '@/community/metrics.js';
+import { games, styles } from '@/utils/nameCatalog.js';
 import PassportSpotlight from './PassportSpotlight.jsx';
-import { drawPicks, firstPick, formatPick } from './generatorModel.js';
+import { drawPicks, firstPick, formatPick, outputFit } from './generatorModel.js';
 import './generator.css';
 
 function SavePick({ name }) {
@@ -17,8 +17,9 @@ function SavePick({ name }) {
   function toggle() {
     run(async () => {
       if (saved) await removeFavorite(name);
-      else await addFavorite(name, 'General', 'General', 'Neutral', { sourcePath: '/', sourceLabel: 'Name generator' });
-      trackEvent(saved ? 'REMOVE_FAVORITE' : 'SAVE_FAVORITE', { pageSlug: '/', source: 'home_generator', name });
+      else if (await addFavorite(name, 'General', 'General', 'Neutral', { sourcePath: '/', sourceLabel: 'Name generator' })) {
+        recordEvent('home_save');
+      }
     });
   }
   return <button type="button" className="tn-save" onClick={toggle} aria-label={label} title={label}
@@ -34,7 +35,7 @@ function CopyPick({ name }) {
     run(async () => {
       const result = await copyTextToClipboard(name);
       trigger(result.ok ? 'Copied' : 'Retry');
-      if (result.ok) trackEvent('COPY_NAME', { pageSlug: '/', source: 'home_generator', name });
+      if (result.ok) recordEvent('home_copy');
     });
   }
   const Icon = key === 'Copied' ? Check : Copy;
@@ -43,22 +44,47 @@ function CopyPick({ name }) {
   </button>;
 }
 
-function Switch({ label, active, onToggle }) {
-  return <button type="button" className="tn-option" role="switch" aria-checked={active} onClick={onToggle}>
-    {label}<span aria-hidden="true"/>
+function Switch({ label, active, onToggle, locked }) {
+  return <button type="button" className="tn-option" role="switch" aria-checked={active} onClick={onToggle}
+    disabled={locked} aria-describedby={locked ? 'tn-compatible' : undefined}>
+    {locked && <LockKeyhole size={15} aria-hidden="true"/>}{label}<span aria-hidden="true"/>
   </button>;
 }
 
+function Filter({ label, choices, value, onChange }) {
+  return <label>{label}
+    <select value={value} onChange={event => onChange(event.target.value)}>
+      {Object.entries(choices).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+    </select>
+  </label>;
+}
+
+const defaults = { game: '', style: '', length: '' };
 export default function HeroIdentitySection() {
-  const [picks, setPicks] = useState([firstPick]);
+  const [picks, setPicks] = useState(() => typeof window === 'undefined' ? [firstPick] : drawPicks(false));
   const [numbers, setNumbers] = useState(false);
-  const [symbols, setSymbols] = useState(true);
+  const [useSymbols, setUseSymbols] = useState(true);
+  const [expanded, setExpanded] = useState(false);
+  const [filters, setFilters] = useState(defaults);
+  const recent = useRef([]);
+  const active = Object.values(filters).filter(Boolean).length;
+  const symbols = !filters.game && useSymbols;
+
+  function generate(batch, next = filters) {
+    recent.current = [...picks.map(pick => pick.base), ...recent.current].slice(0, 40);
+    setPicks(drawPicks(batch, picks[0].base, next, recent.current));
+    recordEvent('home_generate');
+  }
+  function changeFilters(next) {
+    setFilters(next);
+    generate(picks.length > 1, next);
+  }
+
   const { syncError } = useContext(FavoritesContext);
   const names = picks.map(pick => formatPick(pick, numbers, symbols));
   const name = names[0];
   const letters = formatPick(picks[0], numbers, false);
   const mark = symbols ? picks[0].symbol : '';
-  const size = 100 / Math.max(3, letters.length * .86 + (symbols ? 2.4 : .5));
 
   return <section className="tn-generator-hero" aria-labelledby="tn-generator-heading">
     <div className="tn-generator-intro">
@@ -66,10 +92,28 @@ export default function HeroIdentitySection() {
       <p>Generate unique, stylish nicknames for any game.</p>
     </div>
     <div id="generator" className="tn-generator-panel">
-      <div className="tn-caption"><h2>Generated name</h2><SavePick name={name}/></div>
+      <div className="tn-caption">
+        <h2>Generated name</h2>
+        <button type="button" className="tn-filter-toggle" aria-expanded={expanded} aria-controls="tn-filters"
+          onClick={() => setExpanded(value => !value)}>
+          <SlidersHorizontal size={17} aria-hidden="true"/>Filters{active > 0 && <span>{active}</span>}
+        </button>
+        <SavePick name={name}/>
+      </div>
+      <div id="tn-filters" hidden={!expanded}>
+        <div className="tn-filter-row">
+          <Filter label="Game" choices={{ '': 'Any game', ...games }} value={filters.game}
+            onChange={game => changeFilters({ ...filters, game })}/>
+          <Filter label="Style" choices={{ '': 'All styles', ...styles }} value={filters.style}
+            onChange={style => changeFilters({ ...filters, style })}/>
+          <Filter label="Base length" choices={{ '': 'Any length', short: '3–5 letters', medium: '6–8 letters', long: '9–12 letters' }}
+            value={filters.length} onChange={length => changeFilters({ ...filters, length })}/>
+          <button type="button" disabled={!active} onClick={() => changeFilters(defaults)}>Reset filters</button>
+        </div>
+      </div>
       <div className="tn-result">
         <div className="tn-output" aria-live="polite" aria-atomic="true">
-          <span className="tn-output-name" style={{ '--tn-fit': size + 'cqi' }} key={name}>
+          <span className="tn-output-name" style={{ '--tn-fit': outputFit(letters, symbols) }} key={name}>
             {mark && <span>{mark}</span>}<bdi>{letters}</bdi>{mark && <span>{mark}</span>}
           </span>
         </div>
@@ -77,18 +121,21 @@ export default function HeroIdentitySection() {
       </div>
       <div className="tn-generator-controls">
         <div className="tn-buttons">
-          <button type="button" className="tn-action tn-primary" onClick={() => setPicks(drawPicks(false, picks[0].base))}>
+          <button type="button" className="tn-action tn-primary" onClick={() => generate(false)}>
             <RefreshCw aria-hidden="true"/>Generate again
           </button>
-          <button type="button" className="tn-action tn-secondary" onClick={() => setPicks(drawPicks(true, picks[0].base))}>
+          <button type="button" className="tn-action tn-secondary" onClick={() => generate(true)}>
             <Layers aria-hidden="true"/>Generate 10
           </button>
         </div>
         <div className="tn-options">
           <Switch label="Numbers" active={numbers} onToggle={() => setNumbers(value => !value)}/>
-          <Switch label="Symbols" active={symbols} onToggle={() => setSymbols(value => !value)}/>
+          <Switch label="Symbols" active={symbols} locked={Boolean(filters.game)} onToggle={() => setUseSymbols(value => !value)}/>
         </div>
       </div>
+      {filters.game && <p id="tn-compatible" className="tn-compatible">
+        {games[filters.game]} · Letters and optional numbers only. Choose Any game to use symbols.
+      </p>}
       {syncError && <p role="status" className="tn-save-notice">{syncError}</p>}
       {names.length > 1 && <div className="tn-more">
         <h3 role="status">9 more names</h3>
@@ -98,6 +145,5 @@ export default function HeroIdentitySection() {
       </div>}
     </div>
     <PassportSpotlight name={name}/>
-    <HomeExploreAside/>
   </section>;
 }
