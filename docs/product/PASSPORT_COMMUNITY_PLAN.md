@@ -6,9 +6,15 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ### Registro de entrega
 
+**Estado actual · 22 de diciembre de 2026** · [Comunidad publicada](https://github.com/manzur316/TryhardNames/commit/23351b743ddd82c7b769d116dfe802f62c4b2c04) y comprobada en `www.tryhardnames.com` y el dominio raíz. Las lecturas anónimas de Players, Leaderboards y del perfil autorizado se comprobaron en 390, 768 y 1440 px sin errores ni desbordamientos. Se corrigió la rotura de la etiqueta de plataformas en móvil y la aparición inicial de resultados sin filtrar. Ocho consultas de filtros y paginación devolvieron el HTML esperado en producción. Se verificaron dos cambios de consentimiento desde el editor autenticado y el primer registro de posición. Google procesó el sitemap de tres páginas y aceptó la solicitud de indexación de cada una. La inspección inicial todavía no las mostraba en el índice.
+
+**Siguiente verificación** · Para el segundo jugador y los flujos sociales hacen falta participantes reales con permisos activos. Las temporadas necesitan actividad en más de un día y un cierre UTC. Comparar métricas de los siguientes 7 y 28 días cuando existan datos. Mantener intactos los permisos del propietario. La adjudicación de Founder se verificó en el editor y no modificó el XP. Las opciones de difusión y participación social son independientes del directorio. No se enviaron mensajes ni se compartieron tarjetas.
+
+Los registros siguientes describen pasos anteriores y su evidencia. La tabla de entregas identifica las versiones vigentes y el punto de reversión.
+
 **Verificado en producción · base de datos** · Se aplicó en TryhardNames la versión gestionada `20261222050558 passport_community_and_privacy` de `58eccb0`. Los ocho archivos de diciembre quedaron en un solo cambio atómico con el identificador de ensayo `e061e013a3df06e208ddae20b9a51274939748a7189b7d56a0ea73fd4ae5924c`. Se verificaron las 14 versiones, cero participantes iniciales, la separación de permisos de actualización para los proveedores y RLS en todas las tablas privadas. Los usuarios no pueden adjudicar Founder. Se preservó la lectura de los cuatro vínculos públicos existentes. La migración de seguimiento `20261222050852 saved_names_owner_sync_and_lookup_keys` de `c8adb45` pasó por el mismo ensayo y llevó el historial a 15 versiones. La instalación original no tenía tabla de favoritos. Las pestañas antiguas no pueden enviar automáticamente los favoritos de invitado al nuevo servicio. Se añadieron claves para las temporadas y los desafíos. Los avisos de protección de contraseñas filtradas y de ejecución de políticas antiguas permanecen en la misma cantidad que antes de las migraciones.
 
-**Activación web** · Se habilitó la configuración de comunidad y se regeneraron las rutas y robots. Pasaron 223 pruebas web, 109 de API, 123 de Passport, 92 de acceso, 181 de SEO, 9 de indexabilidad, lint, build con 5 pruebas y 29 solicitudes integradas simuladas. Los conjuntos se solapan. Las 110 canónicas son alcanzables y se comprobaron 8.446 enlaces. El siguiente paso es verificar la entrega de Vercel, los consentimientos reales y las respuestas HTTP externas.
+**Activación web** · Se habilitó la configuración de comunidad y se regeneraron las rutas y robots. Pasaron 223 pruebas web, 109 de API, 123 de Passport, 92 de acceso, 181 de SEO, 9 de indexabilidad, lint, build con 5 pruebas y 29 solicitudes integradas simuladas. Los conjuntos se solapan. Las 110 canónicas son alcanzables y se comprobaron 8.446 enlaces. La comprobación posterior está registrada en la tabla de entregas.
 
 **Validado en entorno conectado** · Tras `3b17c12` se renovó OAuth del servidor MCP limitado a TryhardNames. Se comprobaron las 13 versiones y las tablas. Faltaba la recepción de denuncias y el primer ensayo detectó que la pertenencia de postgres al rol de actualización solo concedía administración. Se corrigieron ambos problemas. El segundo ensayo ejecutó los ocho archivos juntos, verificó permisos y controles de sesión, las 14 consultas de directorio y clasificación sin participantes, misiones, recompensas y el nuevo historial. Terminó con la reversión prevista Z0002. Se verificó que el historial y el esquema permanecieron intactos. Pasaron 5 pruebas del generador y el análisis de 155 sentencias, 18 funciones SQL, 19 PL/pgSQL y tres bloques de control. Este ensayo precedió a las dos migraciones gestionadas.
 
@@ -33,17 +39,17 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ## Inventario de las nueve mejoras
 
-| Mejora | Estado local | Qué falta para cerrarla |
+| Mejora | Estado en producción | Seguimiento pendiente |
 | --- | --- | --- |
-| Sitemap dinámico | Implementado | Verificar `/passport-sitemap.xml` en Vercel, exclusiones, paginación y lectura desde Search Console. |
-| HTML inicial | Implementado | Inspeccionar la respuesta sin JavaScript para un perfil autorizado, uno solo por enlace y uno privado. |
-| Títulos y descripciones | Implementado | Comparar el HTML inicial y el resultado en React, con y sin biografía. |
-| Buscador | Implementado | Validar alias, @usuario, filtros combinados, cero coincidencias y paginación con Supabase. |
-| Directorio | Implementado | Comprobar altas recientes, bajas, navegación móvil y enlaces a perfiles reales que dieron su consentimiento. |
-| ProfilePage y Person | Implementado | Validar el JSON-LD en la URL desplegada y su ausencia al retirar el permiso. |
-| Vista previa en Discord | Validado localmente | La tarjeta PNG mide 1200 × 630. Comprobar caché y vista externa tras publicar. |
-| Visibilidad individual | Implementado | Verificar las cuatro combinaciones de permisos, sesión ajena, suspensión y retirada del consentimiento. |
-| Perfiles vacíos y spam | Implementado localmente | Confirmar límites, deduplicación y moderación en el servicio. |
+| Sitemap dinámico | Google lo procesó y detectó las tres URL elegibles | Probar partición real cuando existan más de 1.000 perfiles con permiso |
+| HTML inicial | Comprobados perfil solo por enlace, perfil autorizado, directorio, ranking y 404 | Confirmar retirada ante la primera baja voluntaria |
+| Títulos y descripciones | Canónica y metadatos personalizados comprobados antes y después de cargar la interfaz | Revisar un perfil sin biografía cuando exista |
+| Buscador | Alias, @usuario, Steam, con y sin resultados | Validar la segunda página cuando haya suficientes jugadores |
+| Directorio | Alta voluntaria y acceso al perfil desde escritorio, tableta y móvil | Comprobar la siguiente baja voluntaria |
+| ProfilePage y Person | JSON-LD correcto para el perfil con permiso y ausente inicialmente | Comprobar retirada ante una revocación real |
+| Vista previa en Discord | Imagen personalizada de 1.200 × 630 y metadatos Open Graph y Twitter. Antes del permiso la imagen devolvía 404 | Comprobar la caché externa si el usuario decide compartir la URL |
+| Visibilidad individual | Comprobados estado inicial y ambos permisos activos. Se guardó también el estado intermedio de solo directorio | Completar la matriz con otra elección voluntaria. No cambiar los permisos de un jugador para probarla |
+| Perfiles vacíos y spam | Se comprobaron directorio vacío, autenticación, RLS y roles de moderación | Observar la primera denuncia real sin crear incidencias ficticias |
 
 ## Fases 1 a 3 · Primera entrega
 
@@ -71,34 +77,32 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 - [x] Se comprobó localmente la tarjeta dinámica de Discord y la retirada de sus datos al revocar la autorización. Las copias externas pueden demorar su actualización.
 - [x] Revisadas las cinco causas de exclusión de Search Console, los dos sitemaps históricos y las páginas rastreadas. El sitemap estático actual contiene 110 enlaces.
-- [ ] Tras publicar, revisar ambos sitemaps e inspeccionar `/players`, `/leaderboards` y `/id/thetryhardnames` si su propietario activa el permiso. Comparar consultas, impresiones, clics y páginas de destino a los 7 y 28 días. La inclusión en Google depende del buscador.
+- [ ] Se revisaron los sitemaps y se inspeccionaron `/players`, `/leaderboards` y `/id/thetryhardnames` con permiso explícito. Queda comparar consultas, impresiones, clics y páginas de destino a los 7 y 28 días. La inclusión en Google depende del buscador.
 
 ### 3. Leaderboards
 
 - [x] `/leaderboards` muestra la posición global y la personal. Cada plataforma verificada visible cuenta una vez. Con 4, 4 y 3 plataformas los puestos son 1, 1 y 3. El filtro conserva el puesto global.
-- [ ] Probar sesión real, empates, duplicados, revocaciones, cuenta fuera de la primera página y usuarios sin participación. Confirmar que solo se muestra información publicada.
-- [x] Se documentó el podio compartido y el historial de posición global en [progreso](PASSPORT_PROGRESS.md). El editor solo compara puestos de dos fechas observadas. Sigue pendiente comprobar el registro con sesión real.
+- [ ] La posición personal funcionó con sesión real. Probar empates, duplicados, revocaciones, cuenta fuera de la primera página y usuarios sin participación. Confirmar que solo se muestra información publicada.
+- [x] Se documentó el podio compartido y el historial de posición global en [progreso](PASSPORT_PROGRESS.md). El editor solo compara puestos de dos fechas observadas. Se registró el primer día con sesión real. Queda verificar el cambio entre dos fechas.
 
 ### Evidencia y salida a producción
 
-Última ejecución por suite, con pruebas compartidas entre suites. Web 223, API 109, Passport 123, autenticación 89, SEO 181, indexabilidad 9 y renderizado de compilación 5. Pasaron lint web y build. Aún faltan validación semántica y ejecución del paquete SQL completo en el proyecto autorizado.
+La rama `feature/passport-community` contiene los cambios. No se hizo merge en main ni se activaron los disparadores de entornos temporales. Las versiones corresponden al único proyecto web de producción, con la función de API y los cron existentes.
 
-| Bloque | Commit local | Estado comprobado |
+| Entrega | Commit | Resultado |
 | --- | --- | --- |
-| Privacidad, reportes y SEO | `6271026` | Integración local y prueba de proyección previa a la instrucción de entorno único |
-| Arte | `2d5dda5` | 96 recursos en biblioteca, diez rangos y versiones pequeñas, dos recompensas y arte de inicio |
-| Base | `fc80209` | Archivos revisados y sintaxis analizada. Sin aplicar en producción |
-| Progreso, temporadas, comunidad y Share Studio | `1114b3a` | Integrado y verificado con pruebas sin red. Falta sesión con base autorizada |
-| Generador, Explore, selección y web | `c8418dc` | 117 rutas en móvil y escritorio, 237 combinaciones sin desbordamientos de página |
-| Entrega visual y SEO estático | `4d0d229` | Verificado en producción. Los servicios de comunidad permanecen desactivados |
+| Visual y SEO estático | `4d0d229` | Primera publicación visual antes de las RPC |
+| Ilustraciones | `3b17c12` | Cuatro insignias, 104 recursos en la biblioteca |
+| Migraciones | `58eccb0`, `c8adb45` | Dos paquetes gestionados después del ensayo con reversión. Historial de 15 versiones |
+| Comunidad | `3cc644c` | `dpl_67wfX13MuMtAMx2GVuKeGkUCrbWy` · Preferencias reales, directorio, ranking, SEO, XP e insignias comprobados |
+| Resultado único | `a62de6c` | `dpl_2Qip2RNefTw3yKBz6NQauzm4yZGH` · Corrección de texto en móvil y comparación disponible solo cuando hay dos jugadores visibles |
+| Código y filtros de servidor | `2e20529`, `23351b7` | `dpl_BZRm3HxwRRRcP4Y4L1XwrM73nNFq` · El servidor y el cliente usan los mismos filtros y unidades de puntuación |
 
-Los registros anteriores con datos sintéticos son evidencia histórica. No ejecutar suites de fixtures en el destino real.
+Últimas pruebas sin conexión, con solapamiento entre conjuntos. Web 223, API 109, Passport 123, autenticación 92, SEO 181, indexabilidad 9, compilación 5, generador de SQL 5 y solicitudes de integración 33. Pasaron lint de web y API. Chrome validó 237 combinaciones de página y ancho y otras 20 de directorio y clasificación con uno o dos resultados en memoria. Los registros sintéticos no se envían al servicio.
 
-- [ ] Registrar rama y commit, producción de destino, migración aplicada, versión desplegada, fecha y resultados de la matriz. No guardar secretos ni datos privados.
-- [ ] Verificar las rutas de Vercel, los estados 200, 404 y 503, la ausencia de contenido privado en caché y el coste de las consultas. Acordar cómo volver a la versión anterior sin perder preferencias de privacidad.
-- [ ] Publicar primero la migración y después la aplicación. Repetir pruebas anónimas y autenticadas. Registrar versión desplegada e incidencias antes de cerrar las tres fases.
+En producción se recorrieron las 110 canónicas estáticas y las tres rutas de comunidad. Se verificaron 200, 301, 404, cabeceras privadas sin caché, búsquedas filtradas sin indexación y el PNG. Los estados 429 y 503 se comprobaron sin red. No inducir errores, carga o sanciones en el servicio. Para revertir la última corrección web conservar el despliegue de comunidad `a62de6c` y las dos migraciones. Evitar versiones que ignoren el consentimiento. Corregir el esquema con migraciones incrementales.
 
-## Fases 4 a 7 · Implementadas localmente, pendientes de validación conectada
+## Fases 4 a 7 · Desplegadas, con validación conectada parcial
 
 | Fase | Alcance | Criterio de cierre |
 | --- | --- | --- |
@@ -107,4 +111,4 @@ Los registros anteriores con datos sintéticos son evidencia histórica. No ejec
 | 6. Temporadas | Misiones, recompensas, tablas semanales, mensuales, de temporada, tendencias y nuevos talentos. | Definir ventanas, empates, cierre y archivo. Evaluar filtros por juego, logros autorizados y país declarado voluntariamente. Respetar las reglas de cada proveedor. |
 | 7. Difusión | Tarjetas de logros y posición, enlaces compartibles y desafíos. | Comprobar que compartir es voluntario, que se respetan los permisos y que se pueden medir visitas y altas sin revelar datos privados. |
 
-Hay contadores agregados de visitas, resultados vacíos, aperturas del editor por referencia y acciones de difusión. Estos datos todavía no existen en producción. La medalla Founder sigue pendiente de confirmar la cuenta legítima por identificadores inmutables.
+Hay contadores agregados de visitas, resultados vacíos, aperturas del editor por referencia y acciones de difusión. La recepción de métricas agregadas se comprobó en producción. Se confirmó la adjudicación restringida de Founder por propietario y vínculo verificados. Los detalles de identidad y las cifras privadas de Search Console quedan fuera del repositorio.

@@ -24,7 +24,7 @@ La tabla privada con RLS no concede acceso a clientes. Solo la respuesta de la a
 | Semanal | 30 | Tres días distintos desde el lunes UTC |
 | Temporada | 75 | Ocho días distintos del mes UTC y una insignia de ese mes |
 
-Cada 100 XP se sube un nivel. Los umbrales de rango son Rookie 0, Bronze 100, Silver 250, Gold 500, Platinum 900, Diamond 1500, Master 2400, Grandmaster 3600, Legend 5400 e Immortal 8000. Scout requiere 100, Aurora 250, Eclipse y Collector 500, Veteran 1500. Early adopter reconoce a los primeros cien participantes verificados al sincronizar el editor. Founder requiere confirmación independiente de la identidad, el UUID del propietario y un vínculo verificado inmutable. La función restringida no acepta alias ni tiene RPC de cliente. Pendiente hasta corroborar la titularidad. No hay compras de XP ni puntos por compartir, por seguidores o por desafíos.
+Cada 100 XP se sube un nivel. Los umbrales de rango son Rookie 0, Bronze 100, Silver 250, Gold 500, Platinum 900, Diamond 1500, Master 2400, Grandmaster 3600, Legend 5400 e Immortal 8000. Scout requiere 100, Aurora 250, Eclipse y Collector 500, Veteran 1500. Early adopter reconoce a los primeros cien participantes verificados al sincronizar el editor. Founder requiere confirmación independiente de la identidad, el UUID del propietario y un vínculo verificado inmutable. La función restringida no acepta alias ni tiene RPC de cliente. La primera adjudicación se comprobó desde la cuenta legítima en el editor. La insignia permanece privada mientras el propietario no habilite la publicación del progreso. No hay compras de XP ni puntos por compartir, por seguidores o por desafíos.
 
 ## Reglas de clasificación
 
