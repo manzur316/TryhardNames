@@ -97,6 +97,37 @@ function Identity({ player }) {
   </span>;
 }
 
+function SingleResult({ player, directory, mode, showJoin }) {
+  const scene = resolveProfileBackground(player.backgroundId);
+  const cover = distinctions(player).background ? '/passport/rewards/background_eclipse.webp' : scene.src;
+  const { score, unit } = scoreLabel(mode,player);
+  const List = directory ? 'ul' : 'ol';
+  const Emblem = player.rank === 1 ? Crown : player.rank === 2 ? Trophy : Medal;
+  return <>
+    <List className={'dc-single ' + (directory ? 'dc-grid' : 'dc-ranks')}>
+      <li>
+        <Link className="dc-card dc-spotlight" state={{ fromPlayers: true }} to={'/id/' + player.slug}>
+          <img className="dc-scenery" src={cover} alt=""/>
+          <Portrait player={player}/>
+          <Identity player={player}/>
+          <PlatformList player={player}/>
+          {!directory && <span className="dc-place">
+            {player.rank <= 3 && <Emblem aria-hidden="true" size={26}/>}
+            <strong>#{player.rank}</strong>
+            <span>{score} {unit}</span>
+          </span>}
+          {directory && !!player.gameTitles?.length && <span className="dc-titles">{player.gameTitles.join(' · ')}</span>}
+          <span className="dc-visit">View Passport <ArrowUpRight size={18} aria-hidden="true"/></span>
+        </Link>
+      </li>
+    </List>
+    {showJoin && <div className="dc-invite">
+      <span>Choose which verified accounts to show in your own Passport.</span>
+      <Link to="/gaming-passport">Build your Passport <ArrowUpRight size={16} aria-hidden="true"/></Link>
+    </div>}
+  </>;
+}
+
 function PlayerCard({ player }) {
   const scene = resolveProfileBackground(player.backgroundId);
   const cover = distinctions(player).background ? '/passport/rewards/background_eclipse.webp'
@@ -119,10 +150,10 @@ function Standings({ data, mode }) {
     setPicks(current.includes(slug) ? current.filter(id => id !== slug) : [...current.slice(-1), slug]);
   }
   return <>
-    <div className="dc-comparison" aria-live="polite">
+    {data.players.length > 1 && <div className="dc-comparison" aria-live="polite">
       {selected.length === 2 ? compareRanks(...selected) : selected.length ? 'Select a second player to compare with @' + selected[0].slug : 'Select two players to compare positions.'}
       {!!selected.length && <button onClick={() => setPicks([])}>Clear</button>}
-    </div>
+    </div>}
     <ol className="dc-ranks">
       {data.players.map(player => {
         const { score, unit } = scoreLabel(mode,player);
@@ -136,7 +167,7 @@ function Standings({ data, mode }) {
             <PlatformList player={player}/>
             <span className="dc-score"><strong>{score}</strong>{unit}</span>
           </Link>
-          <label><input type="checkbox" checked={picks.includes(player.slug)} onChange={() => toggle(player.slug)} aria-label={'Compare @' + player.slug}/></label>
+          {data.players.length > 1 && <label><input type="checkbox" checked={picks.includes(player.slug)} onChange={() => toggle(player.slug)} aria-label={'Compare @' + player.slug}/></label>}
         </li>;
       })}
     </ol>
@@ -226,7 +257,9 @@ export default function LeaderboardsPage({ directory = false }) {
           : !directory && board !== 'rank' ? <>No eligible players yet.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>
           : <>Be the first to list a verified account.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>}
       </div> : <>
-        {directory ? <ul className="dc-grid">{data.players.map(player => <li key={player.slug}><PlayerCard player={player}/></li>)}</ul>
+        {data.total === 1 && data.players.length === 1
+          ? <SingleResult player={data.players[0]} directory={directory} mode={mode} showJoin={!session?.user && !query && !platform}/>
+          : directory ? <ul className="dc-grid">{data.players.map(player => <li key={player.slug}><PlayerCard player={player}/></li>)}</ul>
           : <Standings key={data.key} data={data} mode={mode}/>}
         {data.total > pageSize && <nav aria-label="Pages" className="dc-pages">
           <button disabled={!page} onClick={() => update('page', page)}><ChevronLeft size={16}/> Previous</button>
