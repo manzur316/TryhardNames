@@ -2,11 +2,23 @@
 -- On a non-superuser Supabase database they emitted warnings without changing ACLs.
 do $$
 declare
-  already_member boolean := pg_has_role(current_user,'passport_refresh_executor','MEMBER');
+  needs_owner boolean := not pg_has_role(current_user,'passport_refresh_executor','USAGE');
+  previous_membership jsonb;
   fn regprocedure;
 begin
-  if not already_member then
-    execute format('grant passport_refresh_executor to %I',current_user);
+  if needs_owner then
+    -- PostgreSQL 17 gives a role creator ADMIN without INHERIT or SET.
+    -- Keep the existing grant from the database administrator unchanged.
+    select jsonb_agg(to_jsonb(m) order by m.grantor) into previous_membership
+      from pg_auth_members m where m.roleid='passport_refresh_executor'::regrole
+        and m.member=current_user::regrole;
+    if not exists(select from pg_auth_members where roleid='passport_refresh_executor'::regrole
+        and member=current_user::regrole and admin_option)
+      or exists(select from pg_auth_members where roleid='passport_refresh_executor'::regrole
+        and member=current_user::regrole and grantor=current_user::regrole) then
+      raise exception 'refresh_owner_grant_requires_review';
+    end if;
+    grant passport_refresh_executor to current_user with inherit true, set false granted by current_user;
   end if;
   foreach fn in array array['private.claim_passport_refresh(text)'::regprocedure,
       'private.finish_passport_refresh(text,uuid,uuid,jsonb)'::regprocedure] loop
@@ -18,8 +30,13 @@ begin
       raise exception 'refresh_permission_mismatch';
     end if;
   end loop;
-  if not already_member then
-    execute format('revoke passport_refresh_executor from %I',current_user);
+  if needs_owner then
+    revoke passport_refresh_executor from current_user granted by current_user;
+    if previous_membership is distinct from (select jsonb_agg(to_jsonb(m) order by m.grantor)
+      from pg_auth_members m where m.roleid='passport_refresh_executor'::regrole
+        and m.member=current_user::regrole) then
+      raise exception 'refresh_membership_not_restored';
+    end if;
   end if;
 end;
 $$;

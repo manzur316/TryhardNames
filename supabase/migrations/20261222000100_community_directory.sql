@@ -103,6 +103,27 @@ begin
 end;
 $$;
 
+-- The production launch predates the optional reporting table. Respect existing reports on
+-- installations that already have it. All reads and moderation stay operator-only.
+create table if not exists public.public_profile_reports (
+  id uuid primary key default gen_random_uuid(),
+  public_slug text not null check(private.is_canonical_gaming_passport_slug(public_slug)),
+  target_passport_id uuid references public.gaming_passports(id) on delete set null,
+  category text not null check(category in ('impersonation','offensive_content','offensive_cosmetic',
+    'fake_proof_or_rank','privacy_request','harassment','other')),
+  details text not null default '' check(details=btrim(details) and length(details)<=800),
+  reporter_owner_id uuid references auth.users(id) on delete set null,
+  status text not null default 'new' check(status in ('new','reviewing','resolved','dismissed')),
+  created_at timestamptz not null default now()
+);
+alter table public.public_profile_reports enable row level security;
+revoke all on public.public_profile_reports from public,anon,authenticated;
+create index if not exists public_profile_reports_slug_idx on public.public_profile_reports(public_slug,created_at desc);
+create index if not exists public_profile_reports_target_passport_idx on public.public_profile_reports(target_passport_id,created_at desc)
+  where target_passport_id is not null;
+create index if not exists public_profile_reports_reporter_idx on public.public_profile_reports(reporter_owner_id)
+  where reporter_owner_id is not null;
+
 -- A public report needs a real, still published target. Never trust a caller-supplied owner.
 create function private.guard_community_report() returns trigger
 language plpgsql security definer set search_path='' as $$
@@ -110,7 +131,7 @@ begin
   perform private.community_budget('report',6,180);
   select p.id into new.target_passport_id from public.gaming_passports p where p.slug=new.public_slug
     and p.status='published' and p.publication_consent and p.suspended_at is null;
-  if new.target_passport_id is null then raise exception 'unavailable'; end if;
+  if new.target_passport_id is null then return null; end if;
   new.reporter_owner_id := auth.uid();
   if exists(select 1 from public.public_profile_reports r
     where r.target_passport_id=new.target_passport_id and r.category=new.category
@@ -122,6 +143,32 @@ $$;
 revoke all on function private.guard_community_report() from public,anon,authenticated;
 create trigger guard_community_report before insert on public.public_profile_reports
   for each row execute function private.guard_community_report();
+
+-- An invoker wrapper keeps definer privileges out of the exposed schema.
+create function private.submit_public_profile_report(public_slug text,report_category text,report_details text)
+returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+  slug_input text:=lower(btrim(coalesce(public_slug,'')));
+  kind text:=btrim(coalesce(report_category,''));
+  note text;
+begin
+  if not private.is_canonical_gaming_passport_slug(slug_input)
+    or kind not in ('impersonation','offensive_content','offensive_cosmetic','fake_proof_or_rank',
+      'privacy_request','harassment','other') or length(report_details)>800
+    then return '{"ok":false,"error":"invalid_report"}'::jsonb; end if;
+  note:=btrim(regexp_replace(coalesce(report_details,''),'\s+',' ','g'));
+  insert into public.public_profile_reports(public_slug,category,details) values(slug_input,kind,note);
+  return '{"ok":true}'::jsonb;
+end;
+$$;
+create or replace function public.submit_public_profile_report(public_slug text,report_category text,report_details text)
+returns jsonb language sql security invoker set search_path='' as $$
+  select private.submit_public_profile_report(public_slug,report_category,report_details);
+$$;
+revoke all on function private.submit_public_profile_report(text,text,text),public.submit_public_profile_report(text,text,text)
+  from public,anon,authenticated;
+grant execute on function private.submit_public_profile_report(text,text,text),public.submit_public_profile_report(text,text,text)
+  to anon,authenticated;
 
 -- Restricted operator workflow. Report volume never automatically suspends a user.
 create function private.review_community_report(report_id uuid, decision text) returns void
