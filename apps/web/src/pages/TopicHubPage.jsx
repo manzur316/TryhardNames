@@ -2,11 +2,31 @@ import React, { useMemo, useEffect } from 'react';
 import { useLocation, Navigate, Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { getTopicHubBySlug } from '../seo/programmatic/hubs.js';
+import { ArrowUpRight, Compass } from 'lucide-react';
+import { clusterTone } from '@/components/clusterTone.js';
+import '@/components/name-clusters.css';
 
-/**
- * Topic intent hubs — aligned with sitewide slate / dark-950 grammar (Roblox & Home),
- * not a separate “SEO dark mode” dialect.
- */
+function HubLinks({ block }) {
+  const title = block.title;
+  return <section className="tn-hub-links" aria-label={title}>
+    <h2><Compass aria-hidden="true"/>{title}</h2>
+    <div>
+      {block.links.map(link => {
+        const [game, style] = link.slug.split('/');
+        return <Link key={link.slug} to={`/${link.slug}`} className="tn-neon-card" data-tone={clusterTone(style || game)}>
+          <span>
+            {link.isHub ? link.title : <>
+              {['cod', 'cs2', 'gta-rp', 'lol'].includes(game) ? game.replaceAll('-', ' ').toUpperCase() : game.replaceAll('-', ' ')}{' '}
+              <small>{style?.replaceAll('-', ' ')}</small>
+            </>}
+          </span>
+          <ArrowUpRight aria-hidden="true"/>
+        </Link>;
+      })}
+    </div>
+  </section>;
+}
+
 const TopicHubPage = ({ hubSlug }) => {
   const { pathname } = useLocation();
 
@@ -30,8 +50,8 @@ const TopicHubPage = ({ hubSlug }) => {
         jsonLd={hub.jsonLd || []}
       />
 
-      <div className="bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-dark-300 min-h-screen py-16 md:py-20 px-4 flex-grow flex flex-col transition-colors duration-300">
-        <div className="container mx-auto max-w-5xl">
+      <div className="tn-cluster tn-topic min-h-screen py-16 md:py-20 px-4 flex-grow">
+        <div className="tn-cluster-content mx-auto">
           <header className="text-center mb-12 md:mb-14 space-y-5">
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-dark-50 tracking-tight text-balance">
               {hub.h1}
@@ -41,7 +61,9 @@ const TopicHubPage = ({ hubSlug }) => {
             </p>
           </header>
 
-          <div className="space-y-8 md:space-y-10 mb-14 md:mb-16">
+          {hub.linkBlocks?.[0] && <HubLinks block={hub.linkBlocks[0]}/>}
+
+          <div className="tn-guides space-y-8 md:space-y-10 mb-14 md:mb-16">
             {hub.sections.map((sec, i) => (
               <section
                 key={i}
@@ -63,35 +85,7 @@ const TopicHubPage = ({ hubSlug }) => {
             ))}
           </div>
 
-          {hub.linkBlocks && hub.linkBlocks.length > 0 && (
-            <div className="border-t border-slate-200 dark:border-dark-700 pt-12 md:pt-16">
-              <h2 className="text-2xl font-semibold text-slate-900 dark:text-dark-50 mb-8 text-center">
-                Explore more
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-5xl mx-auto">
-                {hub.linkBlocks.map((block, i) => (
-                  <section
-                    key={i}
-                    className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-2xl p-6 md:p-7 hover:border-slate-300 dark:hover:border-dark-600 transition-colors shadow-refined"
-                    aria-label={block.title}
-                  >
-                    <h3 className="text-lg font-semibold text-slate-900 dark:text-dark-50 mb-4">{block.title}</h3>
-                    <div className="flex flex-wrap gap-2">
-                      {block.links.map((l) => (
-                        <Link
-                          key={l.slug}
-                          to={`/${l.slug}`}
-                          className="bg-slate-50 dark:bg-dark-900 border border-slate-200 dark:border-dark-700 px-4 py-2.5 rounded-full text-slate-800 dark:text-dark-100 text-sm font-medium hover:border-slate-300 dark:hover:border-dark-600 transition-colors"
-                        >
-                          {l.title}
-                        </Link>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            </div>
-          )}
+          {hub.linkBlocks?.slice(1).map(block => <HubLinks key={block.title} block={block}/>)}
 
           {hub.faqs && hub.faqs.length > 0 && (
             <div className="border-t border-slate-200 dark:border-dark-700 pt-12 md:pt-16">

@@ -59,7 +59,7 @@
   }
   body {
     @apply text-foreground min-h-screen;
-    font-family: 'Rajdhani', 'DM Sans', sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
     overflow-x: clip;
   }
 
@@ -73,7 +73,7 @@
     background-attachment: fixed;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Orbitron', 'DM Sans', sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
   }
 
   /* Ad Protection Rules */

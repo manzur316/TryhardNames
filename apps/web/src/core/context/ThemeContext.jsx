@@ -10,10 +10,9 @@ export const ThemeProvider = ({ children }) => {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const stored = window.localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      
-      if (stored === 'dark' || (!stored && prefersDark)) {
+      let stored;
+      try { stored = window.localStorage.getItem('theme'); } catch { /* Storage can be disabled. */ }
+      if (stored !== 'light') {
         setIsDarkMode(true);
         document.documentElement.classList.add('dark');
       } else {
@@ -27,7 +26,7 @@ export const ThemeProvider = ({ children }) => {
     setIsDarkMode((prev) => {
       const newValue = !prev;
       if (typeof window !== 'undefined') {
-        window.localStorage.setItem('theme', newValue ? 'dark' : 'light');
+        try { window.localStorage.setItem('theme', newValue ? 'dark' : 'light'); } catch { /* In-memory theme only. */ }
         if (newValue) {
           document.documentElement.classList.add('dark');
         } else {

@@ -10,6 +10,7 @@ import { getAccountPassportSummary } from '@/gaming-passport/data/accountSummary
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 import AuthUnavailable from './auth/AuthUnavailable.jsx';
 import '@/gaming-passport/passport.css';
+import './auth/accountSurfaces.css';
 
 export default function AccountPage() {
   const auth = useAuth();
@@ -101,22 +102,22 @@ function AccountWorkspace({ auth }) {
     }
   }
 
-  return <div className="gp-account">
+  return <div className="gp-account tn-account">
     <header className="gp-account-header">
       <div><p className="gp-account-eyebrow"><LockKeyhole size={14} />Private account</p><h1>Your account</h1></div>
-      <Link className="gp-button" to="/gaming-passport"><Gamepad2 size={17} />Open Gaming Passport<ArrowRight size={16} /></Link>
     </header>
 
-    <section className="gp-account-section gp-account-passport" aria-labelledby="account-passport-title">
+    <section className="gp-account-section gp-account-passport tn-neon-card" aria-labelledby="account-passport-title">
       <div className="gp-account-passport-content">
         <h2 id="account-passport-title">Gaming Passport</h2>
         {loading ? <p role="status">Loading your Passport...</p> : loadError ? <div role="alert" className="gp-feedback gp-error">{loadError}<button className="gp-icon-button" onClick={() => setRetry((value) => value + 1)} aria-label="Retry loading Passport" title="Retry loading Passport"><RefreshCw size={17} /></button></div>
           : summary && <><p className="gp-account-alias">{summary.alias}</p><p className="gp-account-state">{summary.status}</p>{summary.updatedAt && <p className="gp-account-meta">Last saved <time dateTime={summary.updatedAt}>{new Date(summary.updatedAt).toLocaleString()}</time></p>}</>}
+        <Link className="gp-button" to="/gaming-passport"><Gamepad2 size={17} />Open Gaming Passport<ArrowRight size={16} /></Link>
       </div>
-      <img className="gp-account-scene" src="/passport/passport-citadel.webp" alt="" width="2160" height="720" />
+      <img className="gp-account-scene" src="/art/passport.webp" alt="" width="320" height="200" />
     </section>
 
-    <section className="gp-account-section" aria-labelledby="account-session-title">
+    <section className="gp-account-section tn-neon-card" data-tone="violet" aria-labelledby="account-session-title">
       <div className="gp-account-section-title"><UserRound size={19} /><h2 id="account-session-title">Sign-in & session</h2></div>
       <div className="gp-account-session-row">
         <dl><div><dt>Sign-in email</dt><dd>{auth.user.email || 'Not available'}</dd></div><div><dt>Session</dt><dd><span className="gp-status-dot" />Active</dd></div></dl>
@@ -125,7 +126,7 @@ function AccountWorkspace({ auth }) {
       {sessionError && <p role="alert" className="gp-feedback gp-error">{sessionError}</p>}
     </section>
 
-    <details className="gp-account-section gp-account-favorites">
+    <details className="gp-account-section gp-account-favorites tn-neon-card">
       <summary><Star size={19} /><span>Saved Names</span><span className="gp-account-count">{savedNames.length}</span></summary>
       <p className="gp-account-meta">{storageMode === 'account' ? 'Synced to this account.' : 'Saved locally on this device.'}</p>
       {favoritesContext?.syncError && <p className="gp-account-sync" role="status">Account sync unavailable. Your local names are still available.</p>}

@@ -13,12 +13,13 @@ export const TrendingNames = ({ title = "Trending Now", names = [], startIndex =
     <div className="th-feature-trending-panel">
       <h3 className="text-xl font-bold mb-6 flex items-center gap-2 text-slate-900 dark:text-dark-50">
         <TrendingUp className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-        {title}
+        {title.replace(/^Trending /, 'Featured ')}
       </h3>
       <div className="th-feature-card-list">
         {displayNames.map((name, idx) => (
           <div 
             key={idx} 
+            data-tone={['cyan','violet','red'][idx % 3]}
             className="th-feature-name-card group min-h-[140px]"
           >
             <span
@@ -28,7 +29,7 @@ export const TrendingNames = ({ title = "Trending Now", names = [], startIndex =
               {name}
             </span>
             <span className="mt-2 block text-[11px] font-medium tracking-wide text-slate-500 dark:text-dark-400/90">
-              Trending pick
+              Name pick
             </span>
             <div className="th-feature-card-actions">
               <CopyButton

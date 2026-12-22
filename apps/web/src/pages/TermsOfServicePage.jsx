@@ -1,3 +1,4 @@
+import './infoPages.css';
 import React from 'react';
 import SeoHead from '@/seo/SeoHead.jsx';
 
@@ -11,12 +12,12 @@ const TermsOfServicePage = () => {
       description="Terms governing TryhardNames generators, Gaming Passport drafts, user content, and acceptable use."
       path="/terms-of-service"
     />
-    <div className="bg-gradient-dark text-dark-300 font-sans py-20 px-4 flex-grow flex flex-col">
-      <div className="container mx-auto max-w-4xl bg-dark-800 border border-dark-700 rounded-3xl p-8 md:p-12">
+    <div className="tn-info bg-gradient-dark text-dark-300 font-sans py-10 px-4 flex-grow flex flex-col">
+      <div className="container mx-auto max-w-4xl tn-info-panel tn-legal">
         <h1 className="text-4xl md:text-5xl font-black text-dark-50 mb-4">Terms of Service</h1>
         <p className="text-dark-400 mb-12">Last updated: {lastUpdated}</p>
 
-        <div className="space-y-10 prose prose-invert prose-slate max-w-none">
+        <div className="space-y-10 max-w-none">
           <section>
             <h2 className="text-2xl font-bold text-dark-50 mb-4">1. Agreement to Terms</h2>
             <p className="text-dark-300 leading-relaxed">

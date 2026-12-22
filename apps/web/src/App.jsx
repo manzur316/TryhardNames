@@ -73,7 +73,7 @@ function App({ router: AppRouter = Router, location }) {
                   <LegacyRouteHandler>
                     <FavoritesProvider>
                       <ScrollToTop />
-                      <div className="flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300">
+                      <div className="tn-site flex flex-col min-h-screen bg-background text-foreground transition-colors duration-300">
                         <Navigation />
                         <Breadcrumbs />
                         <main className="flex-grow flex flex-col">

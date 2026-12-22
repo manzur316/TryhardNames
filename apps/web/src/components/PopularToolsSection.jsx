@@ -22,14 +22,14 @@ const PopularToolsSection = () => {
       <div className="text-center mb-10">
         <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3 flex items-center justify-center gap-2">
           <Zap className="w-6 h-6 text-primary" />
-          Popular lanes
+          More name ideas
         </h2>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-6xl mx-auto">
         {tools.map((tool, index) => (
-          <Link key={index} to={tool.path}>
-            <div className="bg-background border border-border/50 rounded-xl p-4 flex items-center gap-3 hover:border-primary/50 hover:bg-card transition-all duration-300 group shadow-sm hover:shadow-md">
+          <Link key={index} to={tool.path} className="tn-neon-card" data-tone={['cyan','violet','red'][index%3]}>
+            <div className="tn-more-ideas group flex h-full items-center gap-3 p-4">
               <div className={`p-2 rounded-lg bg-card border border-border/50 group-hover:scale-110 transition-transform ${tool.color}`}>
                 <tool.icon className="w-5 h-5" />
               </div>

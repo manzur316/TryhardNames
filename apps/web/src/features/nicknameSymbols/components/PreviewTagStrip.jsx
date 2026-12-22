@@ -14,7 +14,7 @@ export const PreviewTagStrip = ({ previewTag, onPreviewChange, isDarkMode }) => 
           htmlFor="preview-tag"
           className={`block text-xs font-semibold uppercase tracking-wide mb-1.5 ${muted}`}
         >
-          Preview tag (for framed nicknames)
+          Your nickname
         </label>
         <input
           id="preview-tag"

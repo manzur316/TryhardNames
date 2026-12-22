@@ -5,6 +5,7 @@ import { useAuth } from '@/core/hooks/useAuth.js';
 import { sanitizeReturnTo } from '@/lib/supabase/redirects.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import AuthUnavailable from './AuthUnavailable.jsx';
+import './accountSurfaces.css';
 
 export default function SignInPage() {
   const auth = useAuth();
@@ -68,17 +69,17 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="tn-access" data-tone="cyan">
       {seo}
-      <section className="flex flex-col justify-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">Parent Auth</p>
-        <h1 className="mt-3 text-4xl font-semibold text-slate-950 dark:text-white">Sign in to TryhardNames</h1>
+      <section className="tn-access-intro">
+        <img src="/art/passport.webp" alt="" width="320" height="200" />
+        <h1 className="text-slate-950 dark:text-white">Sign in to TryHardNames</h1>
         <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
-          Access your private Gaming Passport draft. Generators stay public and do not require an account.
+          Open your Gaming Passport and pick up where you left off with your saved names.
         </p>
       </section>
 
-      <section className="rounded-lg border border-slate-200/80 bg-white/80 p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:shadow-black/20">
+      <section className="tn-access-form border border-slate-200/80 bg-white/80 dark:border-white/10 dark:bg-white/[0.04]">
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="signin-email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">

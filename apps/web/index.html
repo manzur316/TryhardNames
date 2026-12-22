@@ -30,11 +30,10 @@
 		<meta data-react-helmet="true" name="robots" content="index, follow" />
 		<link rel="sitemap" type="application/xml" title="Sitemap" href="https://www.tryhardnames.com/sitemap.xml" />
 
-		<!-- Preload Critical Resources -->
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap">
-		<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+		<script>
+		  try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light'); }
+		  catch { document.documentElement.classList.add('dark'); }
+		</script>
 
 		<!-- Google Tag Manager: add only when you have a real container ID (avoid placeholder scripts). -->
 

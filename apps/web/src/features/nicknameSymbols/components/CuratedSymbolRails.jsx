@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { ToolResult } from '../../ToolResult.jsx';
 import { Copy, Check } from 'lucide-react';
 import { CURATED_GLYPHS } from '../utils/symbolCatalog.js';
 import { SYMBOL_DISCOVERY_RAILS } from '../data/symbolDiscovery.js';
@@ -61,7 +62,7 @@ export const CuratedSymbolRails = ({
           Curated picks
         </h2>
         <p className={`text-sm ${muted} max-w-2xl`}>
-          Hand-picked wrappers and marks — same library below, faster orientation.
+          Select a framed name or a single symbol to copy it.
         </p>
       </div>
 
@@ -74,7 +75,7 @@ export const CuratedSymbolRails = ({
 
           <div
             className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory -mx-1 px-1"
-            role="list"
+            role="group"
             aria-label={rail.title}
           >
             {rail.items.map((item) => {
@@ -82,11 +83,14 @@ export const CuratedSymbolRails = ({
               const isCopied = copiedId === copyKey;
               const isGlyph = item.kind === 'glyph';
 
+              if (!isGlyph) return (
+                <ToolResult key={item.key} text={item.display} label={item.label} category={rail.id}
+                  copied={isCopied} onCopy={()=>onCopy(item.copyText, copyKey)}/>
+              );
               return (
                 <button
                   key={item.key}
                   type="button"
-                  role="listitem"
                   onClick={() => onCopy(item.copyText, copyKey)}
                   title="Copy"
                   className={`snap-start shrink-0 rounded-xl border p-3 text-left transition-colors active:scale-[0.99] flex flex-col justify-between gap-2 ${card} ${

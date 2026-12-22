@@ -1,3 +1,4 @@
+import './infoPages.css';
 import React, { useState } from 'react';
 import SeoHead from '@/seo/SeoHead.jsx';
 import apiServerClient from '@/lib/apiServerClient.js';
@@ -23,7 +24,7 @@ const ContactPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!formData.name || !formData.email || !formData.subject || !formData.message) {
       setStatus('error');
@@ -64,10 +65,10 @@ const ContactPage = () => {
       description="Reach the TryhardNames team for tool feedback, partnerships, or general questions about our free gaming generators."
       path="/contact"
     />
-    <div className="bg-gradient-dark text-dark-300 font-sans selection:bg-accent-cyan/30 py-20 px-4 flex-grow flex flex-col">
-      <div className="container mx-auto max-w-5xl">
-        
-        <div className="text-center mb-16 space-y-4">
+    <div className="tn-info bg-gradient-dark text-dark-300 font-sans selection:bg-accent-cyan/30 py-12 px-4 flex-grow flex flex-col">
+      <div className="w-full mx-auto max-w-5xl">
+
+        <div className="text-center mb-9 space-y-4">
           <h1 className="text-4xl md:text-5xl font-black text-dark-50 tracking-tight">
             Get in <span className="text-accent-cyan">Touch</span>
           </h1>
@@ -76,10 +77,10 @@ const ContactPage = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Contact Info */}
-          <div className="lg:col-span-1 space-y-8">
-            <div className="bg-dark-800 border border-dark-700 p-8 rounded-2xl">
+          <div className="lg:col-span-1 space-y-6 order-last lg:order-none">
+            <div className="tn-neon-card p-6">
               <div className="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center mb-6">
                 <Mail className="w-6 h-6 text-accent-cyan" />
               </div>
@@ -90,7 +91,7 @@ const ContactPage = () => {
               </a>
             </div>
 
-            <div className="bg-dark-800 border border-dark-700 p-8 rounded-2xl">
+            <div className="tn-neon-card p-6" data-tone="violet">
               <div className="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center mb-6">
                 <MessageSquare className="w-6 h-6 text-accent-cyan" />
               </div>
@@ -103,7 +104,7 @@ const ContactPage = () => {
           </div>
 
           {/* Contact Form */}
-          <div className="lg:col-span-2 bg-dark-800 border border-dark-700 p-8 md:p-10 rounded-2xl">
+          <div className="lg:col-span-2 tn-info-panel">
             {status === 'success' ? (
               <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
                 <div className="w-20 h-20 bg-accent-green/10 rounded-full flex items-center justify-center mb-4">
@@ -113,10 +114,10 @@ const ContactPage = () => {
                 <p className="text-dark-300 max-w-md">
                   Thanks for reaching out. We've received your message and will get back to you shortly.
                 </p>
-                <Button 
+                <Button
                   onClick={() => setStatus('idle')}
-                  variant="outline" 
-                  className="mt-8 border-dark-700 text-dark-300 hover:bg-dark-700 hover:text-dark-50"
+                  variant="outline"
+                  className="mt-8 border-dark-700 tn-info-action tn-secondary"
                 >
                   Send Another Message
                 </Button>
@@ -133,7 +134,7 @@ const ContactPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <label htmlFor="name" className="text-sm font-medium text-dark-300">Your Name</label>
-                    <Input 
+                    <Input
                       id="name"
                       name="name"
                       value={formData.name}
@@ -145,7 +146,7 @@ const ContactPage = () => {
                   </div>
                   <div className="space-y-2">
                     <label htmlFor="email" className="text-sm font-medium text-dark-300">Email Address</label>
-                    <Input 
+                    <Input
                       id="email"
                       name="email"
                       type="email"
@@ -160,7 +161,7 @@ const ContactPage = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="subject" className="text-sm font-medium text-dark-300">Subject</label>
-                  <Input 
+                  <Input
                     id="subject"
                     name="subject"
                     value={formData.subject}
@@ -173,7 +174,7 @@ const ContactPage = () => {
 
                 <div className="space-y-2">
                   <label htmlFor="message" className="text-sm font-medium text-dark-300">Message</label>
-                  <Textarea 
+                  <Textarea
                     id="message"
                     name="message"
                     value={formData.message}
@@ -184,10 +185,10 @@ const ContactPage = () => {
                   />
                 </div>
 
-                <Button 
-                  type="submit" 
+                <Button
+                  type="submit"
                   disabled={status === 'loading'}
-                  className="w-full bg-gradient-cyan-purple text-white hover:opacity-90 font-bold h-12 rounded-xl transition-all duration-300"
+                  className="w-full tn-info-action"
                 >
                   {status === 'loading' ? (
                     <span className="flex items-center gap-2">

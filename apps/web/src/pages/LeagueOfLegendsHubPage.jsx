@@ -1,3 +1,4 @@
+import './infoPages.css';
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
@@ -28,12 +29,9 @@ export default function LeagueOfLegendsHubPage() {
         jsonLd={jsonLd}
       />
 
-      <div className="min-h-screen bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-dark-300 transition-colors duration-300">
+      <div className="tn-info tn-lanes min-h-screen">
         <div className="relative border-b border-slate-200/90 dark:border-dark-800">
-          <div
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(200,155,60,0.07),transparent_55%)] dark:bg-[radial-gradient(ellipse_75%_48%_at_50%_-18%,rgba(200,155,60,0.06),transparent_55%)]"
-            aria-hidden
-          />
+
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-16 md:py-20 text-center space-y-6">
             <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-slate-600 dark:text-dark-400">
               Identity universe
@@ -48,13 +46,13 @@ export default function LeagueOfLegendsHubPage() {
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
                 to="/league-of-legends/pro"
-                className="inline-flex items-center justify-center rounded-xl bg-slate-950 text-white dark:bg-white dark:text-slate-950 px-6 py-3 text-sm font-bold shadow-lg shadow-slate-900/20 hover:-translate-y-0.5 transition-all duration-200"
+                className="tn-info-action"
               >
                 Start with pro minimal
               </Link>
               <Link
                 to="/nickname-symbols"
-                className="inline-flex items-center justify-center rounded-xl border-2 border-slate-300 dark:border-dark-600 bg-white/90 dark:bg-dark-900/90 px-6 py-3 text-sm font-semibold hover:border-slate-400 dark:hover:border-dark-500 transition-colors"
+                className="tn-info-action tn-secondary"
               >
                 Symbols for tags
               </Link>
@@ -63,30 +61,17 @@ export default function LeagueOfLegendsHubPage() {
         </div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-12">
-          {LOL_HUB_SECTIONS.map((sec) => (
-            <section
-              key={sec.title}
-              className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-2xl p-6 md:p-8 shadow-refined"
-            >
-              <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-dark-50 mb-4">{sec.title}</h2>
-              <ul className="space-y-3 list-disc pl-5 text-slate-700 dark:text-dark-300 leading-relaxed">
-                {sec.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </section>
-          ))}
-
           <section>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-dark-50 mb-6 text-center md:text-left">
               Identity lanes
             </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {LOL_IDENTITY_LANES.map((lane) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {LOL_IDENTITY_LANES.map((lane, index) => (
                 <Link
                   key={lane.slug}
                   to={`${LOL_HUB_PATH}/${lane.slug}`}
-                  className="group rounded-2xl border border-slate-200 dark:border-dark-700 bg-white dark:bg-dark-800 p-5 md:p-6 hover:border-slate-300 dark:hover:border-dark-600 shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5"
+                  className="tn-neon-card p-6"
+                  data-tone={['cyan', 'violet', 'red'][index % 3]}
                 >
                   <h3 className="text-lg font-bold text-slate-900 dark:text-dark-50 group-hover:text-slate-700 dark:group-hover:text-dark-100">
                     {lane.title}
@@ -100,6 +85,20 @@ export default function LeagueOfLegendsHubPage() {
             </div>
           </section>
 
+          {LOL_HUB_SECTIONS.map((sec) => (
+            <section
+              key={sec.title}
+              className="tn-info-panel"
+            >
+              <h2 className="text-xl md:text-2xl font-bold text-slate-900 dark:text-dark-50 mb-4">{sec.title}</h2>
+              <ul className="space-y-3 list-disc pl-5 text-slate-700 dark:text-dark-300 leading-relaxed">
+                {sec.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
           <section className="border-t border-slate-200 dark:border-dark-800 pt-12">
             <h2 className="text-2xl font-bold text-slate-900 dark:text-dark-50 mb-6 text-center">
               Frequently asked questions
@@ -108,7 +107,7 @@ export default function LeagueOfLegendsHubPage() {
               {LOL_HUB_FAQS.map((faq) => (
                 <details
                   key={faq.question}
-                  className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-700 rounded-xl p-5"
+                  className="tn-info-panel"
                 >
                   <summary className="cursor-pointer font-semibold text-slate-900 dark:text-dark-50">
                     {faq.question}

@@ -5,6 +5,7 @@ import { useAuth } from '@/core/hooks/useAuth.js';
 import { sanitizeReturnTo } from '@/lib/supabase/redirects.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import AuthUnavailable from './AuthUnavailable.jsx';
+import './accountSurfaces.css';
 
 export default function SignUpPage() {
   const auth = useAuth();
@@ -76,17 +77,17 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[0.9fr_1.1fr]">
+    <div className="tn-access" data-tone="violet">
       {seo}
-      <section className="flex flex-col justify-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">Parent Auth</p>
-        <h1 className="mt-3 text-4xl font-semibold text-slate-950 dark:text-white">Create your account</h1>
+      <section className="tn-access-intro">
+        <img src="/art/identity.webp" alt="" width="320" height="200" />
+        <h1 className="text-slate-950 dark:text-white">Create your account</h1>
         <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
-          Parent Auth is only for entering TryhardNames. Discord and Riot are not login providers here.
+          Save names across devices and create your Gaming Passport. You decide when to publish it.
         </p>
       </section>
 
-      <section className="rounded-lg border border-slate-200/80 bg-white/80 p-6 shadow-sm dark:border-white/10 dark:bg-white/[0.04] dark:shadow-black/20">
+      <section className="tn-access-form border border-slate-200/80 bg-white/80 dark:border-white/10 dark:bg-white/[0.04]">
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700 dark:text-slate-200">
@@ -109,6 +110,7 @@ export default function SignUpPage() {
             </label>
             <input
               id="signup-password"
+              aria-describedby="signup-password-rule"
               type="password"
               autoComplete="new-password"
               value={password}
@@ -117,6 +119,7 @@ export default function SignUpPage() {
               required
               minLength={6}
             />
+            <p id="signup-password-rule">Use at least 6 characters.</p>
           </div>
 
           {error && (

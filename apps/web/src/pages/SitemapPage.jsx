@@ -1,3 +1,4 @@
+import './infoPages.css';
 import React, { useEffect } from 'react';
 import { generateSitemap } from '@/utils/sitemapGenerator.js';
 
@@ -7,7 +8,7 @@ const SitemapPage = () => {
   }, []);
 
   return (
-    <pre className="bg-dark-950 text-dark-300 p-8 text-sm font-mono overflow-x-auto min-h-screen">
+    <pre className="tn-info tn-info-panel mx-auto max-w-6xl text-sm font-mono overflow-x-auto min-h-screen">
       {generateSitemap()}
     </pre>
   );

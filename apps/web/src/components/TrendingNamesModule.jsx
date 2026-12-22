@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { RefreshCw } from 'lucide-react';
 import CopyButton from '@/components/CopyButton.jsx';
-import { buildCommunitySignal, buildTrendingModel } from '@/utils/trendingSocialProof.js';
+import { buildTrendingModel } from '@/utils/trendingSocialProof.js';
 import { trackEvent } from '@/utils/analytics.js';
 import { resolveTrendingRerollDisplayName, clipTrendingSeedLabel } from '@/utils/trendingRerollEvolve.js';
 import { cn } from '@/lib/utils.js';
@@ -31,7 +31,7 @@ export default function TrendingNamesModule({
       name: x.name,
       copyCount: x.copyCount,
       saveCount: x.saveCount,
-      signal: i < 3 ? buildCommunitySignal({ presetId, copyCount: x.copyCount, saveCount: x.saveCount }) : null,
+      signal: i < 3 && x.copyCount > 0 ? 'Copied on this device' : null,
     }));
   }, [model.popularThisWeek, presetId]);
 
@@ -61,9 +61,9 @@ export default function TrendingNamesModule({
       <div className="flex items-end justify-between gap-3 mb-6">
         <div>
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-slate-500 dark:text-dark-400">
-            Community
+            Name collection
           </p>
-          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-dark-50 tracking-tight">{title}</h2>
+          <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-dark-50 tracking-tight">{title.replace('Trending here','More names to try')}</h2>
         </div>
         {presetId && (
           <span className={`${presetPillClass()} shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold tracking-wide`}>
@@ -82,8 +82,9 @@ export default function TrendingNamesModule({
           return (
             <div
               key={`trending-${idx}`}
+              data-tone={['cyan','violet','red'][idx % 3]}
               className={cn(
-                'group relative flex flex-col rounded-2xl overflow-hidden',
+                'tn-neon-card group relative flex flex-col rounded-2xl overflow-hidden',
                 'border border-white/[0.08] dark:border-white/[0.07]',
                 'bg-gradient-to-b from-slate-900/[0.03] to-slate-900/[0.06] dark:from-dark-800/80 dark:to-dark-900',
                 'shadow-[0_20px_50px_-28px_rgba(0,0,0,0.65)] dark:shadow-[0_24px_60px_-24px_rgba(0,0,0,0.85)]',

@@ -1,5 +1,6 @@
 import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Star, Copy, X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { trackEvent } from '@/utils/analytics.js';
@@ -14,6 +15,12 @@ import {
  * Tiny global access to saved names: micro trigger + anchored peek (not a modal).
  */
 const MinimalFavoritesPeek = () => {
+  const { pathname } = useLocation();
+  if (pathname === '/' || /^\/(players|leaderboards|gaming-passport|id\/[^/]+)\/?$/i.test(pathname)) return null;
+  return <SavedNamesPeek />;
+};
+
+const SavedNamesPeek = () => {
   const favoritesContext = useContext(FavoritesContext);
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
@@ -88,6 +95,7 @@ const MinimalFavoritesPeek = () => {
     }
   };
 
+  if (!count && !open) return null;
   return (
     <div
       ref={rootRef}

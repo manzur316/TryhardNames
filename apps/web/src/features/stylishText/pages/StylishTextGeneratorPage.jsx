@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import ToolPreview from '../../ToolPreview.jsx';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
 import { Link } from 'react-router-dom';
 import { 
   Copy, Check, AlertCircle, 
   Search, Download, Share2, 
-  X, Trash2, ChevronDown, ArrowRight
+  X, Trash2, ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import AdPlaceholderZone from '@/components/AdPlaceholderZone.jsx';
@@ -115,6 +116,7 @@ const StylishTextGeneratorPage = () => {
   // Keyboard shortcuts (single subscription; deps stable per interaction contract)
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (e.target.matches?.('input,textarea,[contenteditable=true]')) return;
       const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
       const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
 
@@ -208,42 +210,29 @@ const StylishTextGeneratorPage = () => {
         jsonLd={[faqJsonLd]}
       />
 
-      <div className="bg-slate-50 dark:bg-dark-950 text-slate-900 dark:text-dark-50 flex-grow flex flex-col min-h-screen transition-colors duration-300">
-        
-        <section className="relative pt-10 pb-6 px-4 border-b border-slate-200/80 dark:border-dark-800">
-          <div className="container mx-auto max-w-5xl text-center space-y-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 dark:text-dark-50">
-              Stylish Text Generator
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-dark-400 max-w-xl mx-auto leading-relaxed">
-              Type once—every style updates live. Copy the row you want. Unicode fonts for Discord, bios, and tags.
-            </p>
-            <div className="flex justify-center pt-2">
-              <Link
-                to={`/identity-kit${inputText.trim() ? `?primary=${encodeURIComponent(inputText.trim())}` : ''}`}
-                className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-dark-700 bg-white/90 dark:bg-dark-900/90 px-4 py-2 text-sm font-medium text-slate-700 dark:text-dark-200 hover:border-accent-cyan/45 hover:text-accent-cyan transition-colors"
-              >
-                Compose an Identity Kit <ArrowRight className="w-4 h-4 shrink-0" aria-hidden />
-              </Link>
-            </div>
-          </div>
+      <div className="tn-tools flex-grow min-h-screen">
+        <section className="tn-intro">
+          <h1>Stylish text generator</h1>
+          <p>Type a name or bio to preview Unicode styles you can copy.</p>
         </section>
 
         <AdPlaceholderZone position="top" />
 
-        <section className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-          <div className="max-w-5xl mx-auto space-y-6">
+        <section className="tn-tools-body">
+          <div className="tn-stack space-y-6">
             
-            <div className="bg-white dark:bg-dark-900 border border-slate-200 dark:border-dark-700 rounded-2xl p-4 sm:p-6 shadow-sm">
-              <TextInput 
-                value={inputText} 
-                onChange={handleInputChange} 
-                onClear={() => setInputText('')} 
-                maxLength={MAX_INPUT_LENGTH}
-                isDarkMode={isDarkMode}
-              />
-
-              <div className="mt-5 pt-5 border-t border-slate-200 dark:border-dark-800 space-y-4">
+            <div className="tn-style-panel">
+              <ToolPreview primary={inputText} onCopy={handleCopy} copiedId={copiedId}
+                choices={searchFilteredStyles.filter(style=>style.success && style.text)}>
+                <TextInput
+                  value={inputText}
+                  onChange={handleInputChange}
+                  onClear={() => setInputText('')}
+                  maxLength={MAX_INPUT_LENGTH}
+                  isDarkMode={isDarkMode}
+                />
+              </ToolPreview>
+              <div className="tn-presets space-y-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-500 mb-2">
                     Quick fill
@@ -296,7 +285,7 @@ const StylishTextGeneratorPage = () => {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-5 border-t border-slate-200 dark:border-dark-800">
+              <div className="tn-actions flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
@@ -347,7 +336,7 @@ const StylishTextGeneratorPage = () => {
               isDarkMode={isDarkMode}
             />
 
-            <div className="space-y-3">
+            <div className="space-y-3" id="tool-library">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative w-full sm:max-w-xs">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-dark-400 pointer-events-none" />
@@ -473,7 +462,7 @@ const StylishTextGeneratorPage = () => {
         <div 
           aria-live="polite" 
           aria-atomic="true"
-          className={`fixed bottom-4 right-4 z-50 transition-all duration-300 transform ${toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}
+          className={`fixed bottom-24 right-4 z-50 transition-all duration-300 transform ${toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}
         >
           <div className={`px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 font-medium ${
             toast.type === 'error' ? 'bg-red-500 text-white' : 

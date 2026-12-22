@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Copy, Check } from 'lucide-react';
+import { ToolResult } from '../../ToolResult.jsx';
 import { textStyles } from '@/utils/textStyleConverter.js';
 import { STYLISH_DISCOVERY_RAILS } from '../data/stylishDiscovery.js';
 
@@ -15,7 +15,6 @@ export const CuratedStyleRails = ({
 }) => {
   const sample = inputText?.trim() || 'Stylish Text';
   const muted = isDarkMode ? 'text-dark-500' : 'text-slate-500';
-  const card = isDarkMode ? 'bg-dark-900/80 border-dark-700' : 'bg-white border-slate-200';
 
   const rails = useMemo(() => {
     return STYLISH_DISCOVERY_RAILS.map((rail) => {
@@ -27,6 +26,7 @@ export const CuratedStyleRails = ({
           if (!out.success) return null;
           return {
             styleId,
+            category: def.category,
             name: def.name,
             text: out.text,
             copyKey: `curated-${rail.id}-${styleId}`
@@ -49,7 +49,7 @@ export const CuratedStyleRails = ({
           Curated picks
         </h2>
         <p className={`text-sm ${muted} max-w-2xl`}>
-          A short guided set — scroll sideways on mobile. The full library stays below.
+          Choose a style to copy your text. Swipe for more on mobile.
         </p>
       </div>
 
@@ -62,42 +62,13 @@ export const CuratedStyleRails = ({
 
           <div
             className="flex gap-2 overflow-x-auto pb-2 snap-x snap-mandatory scrollbar-thin -mx-1 px-1"
-            role="list"
+            role="group"
             aria-label={rail.title}
           >
-            {rail.items.map((item) => {
-              const isCopied = copiedId === item.copyKey;
-              return (
-                <button
-                  key={item.copyKey}
-                  type="button"
-                  role="listitem"
-                  onClick={() => onCopy(item.text, item.copyKey)}
-                  title="Copy"
-                  className={`snap-start shrink-0 w-[min(11rem,72vw)] rounded-xl border p-3 text-left transition-colors active:scale-[0.99] min-h-[88px] flex flex-col justify-between gap-2 ${card} ${
-                    isCopied ? 'ring-2 ring-green-500/45 border-green-500/40' : 'hover:border-accent-cyan/45'
-                  }`}
-                >
-                  <span className={`text-[10px] font-semibold uppercase tracking-wide truncate ${muted}`}>
-                    {item.name}
-                  </span>
-                  <span className="text-sm font-medium text-slate-900 dark:text-dark-50 break-all line-clamp-3 leading-snug">
-                    {item.text}
-                  </span>
-                  <span className="flex items-center gap-1 text-[10px] text-accent-cyan font-medium">
-                    {isCopied ? (
-                      <>
-                        <Check className="w-3 h-3" aria-hidden /> Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3 opacity-70" aria-hidden /> Tap to copy
-                      </>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
+            {rail.items.map(item => (
+              <ToolResult key={item.copyKey} text={item.text} label={item.name} category={item.category}
+                copied={copiedId===item.copyKey} onCopy={()=>onCopy(item.text,item.copyKey)}/>
+            ))}
           </div>
         </div>
       ))}

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Copy, Check } from 'lucide-react';
+import { ToolResult } from '../../ToolResult.jsx';
+import { Check } from 'lucide-react';
 import { SYMBOL_CATEGORIES } from '../utils/symbolCatalog.js';
 
 /**
@@ -22,7 +23,7 @@ export const SymbolExplorer = ({
     : 'border-slate-200 text-slate-600 hover:bg-slate-50';
 
   return (
-    <div className="space-y-8">
+    <div id="tool-library" className="space-y-8">
       {/* Category navigation — exploration first */}
       <div className="flex flex-wrap gap-2" role="tablist" aria-label="Symbol categories">
         {SYMBOL_CATEGORIES.map((cat) => (
@@ -101,33 +102,11 @@ export const SymbolExplorer = ({
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-          {combos.map((row) => {
-            const isCopied = copiedId === row.id;
-            return (
-              <button
-                key={row.id}
-                type="button"
-                onClick={() => onCopy(row.copyText, row.id)}
-                title="Copy framed nickname"
-                aria-label={`Copy ${row.name}: ${row.preview}`}
-                className={`text-left rounded-xl border p-4 transition-colors active:scale-[0.99] min-h-[88px] flex flex-col gap-2 ${
-                  isDarkMode ? 'bg-dark-950/50 border-dark-700 hover:border-accent-purple/40' : 'bg-slate-50/80 border-slate-200 hover:border-accent-purple/35'
-                } ${isCopied ? 'ring-2 ring-green-500/50' : ''}`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className={`text-xs font-semibold uppercase tracking-wide ${muted}`}>{row.name}</span>
-                  {isCopied ? (
-                    <Check className="w-4 h-4 text-green-500 shrink-0" aria-hidden />
-                  ) : (
-                    <Copy className={`w-4 h-4 shrink-0 opacity-35 ${muted}`} aria-hidden />
-                  )}
-                </div>
-                <span className="text-base sm:text-lg font-medium text-slate-900 dark:text-dark-50 break-all leading-snug">
-                  {row.preview}
-                </span>
-              </button>
-            );
-          })}
+          {combos.map(row => (
+            <ToolResult key={row.id} text={row.preview} label={row.name} category={row.name}
+              copyLabel={`Copy ${row.name}: ${row.preview}`} copied={copiedId===row.id}
+              onCopy={()=>onCopy(row.copyText,row.id)}/>
+          ))}
         </div>
       </section>
     </div>

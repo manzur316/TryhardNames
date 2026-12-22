@@ -1,7 +1,8 @@
 import React, { useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import ToolPreview from '../../ToolPreview.jsx';
 import SeoHead from '@/seo/SeoHead.jsx';
-import { Check, AlertCircle, History, Trash2, ArrowRight } from 'lucide-react';
+import { Check, AlertCircle, History, Trash2 } from 'lucide-react';
 import AdPlaceholderZone from '@/components/AdPlaceholderZone.jsx';
 import { useTheme } from '@/core/context/ThemeContext.jsx';
 import { SymbolExplorer } from '../components/SymbolExplorer.jsx';
@@ -47,8 +48,6 @@ const NicknameGeneratorPage = () => {
     [recordCopy, showToast]
   );
 
-  const bgMain = isDarkMode ? 'bg-dark-950' : 'bg-slate-50';
-  const textMain = isDarkMode ? 'text-dark-50' : 'text-slate-900';
   const borderCard = isDarkMode ? 'border-dark-700' : 'border-slate-200';
   const textMuted = isDarkMode ? 'text-dark-400' : 'text-slate-500';
   const bgCard = isDarkMode ? 'bg-dark-900' : 'bg-white';
@@ -61,35 +60,24 @@ const NicknameGeneratorPage = () => {
         path="/nickname-symbols"
       />
 
-      <div className={`${bgMain} ${textMain} flex-grow flex flex-col min-h-screen transition-colors duration-300`}>
-        <section className={`relative pt-10 pb-6 px-4 border-b ${borderCard}`}>
-          <div className="container mx-auto max-w-5xl text-center space-y-4">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight">
-              Nickname Symbols Library
-            </h1>
-            <p className={`text-base sm:text-lg max-w-2xl mx-auto leading-relaxed ${textMuted}`}>
-              Explore hundreds of copy-ready Unicode marks and framed layouts. Tap anything — no generate step.
-            </p>
-            <div className="flex justify-center pt-2">
-              <Link
-                to={`/identity-kit${previewTag.trim() ? `?primary=${encodeURIComponent(previewTag.trim())}` : ''}`}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${borderCard} bg-white/90 dark:bg-dark-900/90 hover:border-accent-cyan/45 hover:text-accent-cyan`}
-              >
-                Build an Identity Kit <ArrowRight className="w-4 h-4 shrink-0" aria-hidden />
-              </Link>
-            </div>
-          </div>
+      <div className="tn-tools flex-grow min-h-screen">
+        <section className="tn-intro">
+          <h1>Nickname symbols</h1>
+          <p>Frame your gaming name or copy a single symbol.</p>
         </section>
 
         <AdPlaceholderZone position="top" />
 
-        <section className="container mx-auto max-w-6xl px-4 py-8 sm:py-10">
-          <div className="max-w-5xl mx-auto space-y-10">
-            <PreviewTagStrip
-              previewTag={previewTag}
-              onPreviewChange={setPreviewTag}
-              isDarkMode={isDarkMode}
-            />
+        <section className="tn-tools-body">
+          <div className="tn-stack space-y-10">
+            <ToolPreview symbols primary={previewTag} copiedId={copiedId} onCopy={handleCopy}
+              choices={combos.map(item=>({id:item.id,name:item.name,text:item.copyText}))}>
+              <PreviewTagStrip
+                previewTag={previewTag}
+                onPreviewChange={setPreviewTag}
+                isDarkMode={isDarkMode}
+              />
+            </ToolPreview>
 
             <CuratedSymbolRails
               combos={combos}
@@ -151,7 +139,7 @@ const NicknameGeneratorPage = () => {
         <div
           aria-live="polite"
           aria-atomic="true"
-          className={`fixed bottom-4 right-4 z-50 transition-all duration-300 transform ${
+          className={`fixed bottom-24 right-4 z-50 transition-all duration-300 transform ${
             toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'
           }`}
         >

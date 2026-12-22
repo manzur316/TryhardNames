@@ -1,4 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useContext } from 'react';
+import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
+import './player-library.css';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { Download, Upload, Trash2, Share2, Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
@@ -11,6 +13,8 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 
 const FavoritesPage = () => {
   const favorites = useFavorites();
+  const { isLoading, storageMode, syncError } = useContext(FavoritesContext);
+  const account = storageMode === 'account' || storageMode === 'legacy-pocketbase';
   const clearFavorites = useClearFavorites();
   const exportFavorites = useExportFavorites();
   const importFavorites = useImportFavorites();
@@ -21,9 +25,10 @@ const FavoritesPage = () => {
   const [sortBy, setSortBy] = useState('newest');
 
   const categories = useMemo(() => {
-    const cats = new Set(favorites.map(f => f.category));
+    const cats = new Set(favorites.map(f => f.category).filter(Boolean));
     return Array.from(cats).sort();
   }, [favorites]);
+  const activeCategory = categories.includes(categoryFilter) ? categoryFilter : 'All';
 
   const filteredAndSortedFavorites = useMemo(() => {
     let result = [...favorites];
@@ -33,8 +38,8 @@ const FavoritesPage = () => {
       result = result.filter(f => f.name.toLowerCase().includes(q));
     }
 
-    if (categoryFilter !== 'All') {
-      result = result.filter(f => f.category === categoryFilter);
+    if (activeCategory !== 'All') {
+      result = result.filter(f => f.category === activeCategory);
     }
 
     result.sort((a, b) => {
@@ -52,12 +57,14 @@ const FavoritesPage = () => {
     });
 
     return result;
-  }, [favorites, searchQuery, categoryFilter, sortBy]);
+  }, [favorites, searchQuery, activeCategory, sortBy]);
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     if (window.confirm('Are you sure you want to clear all your favorites? This cannot be undone.')) {
-      clearFavorites();
-      toast({ title: "Cleared", description: "All favorites have been removed." });
+      await clearFavorites();
+      setSearchQuery('');
+      setCategoryFilter('All');
+      toast({ title: "Favorites cleared on this device" });
     }
   };
 
@@ -100,49 +107,49 @@ const FavoritesPage = () => {
         description="View and manage your private collection of favorite gaming names."
         path="/favorites" noIndex skipCanonical />
 
-      <div className="bg-background text-foreground flex-grow flex flex-col">
-        <div className="container mx-auto px-4 py-8 md:py-12 max-w-7xl flex-grow">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
+      <div className="tn-library tn-favorites">
+        <div>
+          <header>
             <div>
               <h1 className="text-3xl md:text-4xl font-black flex items-center gap-3">
                 <Heart className="w-8 h-8 text-red-500 fill-red-500" />
                 My Favorites
               </h1>
-              <p className="text-foreground/60 mt-2">Your personal collection of top-tier gaming names.</p>
+              <p>{isLoading ? 'Loading saved picks…' : account ? 'Names saved to your account.' : 'Names saved on this device.'}</p>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={handleShareAll} className="border-border/50 hover:border-primary hover:text-primary">
+            <div className="tn-fav-tools">
+              <Button disabled={isLoading || !favorites.length} variant="outline" onClick={handleShareAll}>
                 <Share2 className="w-4 h-4 mr-2" /> Copy All
               </Button>
-              <Button variant="outline" onClick={exportFavorites} className="border-border/50 hover:border-primary hover:text-primary">
+              <Button disabled={isLoading || !favorites.length} variant="outline" onClick={exportFavorites}>
                 <Download className="w-4 h-4 mr-2" /> Export
               </Button>
-              <Button variant="outline" onClick={handleImport} className="border-border/50 hover:border-primary hover:text-primary">
+              <Button disabled={isLoading} variant="outline" onClick={handleImport}>
                 <Upload className="w-4 h-4 mr-2" /> Import
               </Button>
-              {favorites.length > 0 && (
+              {!isLoading && favorites.length > 0 && (
                 <Button variant="outline" onClick={handleClearAll} className="border-red-500/30 text-red-500 hover:bg-red-500 hover:text-white">
                   <Trash2 className="w-4 h-4 mr-2" /> Clear All
                 </Button>
               )}
             </div>
-          </div>
-
-          <FavoritesStats favorites={favorites} />
-
-          <FavoritesFilters 
-            searchQuery={searchQuery}
-            setSearchQuery={setSearchQuery}
-            categoryFilter={categoryFilter}
-            setCategoryFilter={setCategoryFilter}
-            sortBy={sortBy}
-            setSortBy={setSortBy}
-            categories={categories}
-            resultCount={filteredAndSortedFavorites.length}
-          />
-
-          <FavoritesGrid favorites={filteredAndSortedFavorites} />
+          </header>
+          {syncError && <p role="status" className="mb-6">{syncError}</p>}
+          {!isLoading && <>
+            <FavoritesStats favorites={favorites} account={account} />
+            {favorites.length > 0 && <FavoritesFilters
+              searchQuery={searchQuery}
+              setSearchQuery={setSearchQuery}
+              categoryFilter={activeCategory}
+              setCategoryFilter={setCategoryFilter}
+              sortBy={sortBy}
+              setSortBy={setSortBy}
+              categories={categories}
+              resultCount={filteredAndSortedFavorites.length}
+            />}
+            <FavoritesGrid favorites={filteredAndSortedFavorites} hasFavorites={favorites.length > 0} account={account} />
+          </>}
 
         </div>
       </div>

@@ -1,5 +1,5 @@
 
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
 import CopyButton from '@/components/CopyButton.jsx';
@@ -33,6 +33,9 @@ import {
 import { bumpKrEcologyDraw, readKrEcologySession } from '@/seo/leagueOfLegends/krSessionSalt.js';
 import { cn } from '@/lib/utils.js';
 import AdSlot from '@/components/ads/AdSlot.jsx';
+import { SlidersHorizontal, Sparkles, ArrowUp } from 'lucide-react';
+import { clusterTone } from './clusterTone.js';
+import './name-clusters.css';
 
 const REROLL_STRONG_TOKENS = ['VCT', 'RR', 'IGL', 'ACE', 'FPS', 'TTV', 'YT', 'LIVE', 'GG', 'OG', 'PRO'];
 const REROLL_MAX_NAME_LENGTH = 18;
@@ -126,6 +129,11 @@ const SeoTemplate = ({ pageData }) => {
   const [favorites, setFavorites] = useState(() => new Set());
   const [favoritesHydrated, setFavoritesHydrated] = useState(false);
   const [activeEvolution, setActiveEvolution] = useState(null); // { base: string, variants: string[] }
+  const similarPanel = useRef(null);
+  const similarTrigger = useRef(null);
+  useEffect(() => {
+    if (activeEvolution) similarPanel.current?.focus();
+  }, [activeEvolution]);
   const [recentState, setRecentState] = useState(() => ({
     recentNames: [],
     lastMode: null,
@@ -511,17 +519,15 @@ const SeoTemplate = ({ pageData }) => {
   const lastWord = h1Words.length ? h1Words.pop() : '';
   const restH1 = h1Words.join(' ');
 
-  const namesGridTitle = pageData.namesSectionTitle || pageData.h1 || 'Names';
+  const namesGridTitle = pageData.namesSectionTitle || contextLabel || 'Name ideas';
   const namesGridLead =
     pageData.namesSectionLead ||
-    'Tap to copy. Try adjacent styles or filters to tune how your tag reads—length and ASCII toggles refine the list.';
+    'Copy a name, save it with the star or explore similar options.';
 
   const dividerClass = 'border-slate-200/90 dark:border-dark-700';
   const headingClass = 'text-slate-950 dark:text-dark-50';
   const bodyClass = 'text-slate-700 dark:text-dark-300';
   const subtleClass = 'text-slate-500 dark:text-dark-400';
-  const chipClass =
-    'bg-white/85 border border-slate-200/90 text-slate-700 shadow-sm dark:bg-dark-900 dark:border-dark-700 dark:text-dark-200';
   const chipLinkClass =
     'bg-white/85 border border-slate-200/90 text-slate-700 shadow-sm hover:border-cyan-300 hover:text-cyan-700 dark:bg-dark-900 dark:border-dark-700 dark:text-dark-200 dark:hover:text-accent-cyan dark:hover:border-accent-cyan/50';
   const cardClass =
@@ -554,8 +560,8 @@ const SeoTemplate = ({ pageData }) => {
         jsonLd={pageData.jsonLd || []}
       />
 
-      <div className="th-atmosphere-shell text-slate-700 dark:text-dark-300 min-h-screen py-12 sm:py-16 px-4 flex-grow flex flex-col">
-        <div className="container relative z-10 mx-auto max-w-5xl">
+      <div className="tn-cluster th-atmosphere-shell text-slate-700 dark:text-dark-300 min-h-screen py-12 sm:py-16 px-4 flex-grow flex flex-col">
+        <div className="tn-cluster-content relative z-10 mx-auto">
           
           {/* Hero Section */}
           {isLolKoreanLane && pageData.laneHero ? (
@@ -597,7 +603,7 @@ const SeoTemplate = ({ pageData }) => {
               </div>
             </div>
           ) : (
-            <div className="text-center mb-10 sm:mb-12 space-y-5 sm:space-y-6">
+            <div className="tn-cluster-intro text-center mb-10 sm:mb-12 space-y-5 sm:space-y-6">
               <h1 className={cn('text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight leading-[1.08] max-w-4xl mx-auto text-balance', headingClass)}>
                 {restH1 ? `${restH1} ` : ''}
                 <span className="text-cyan-600 dark:text-cyan-300">{lastWord}</span>
@@ -606,21 +612,6 @@ const SeoTemplate = ({ pageData }) => {
                 {pageData.description}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                <span className={cn('px-3 py-2 rounded-full text-xs font-bold tracking-widest uppercase', chipClass)}>
-                  {category}/{keyword}
-                </span>
-                {vibeBadges && (
-                  <span
-                    className={`px-3 py-2 rounded-full text-xs font-bold tracking-widest uppercase border ${vibeBadges.className}`}
-                  >
-                    {vibeBadges.label}
-                  </span>
-                )}
-                {contextLabel && (
-                  <span className={cn('px-3 py-2 rounded-full text-xs font-bold tracking-widest uppercase transition-colors', chipLinkClass)}>
-                    {contextLabel}
-                  </span>
-                )}
                 {pageData.topicHub && (
                   <Link
                     to={pageData.topicHub.path || `/${pageData.topicHub.slug}`}
@@ -635,7 +626,7 @@ const SeoTemplate = ({ pageData }) => {
                     }
                     className={cn('px-3 py-2 rounded-full text-xs font-bold tracking-widest uppercase transition-colors', chipLinkClass)}
                   >
-                    Topic hub
+                    {pageData.topicHub.title || 'Topic hub'} ↗
                   </Link>
                 )}
               </div>
@@ -645,14 +636,19 @@ const SeoTemplate = ({ pageData }) => {
           {/* Tool-first generated names surface */}
           {pageData.names && pageData.names.length > 0 && (
             <div className="mb-14 sm:mb-16 flex flex-col">
-              <div className="text-center mb-7 sm:mb-8 space-y-4">
-                <h2 className={cn('text-3xl sm:text-4xl font-bold tracking-tight leading-[1.08] text-balance', headingClass)}>
-                  {namesGridTitle}
-                </h2>
-                <p className={cn('text-sm max-w-2xl mx-auto leading-relaxed', bodyClass)}>{namesGridLead}</p>
+              <div className="tn-collection-heading">
+                <div>
+                  <h2><Sparkles aria-hidden="true"/>{namesGridTitle}</h2>
+                  <p>{namesGridLead}</p>
+                </div>
+                <a href="#name-filters"><SlidersHorizontal aria-hidden="true"/>Refine names</a>
               </div>
 
-              <div className="order-3 mt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+              <div id="name-filters" tabIndex={-1} className="tn-cluster-filters order-3 mt-6 flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3>Refine names</h3>
+                  <a href="#names"><span role="status">{filteredNames.length} {filteredNames.length === 1 ? 'result' : 'results'}</span><ArrowUp aria-hidden="true"/></a>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {isLolKoreanLane ? (
                     <>
@@ -780,6 +776,7 @@ const SeoTemplate = ({ pageData }) => {
                 <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
+                    aria-pressed={lengthFilter === 'all'}
                     onClick={() => {
                       setLengthFilter('all');
                       trackEvent('FILTER_USED', { pageSlug: pageData.slug, category, keyword, filter: 'length', value: 'all' });
@@ -794,6 +791,7 @@ const SeoTemplate = ({ pageData }) => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={lengthFilter === 'short'}
                     onClick={() => {
                       setLengthFilter('short');
                       trackEvent('FILTER_USED', { pageSlug: pageData.slug, category, keyword, filter: 'length', value: 'short' });
@@ -808,6 +806,7 @@ const SeoTemplate = ({ pageData }) => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={lengthFilter === 'medium'}
                     onClick={() => {
                       setLengthFilter('medium');
                       trackEvent('FILTER_USED', { pageSlug: pageData.slug, category, keyword, filter: 'length', value: 'medium' });
@@ -822,6 +821,7 @@ const SeoTemplate = ({ pageData }) => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={asciiOnly}
                     onClick={() => {
                       setAsciiOnly((v) => {
                         const next = !v;
@@ -839,6 +839,7 @@ const SeoTemplate = ({ pageData }) => {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={riotSafe}
                     onClick={() => {
                       setRiotSafe((v) => {
                         const next = !v;
@@ -857,6 +858,7 @@ const SeoTemplate = ({ pageData }) => {
                   {!isLolKoreanLane && (
                     <button
                       type="button"
+                      aria-pressed={streamSafe}
                       onClick={() => {
                         setStreamSafe((v) => {
                           const next = !v;
@@ -882,12 +884,14 @@ const SeoTemplate = ({ pageData }) => {
 
               <div
                 id="names"
+                tabIndex={-1}
                 className={
                   isLolKoreanLane
                     ? 'order-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-6'
                     : 'order-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
                 }
               >
+                {!filteredNames.length && <p className="tn-empty-cluster">No matches. Choose All or turn off a filter to see more names.</p>}
                 {filteredNames.map((name, i) => {
                   const s = String(name);
                   const len = s.length;
@@ -909,19 +913,15 @@ const SeoTemplate = ({ pageData }) => {
                   return (
                     <div
                       key={`${s}-${i}`}
-                      className={
+                      data-tone={clusterTone(keyword, formatHint)}
+                      className={cn('tn-neon-card tn-cluster-pick',
                         isLolKoreanLane && krStyles
                           ? `group relative flex min-h-[188px] border rounded-2xl overflow-hidden transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-accent-cyan/35 hover:shadow-[0_6px_22px_rgba(0,0,0,0.22)] ${krStyles.pad} ${krStyles.wrap}`
                           : `${nameCardClass} ${i === 0 ? 'ring-1 ring-inset ring-cyan-200/60 dark:ring-white/[0.08]' : ''}`
-                      }
+                      )}
                     >
-                      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-                        <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-accent-cyan/[0.06] blur-2xl" />
-                        <div className="absolute -bottom-20 -left-20 w-48 h-48 rounded-full bg-accent-purple/[0.06] blur-2xl" />
-                      </div>
-
                       <div className="relative flex min-h-0 w-full flex-col gap-3">
-                        <div className="flex min-h-[26px] flex-wrap items-center gap-1.5">
+                        <div className="tn-cluster-tags flex min-h-[26px] flex-wrap items-center gap-1.5">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {formatHint && (
                               <span className={`px-2 py-1 rounded-md text-[10px] font-semibold tracking-wide border ${formatHintClass}`}>
@@ -957,14 +957,14 @@ const SeoTemplate = ({ pageData }) => {
                           )}
                         </div>
 
-                        <div className="mt-auto flex flex-col gap-2">
+                        <div className="tn-cluster-actions mt-auto flex flex-col gap-2">
                           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                             <CopyButton
                               textToCopy={s}
                               analytics={{ pageSlug: pageData.slug, category, keyword, source: 'card_copy_button' }}
                               onCopied={pushRecentName}
                               variant="card"
-                              className="shadow-[0_10px_24px_-18px_rgba(109,40,217,0.62)]"
+                              className="tn-cluster-copy"
                             />
                             <FavoriteStarButton
                               name={s}
@@ -977,7 +977,8 @@ const SeoTemplate = ({ pageData }) => {
                           </div>
                           <button
                             type="button"
-                            onClick={() => {
+                            onClick={(event) => {
+                              similarTrigger.current = event.currentTarget;
                               trackEvent('NAME_EVOLUTION_USED', { pageSlug: pageData.slug, category, keyword, name: s });
                               evolveName(s);
                             }}
@@ -999,6 +1000,8 @@ const SeoTemplate = ({ pageData }) => {
             <section
               className="mb-16 rounded-2xl border border-cyan-200 bg-gradient-to-br from-cyan-50 via-white to-slate-50 p-4 shadow-sm dark:border-cyan-500/25 dark:from-cyan-950/45 dark:via-dark-900 dark:to-dark-950"
               aria-label="Similar reads"
+              ref={similarPanel}
+              tabIndex={-1}
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -1009,7 +1012,10 @@ const SeoTemplate = ({ pageData }) => {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setActiveEvolution(null)}
+                  onClick={() => {
+                    setActiveEvolution(null);
+                    similarTrigger.current?.focus();
+                  }}
                   className="min-h-9 shrink-0 self-start rounded-full border border-slate-200 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-700 transition-colors hover:border-slate-300 hover:text-slate-950 dark:border-dark-600 dark:text-dark-200 dark:hover:border-dark-500 dark:hover:text-dark-50"
                 >
                   Dismiss
@@ -1047,7 +1053,7 @@ const SeoTemplate = ({ pageData }) => {
           )}
 
           {/* Editorial SEO content remains indexable below the utility surface. */}
-          <div className="space-y-12 mb-16">
+          <div className="tn-guides space-y-12 mb-16">
             {pageData.sections.map((sec, i) => (
               <section
                 key={i}

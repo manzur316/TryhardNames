@@ -1,57 +1,68 @@
-import React from 'react';
-import { motion } from 'framer-motion';
-import { TrendingUp, Flame, Crosshair, Sparkles } from 'lucide-react';
-import CopyButton from './CopyButton.jsx';
+import React, { useEffect, useState } from 'react';
+import { Check, Copy, RefreshCw, TrendingUp } from 'lucide-react';
+import { copyTextToClipboard } from '@/utils/clipboard.js';
+import { useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
+import { getSupabaseRuntime } from '@/lib/supabase/client.js';
+import { orderPicks } from './identity/namePicks.js';
+import './identity/trending.css';
 
-const TrendingNamesSection = () => {
-  const trendingData = [
-    { name: 'VoidX', category: 'Aggressive', icon: Flame, color: 'text-red-500', bg: 'bg-red-500/10' },
-    { name: 'Reaper✨', category: 'Mythical', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-    { name: 'ProAim', category: 'Competitive', icon: Crosshair, color: 'text-primary', bg: 'bg-primary/10' },
-    { name: 'Lethal★', category: 'Aggressive', icon: Flame, color: 'text-red-500', bg: 'bg-red-500/10' },
-    { name: 'Phantom⚔️', category: 'Mythical', icon: Sparkles, color: 'text-purple-500', bg: 'bg-purple-500/10' },
-    { name: 'ClutchGod', category: 'Competitive', icon: Crosshair, color: 'text-primary', bg: 'bg-primary/10' },
-    { name: 'Savage⚡', category: 'Aggressive', icon: Flame, color: 'text-red-500', bg: 'bg-red-500/10' },
-    { name: 'ApexFrag', category: 'Competitive', icon: Crosshair, color: 'text-primary', bg: 'bg-primary/10' },
-  ];
+async function recordPick(id) {
+  if(navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  try {
+    const key = 'tn-copied-' + id;
+    if (Date.now() - Number(sessionStorage.getItem(key)) < 3600000) return;
+    const {client} = await getSupabaseRuntime();
+    const result = await client?.rpc('home_name_picks',{pick:id});
+    if (result && !result.error) sessionStorage.setItem(key, String(Date.now()));
+  } catch { /* A clipboard operation is independent of aggregate counts. */ }
+}
 
-  return (
-    <section className="relative py-12 overflow-hidden th-atmosphere-section-soft">
-      <div className="text-center mb-10 relative z-[1]">
-        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-dark-50 mb-3 flex items-center justify-center gap-3">
-          <TrendingUp className="w-8 h-8 text-primary" />
-          Trending Tryhard Names
-        </h2>
-        <p className="text-muted-foreground">The most copied names in the last 24 hours</p>
-      </div>
+function CopyPick({item, featured}) {
+  const {locked,run} = useAsyncLock();
+  const {key,trigger} = useTransientKey();
+  const Icon = key === 'Copied' ? Check : key ? RefreshCw : Copy;
+  const copy = () => run(async () => {
+    const {ok} = await copyTextToClipboard(item.name);
+    trigger(ok ? 'Copied' : 'Retry');
+    if(ok) recordPick(item.id);
+  });
+  return <button type="button" disabled={locked} onClick={copy} title={key || 'Copy '+item.name}
+    aria-label={(key || 'Copy') + ' ' + item.name}>
+    <Icon aria-hidden="true"/>
+    <span aria-live="polite" className={featured ? '' : 'sr-only'}>{key || 'Copy Name'}</span>
+  </button>;
+}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-[1]">
-        {trendingData.map((item, index) => (
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: index * 0.05 }}
-            className="bg-card border border-border/55 rounded-xl p-5 flex flex-col justify-between group hover:border-primary/40 transition-all duration-300 shadow-[0_14px_40px_-28px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_44px_-22px_rgba(6,182,212,0.14)] dark:shadow-[0_14px_40px_-28px_rgba(0,0,0,0.35)] dark:hover:shadow-[0_18px_44px_-22px_rgba(34,211,238,0.1)]"
-          >
-            <div className="flex justify-between items-start mb-4">
-              <span className={`text-xs font-bold px-2 py-1 rounded-md flex items-center gap-1 ${item.bg} ${item.color}`}>
-                <item.icon className="w-3 h-3" />
-                {item.category}
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-xl font-bold text-slate-900 dark:text-dark-50 group-hover:text-primary transition-colors tracking-wide">
-                {item.name}
-              </span>
-              <CopyButton textToCopy={item.name} className="w-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
-          </motion.div>
-        ))}
-      </div>
-    </section>
-  );
-};
-
-export default TrendingNamesSection;
+export default function TrendingNamesSection() {
+  const [{items,live},setPicks] = useState(() => orderPicks(null));
+  useEffect(() => {
+    let current=true;
+    async function load() {
+      try {
+        const {client} = await getSupabaseRuntime();
+        if (!client || !current) return;
+        const {data,error} = await client.rpc('home_name_picks');
+        if (current && !error) setPicks(orderPicks(data));
+      } catch { /* The editorial selection remains available offline. */ }
+    }
+    load();
+    return () => { current=false; };
+  },[]);
+  return <section className="tn-picks" aria-labelledby="tn-picks-title">
+    <header>
+      <h2 id="tn-picks-title"><TrendingUp aria-hidden="true"/>{live ? 'Trending Tryhard Names' : 'Featured Tryhard Names'}</h2>
+      <p>{live ? 'Most copied from these picks in the last 24 hours' : 'Eight handpicked names to copy or make your own'}</p>
+    </header>
+    <div className="tp-grid">{items.map((item,i) => {
+      const featured = i===0;
+      return <article key={item.id} data-tone={item.tone} className={featured ? 'tp-lead' : 'tn-neon-card'}>
+        {featured && <span className="tp-ribbon">{live ? 'Most copied' : 'Featured pick'}</span>}
+        <div>
+          <h3 style={{'--chars':Array.from(item.name).length}}>{item.name}</h3>
+          <p>{item.category}</p>
+        </div>
+        <CopyPick item={item} featured={featured}/>
+      </article>;
+    })}</div>
+  </section>;
+}

@@ -1,0 +1,117 @@
+.tn-access, .gp-account.tn-account {
+  --tn-signal:var(--tn-accent);
+  width:min(92%,1140px);
+  min-height:0;
+  max-width:none;
+  margin:auto;
+  padding:clamp(36px,6vw,90px) 0;
+  display:grid;
+  gap:clamp(22px,5vw,92px);
+  grid-template-columns:minmax(0,1fr) minmax(360px,.94fr);
+  align-items:center;
+  color:var(--tn-ink);
+  background:transparent;
+  font-family:var(--tn-face);
+}
+.tn-access-intro img { width:clamp(210px,22vw,320px);height:auto;margin:0 0 24px -4% }
+.tn-access-intro h1, .gp-account.tn-account h1 {
+  font:800 clamp(34px,4vw,54px)/1.1 var(--tn-face);
+  color:var(--tn-ink);
+  letter-spacing:-.04em;
+}
+.tn-access-intro p { color:var(--tn-muted);font-size:clamp(16px,1.45vw,19px);line-height:1.5;max-width:40ch }
+.tn-access-form {
+  position:relative;
+  padding:clamp(22px,3vw,44px);
+  border:1px solid color-mix(in srgb,var(--tn-signal) 42%,var(--tn-line));
+  background:radial-gradient(ellipse at 100% 0,color-mix(in srgb,var(--tn-signal) 15%,transparent),transparent 52%),var(--tn-panel);
+  border-radius:22px;
+  box-shadow:0 12px 48px #0001;
+}
+.tn-access-form::before,.tn-account .gp-account-header::after {
+  content:'';
+  position:absolute;
+  height:6px;
+  width:calc(100% - 64px);
+  left:32px;
+  top:-3px;
+  background:linear-gradient(90deg,var(--tn-signal) 17%,transparent 17% 18%,var(--tn-signal) 18% 20%,transparent 20% 21%,var(--tn-signal) 21% 22%,transparent 22%);
+  transform:skewX(-45deg);
+}
+.tn-site .tn-access-form :is(input,button) {
+  min-height:50px;
+  border-radius:10px;
+  font-size:16px;
+  color:var(--tn-ink);
+  border:1px solid var(--tn-line);
+  background:var(--tn-bg);
+}
+.tn-access-form label { font-size:16px;color:var(--tn-ink);font-weight:700 }
+.tn-access-form input:focus { outline-color:var(--tn-accent);box-shadow:none }
+.tn-site .tn-access-form button:hover { border-color:var(--tn-accent);background:var(--tn-soft) }
+.tn-site .tn-access-form button[type=submit] { background:var(--tn-action);border-color:var(--tn-action);color:#001923;font-weight:800 }
+.tn-site .tn-access-form button[type=submit]:hover { background:#83fcff }
+.tn-access-form > p { color:var(--tn-muted);font-size:16px }
+.tn-access-form a { display:inline-flex;align-items:center;min-height:44px;color:var(--tn-accent);font-weight:700 }
+.tn-access-form a:hover { text-decoration:underline }
+.tn-access-form [role] { overflow-wrap:anywhere }
+#signup-password-rule { color:var(--tn-muted);font-size:14px;margin-top:6px }
+.gp-account.tn-account {
+  padding-top:clamp(30px,4vw,64px);
+  gap:20px;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  align-items:stretch;
+}
+.tn-account .gp-account-header, .tn-account .gp-account-favorites { grid-column:1/-1 }
+.tn-account .gp-account-header { position:relative;border-bottom:1px solid var(--tn-line);margin-bottom:8px }
+.tn-account .gp-account-header::after { top:auto;bottom:-3px;left:3px;width:min(75%,450px) }
+.tn-account .gp-account-eyebrow { color:var(--tn-accent);text-transform:uppercase;letter-spacing:.13em;font-weight:800 }
+.tn-account .gp-account-section { padding:clamp(20px,2vw,32px);padding-bottom:30px }
+.tn-account .gp-account-passport { grid-template-columns:minmax(0,1fr) 32%;gap:14px }
+.tn-account .gp-account-scene { height:auto;object-fit:contain }
+.tn-account .gp-account-section :is(h2,summary) { font:800 clamp(19px,1.7vw,24px)/1.25 var(--tn-face);letter-spacing:-.02em }
+.tn-account .gp-account-section-title svg { color:var(--tn-signal) }
+.tn-account .gp-account-alias { font-size:19px;margin-top:14px }
+.tn-account :is(.gp-account-state,.gp-account-meta,.gp-account-session-row dt,.gp-account-empty) { font-size:14px }
+.tn-account .gp-account-session-row { align-items:start;flex-direction:column;gap:18px }
+.tn-account .gp-account-session-row dl { width:100% }
+.tn-account .gp-account-session-row dd { font-size:16px;overflow-wrap:anywhere }
+.tn-account .gp-button { min-height:46px;border-radius:10px;font-size:15px;border-color:var(--tn-line);background:var(--tn-panel) }
+.tn-account .gp-account-passport .gp-button { margin-top:22px;background:var(--tn-action);border-color:var(--tn-action);color:#001923;font-weight:800 }
+.tn-account .gp-account-passport .gp-button:hover { background:#8dfbff;color:#001923 }
+.tn-account .gp-account-favorites { padding-block:18px 22px }
+.tn-account .gp-account-favorites summary { min-height:44px }
+.tn-account .gp-account-count {
+  border-radius:8px;
+  border:1px solid var(--tn-line);
+  background:var(--tn-soft);
+  color:var(--tn-accent);
+  font-size:15px;
+  font-weight:700;
+  padding:3px 10px;
+}
+.tn-account .gp-account-names { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px }
+.tn-account .gp-account-names li { padding:10px 14px;background:var(--tn-panel);border:1px solid var(--tn-line);border-radius:12px }
+.tn-account .gp-account-name { font-size:17px;font-weight:700 }
+.tn-account .gp-icon-button { min-width:44px;min-height:44px;border-radius:10px }
+@media(max-width:920px){
+  .gp-account.tn-account { grid-template-columns:minmax(0,1fr) }
+  .tn-account .gp-account-scene { max-height:180px }
+}
+@media(max-width:760px){
+  .tn-access { grid-template-columns:minmax(0,1fr);max-width:520px;padding-top:26px }
+  .tn-access-intro { text-align:center }
+  .tn-access-intro img { width:144px;margin:0 auto 16px }
+  .tn-access-intro p { margin:12px auto 0 }
+  .tn-access-form { padding:20px }
+  .tn-access-form > p { margin-top:10px }
+}
+@media(max-width:500px){
+  .tn-account .gp-account-passport { grid-template-columns:minmax(0,1fr) }
+  .tn-account .gp-account-scene { grid-row:1;width:130px }
+  .tn-account .gp-account-passport .gp-button { padding-inline:8px;width:100% }
+  .tn-account .gp-account-favorites { padding-inline:14px }
+}
+@media(prefers-reduced-motion:reduce){
+  .tn-site :is(.tn-access,.tn-account) :is(button,a) { transition:none }
+}
