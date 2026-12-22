@@ -97,6 +97,10 @@ export const Navigation = () => {
             <Link to="/gaming-passport" className={NAV_LINK}>
               Gaming Passport
             </Link>
+            <Dropdown label="Players" items={[
+              { href: '/players', label: 'Discover Players', description: 'Browse public Passports' },
+              { href: '/leaderboards', label: 'Leaderboards', description: 'Verified platforms' },
+            ]} />
             <Dropdown label="Roblox Names" items={robloxItems} />
             <Dropdown label="Gamer Names" items={gamerItems} />
             
@@ -184,7 +188,9 @@ export const Navigation = () => {
             <Link to="/gaming-passport" onClick={() => setIsMobileMenuOpen(false)} className="block px-3 py-2.5 rounded-lg text-base font-medium text-slate-200 hover:bg-white/[0.06] hover:text-white transition-colors duration-200">
               Gaming Passport
             </Link>
-            
+            <Link to="/players" className="block px-3 py-2 text-white" onClick={() => setIsMobileMenuOpen(false)}>Discover Players</Link>
+            <Link to="/leaderboards" className="block px-3 py-2 text-white" onClick={() => setIsMobileMenuOpen(false)}>Leaderboards</Link>
+
             <div className="py-2">
               <div className="px-3 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Roblox Names</div>
               <div className="space-y-1">

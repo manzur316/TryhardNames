@@ -43,7 +43,7 @@ test('private and live profile routes never receive a public content snapshot', 
     assert.equal(routing.rewrites.find(rule => rule.source === source)?.destination, '/_app.html');
     assert.ok(!existsSync(new URL('../../dist' + source + '.html', import.meta.url)), source);
   }
-  assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination, '/_app.html');
+  assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination, '/api/community.mjs?view=profile&slug=:slug');
 });
 
 test('HTML aliases permanently redirect to their clean canonical URL', () => {
@@ -54,4 +54,27 @@ test('HTML aliases permanently redirect to their clean canonical URL', () => {
       { source: destination, destination: route, permanent: true });
     if (route !== '/') assert.equal(routing.rewrites.find(rule => rule.source === route)?.destination, destination);
   }
+});
+
+test('community pages serve consent-aware HTML before React loads', async () => {
+  const { renderCommunity, sitemap } = await import('../../../../api/community.mjs');
+  const shell = read('_app.html');
+  const profile = { alias: 'Example </script><img src=x>', slug: 'test-player', bio: 'Public $& <example>' };
+  const hidden = renderCommunity(shell, 'profile', { ...profile, indexable: false });
+  assert.match(hidden, /noindex, nofollow/);
+  assert.doesNotMatch(hidden, /Example|test-player|ProfilePage/);
+  const html = renderCommunity(shell, 'profile', { ...profile, indexable: true });
+  assert.match(html, /<h1>Example &lt;/);
+  assert.match(html, /Public \$&amp; &lt;example&gt;/);
+  assert.match(html, /ProfilePage/);
+  assert.match(html, /rel="canonical" href="https:\/\/www.tryhardnames.com\/id\/test-player"/);
+  assert.doesNotMatch(html, /<img src=x>|noindex/);
+  assert.equal(html.match(/name="robots"/g).length, 1);
+  const listing = renderCommunity(shell, 'recent', { players: [{ ...profile, providers: ['osu'] }] });
+  assert.match(listing, /href="\/id\/test-player"/);
+  assert.doesNotMatch(listing, /<img src=x>/);
+  const xml = sitemap({ total: 1, players: ['test-player', '<unsafe>'] });
+  assert.match(xml, /\/id\/test-player/);
+  assert.doesNotMatch(xml, /unsafe/);
+  assert.match(sitemap({ total: 1001 }), /passport-sitemap.xml\?part=2/);
 });

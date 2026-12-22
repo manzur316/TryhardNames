@@ -96,6 +96,7 @@ function App({ router: AppRouter = Router, location }) {
                             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
                             <Route path="/gamer-bio-generator" element={<GamerBioGeneratorPage />} />
                             <Route path="/favorites" element={<FavoritesPage />} />
+                            <Route path="/players" element={<LeaderboardsPage directory />} />
                             <Route path="/leaderboards" element={<LeaderboardsPage />} />
                             <Route path="/404" element={<NotFoundPage />} />
 

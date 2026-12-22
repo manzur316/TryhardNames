@@ -6,6 +6,7 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { isCanonicalPublicSlug, normalizePublicSlug } from '../domain/contracts.js';
 import { managePassportPublication, publicationError } from '../data/passportPublication.js';
 import { PUBLIC_PROVIDER_NAMES } from '../data/publicPassportV2.js';
+import DiscoverySettings from './DiscoverySettings.jsx';
 import GameLogo from './GameLogo.jsx';
 import './publication.css';
 
@@ -109,6 +110,7 @@ export default function PassportVisibilityControls({ passport, session, dirty, d
             setMessage(result.ok ? 'Public link copied.' : 'Could not copy. Select the link above.');
           }}><Copy size={16} /></button>
         </div>}
+        {published && <DiscoverySettings key={passport.slug} id={passport.id} disabled={busy || changedElsewhere} />}
         <div className="gp-publication-actions">
           {published && <button className="gp-button" disabled={busy} onClick={() => submit('unpublish')}><LockKeyhole size={16} />Make private</button>}
           <button className="gp-button gp-primary" disabled={busy || disabled || dirty || changedElsewhere || !consent || !accounts.length || !isCanonicalPublicSlug(canonical) || passport.status === 'suspended'}

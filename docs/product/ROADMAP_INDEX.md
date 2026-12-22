@@ -1,5 +1,7 @@
 # Roadmap Index
 
+[Gaming Passport community delivery plan](PASSPORT_COMMUNITY_PLAN.md) tracks local work, release checks and future phases for discovery, SEO and leaderboards. Phase numbers in that plan are local to the feature.
+
 This index maps stable Roadmap Milestones to product blocks. It exists to avoid confusing GitHub's automatic PR numbers with product roadmap phases.
 
 GitHub/main/docs are the source of truth. GH PR numbers are historical execution records. RM numbers are stable product milestones.

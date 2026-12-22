@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://www.tryhardnames.com/sitemap.xml
+Sitemap: https://www.tryhardnames.com/passport-sitemap.xml

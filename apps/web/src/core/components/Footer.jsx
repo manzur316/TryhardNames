@@ -10,6 +10,10 @@ export const Footer = () => {
           <div>
             <h3 className="text-xl font-bold text-white mb-4">TryhardNames</h3>
             <p className="text-sm text-gray-400">Level up your gaming identity with the best name generators on the web.</p>
+            <div className="mt-4 flex flex-col gap-2 text-sm">
+              <Link to="/players" className="hover:text-white">Discover Players</Link>
+              <Link to="/leaderboards" className="hover:text-white">Verified Platforms Leaderboard</Link>
+            </div>
           </div>
           <div>
             <h4 className="text-lg font-semibold text-white mb-4">Roblox Names</h4>

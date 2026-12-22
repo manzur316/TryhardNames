@@ -10,6 +10,7 @@ import PublicProofCard from '@/gaming-passport/components/PublicProofCard.jsx';
 import { getPublicPassportBySlug } from '@/gaming-passport/data/publicPassportRepository.js';
 import { normalizePublicSlug } from '@/gaming-passport/domain/contracts.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
+import { communityMeta, profileSchema } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 
 export default function PublicGamingPassportPage() {
@@ -40,13 +41,16 @@ export default function PublicGamingPassportPage() {
           return;
         }
 
-        const passport = await getPublicPassportBySlug(client, slug);
+        const [passport, visibility] = await Promise.all([
+          getPublicPassportBySlug(client, slug),
+          client.rpc('discover_players', { mode: 'profile', term: slug }),
+        ]);
         if (cancelled || current !== revision) return;
         if (!passport) {
           setState({ status: 'not-found', passport: null, error: '' });
           return;
         }
-        setState({ status: 'ready', passport, error: '' });
+        setState({ status: 'ready', passport, indexable: visibility.data?.indexable === true, error: '' });
       } catch {
         if (!cancelled && current === revision) {
           setState({
@@ -73,7 +77,7 @@ export default function PublicGamingPassportPage() {
   }, [slug]);
 
   if (state.status === 'ready' && state.passport) {
-    return <PublicPassportLoaded passport={state.passport} />;
+    return <PublicPassportLoaded passport={state.passport} indexable={state.indexable} />;
   }
 
   if (state.status === 'loading') {
@@ -103,17 +107,17 @@ export default function PublicGamingPassportPage() {
   );
 }
 
-function PublicPassportLoaded({ passport }) {
-  const displayName = passport.alias || passport.slug;
-  const description = 'View a public TryhardNames Gaming Passport.';
+function PublicPassportLoaded({ passport, indexable }) {
+  const meta = indexable ? communityMeta('profile', passport) : {
+    title: 'Gaming Passport | TryhardNames', description: 'Gaming Passport', path: '/id/' + passport.slug,
+  };
 
   return (
     <>
       <SeoHead
-        title={`${displayName} | TryhardNames Gaming Passport`}
-        description={description}
-        path={`/id/${passport.slug}`}
-        ogType="profile"
+        {...meta}
+        noIndex={!indexable}
+        jsonLd={indexable ? [profileSchema(passport)] : []}
       />
       <main className="gp-public bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
         {passport.schemaVersion === 2 ? <><PublicPassportProfile passport={passport} /><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard passport={passport} />}

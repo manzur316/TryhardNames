@@ -26,6 +26,7 @@ export const ADS_ROUTE_DENYLIST = new Set([
   '/gamer-bio-generator',
   '/favorites',
   '/leaderboards',
+  '/players',
   '/about',
   '/contact',
   '/privacy-policy',

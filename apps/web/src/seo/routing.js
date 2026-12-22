@@ -3,7 +3,7 @@ import { LEGACY_ROUTE_MAP } from '../core/routing/legacyRoutes.js';
 import { getAllValidSlugs } from '../utils/pageLoader.js';
 import { getPrerenderPaths, prerenderDestination } from './prerender.js';
 
-export const NOINDEX_PATHS = ['/account', '/auth/callback', '/sign-in', '/sign-up', '/favorites', '/leaderboards', '/404'];
+export const NOINDEX_PATHS = ['/account', '/auth/callback', '/sign-in', '/sign-up', '/favorites', '/404'];
 
 export function getSeoRouting() {
   const redirectMap = { ...LEGACY_ROUTE_MAP, '/identity-kit': '/gaming-passport', '/index.html': '/' };
@@ -20,8 +20,12 @@ export function getSeoRouting() {
     })),
     rewrites: [
       { source: '/api/:path*', destination: '/api/index.mjs?apiPath=:path*' },
-      ...paths.map(source => ({ source, destination: prerenderPaths.has(source) ? prerenderDestination(source) : '/_app.html' })),
-      { source: '/id/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9])', destination: '/_app.html' },
+      { source: '/passport-preview/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9]).png', destination: '/api/community.mjs?view=card&slug=:slug' },
+      { source: '/passport-sitemap.xml', destination: '/api/community.mjs?view=sitemap' },
+      { source: '/players', destination: '/api/community.mjs?view=recent' },
+      { source: '/leaderboards', destination: '/api/community.mjs?view=rank' },
+      ...paths.filter(path => !['/players', '/leaderboards'].includes(path)).map(source => ({ source, destination: prerenderPaths.has(source) ? prerenderDestination(source) : '/_app.html' })),
+      { source: '/id/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9])', destination: '/api/community.mjs?view=profile&slug=:slug' },
     ],
   };
 }
