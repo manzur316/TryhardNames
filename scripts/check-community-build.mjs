@@ -158,6 +158,20 @@ try {
     { filters:{mode:'featured',term:'game:Space'} });
   await request('/leaderboards?scope=platform&platform=osu',{players:[]},200,
     { filters:{mode:'platform_rank',platform:'osu'} });
+  const archive = await request('/leaderboards?board=archive&season=2026-12&platform=osu&q=mock&page=2',
+    {players:[{...profile,providers:['osu'],score:30,rank:25}],season:'2026-12',seasons:['2027-01','2026-12']},200,
+    {filters:{mode:'archive:2026-12',term:'mock',platform:'osu',page_no:1}});
+  const closed = html(archive);
+  assert.deepEqual(closed.canonical,[origin+'/leaderboards']);
+  assert.deepEqual(closed.meta('robots'),['noindex, nofollow']);
+  assert.match(text(nodes(closed.doc,'h1')[0]),/December 2026/);
+  assert.match(text(nodes(closed.doc,'li')[0]),/#25 .*30 XP/);
+  assert.deepEqual(nodes(closed.doc,'option').map(opt=>attr(opt,'value')),['2027-01','2026-12']);
+  assert.equal(nodes(closed.doc,'option')[1].attrs.some(a=>a.name==='selected'),true);
+  assert.doesNotMatch(archive.body,/NOT_FOR_HTML|name="page"/);
+  const missing = await request('/leaderboards?board=archive&season=9999-12',
+    {players:[],season:'9999-12',seasons:[]},200,{filters:{mode:'archive:9999-12'}});
+  assert.match(missing.body,/December 9999 is not available in the archive/);
   const site = '/passport-sitemap.xml';
   const page = {total:1001,players:['mock-hero','bad/slug',null]};
   const index = await request(site,page);

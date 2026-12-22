@@ -8,9 +8,9 @@ export const boards = new Map([
   ['season', ['Season standings', 'This UTC month’s participation XP from check-ins, weekly missions and season missions.']],
   ['rising', ['Rising stars', 'XP earned over the past 30 days by players in their first 30 days since their first Passport XP verification.']],
   ['trending', ['Trending', 'XP earned over the past seven days.']],
-  ['following', ['Following', 'Total shared XP among players you follow and your own eligible Passport. Sign in to view this board.']],
+  ['following', ['Following', 'Shared XP for you and the players you follow. Sign in with a listed Passport and join the community to view this board.']],
   ['popular', ['Most followed', 'Community followers of listed participants.']],
-  ['archive', ['Previous season', 'Original final positions and participation XP from the previous closed UTC month.']],
+  ['archive', ['Season archive', 'Final positions and participation XP for the selected closed UTC month. Only public participants are shown.']],
 ]);
 const ranks = new Set(['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal']);
 const knownBadges = new Set(['founder','early_adopter','collector']);
@@ -37,6 +37,36 @@ export function scoreLabel(mode, player) {
 const avatarHosts = new Set(['a.ppy.sh', 'avatars.steamstatic.com', 'avatars.fastly.steamstatic.com',
   'avatars.akamai.steamstatic.com', 'rbxcdn.com']);
 
+export const listingKeys = ['q','platform','page','tab','scope','game','search','board','season'];
+export const filteredListing = params => listingKeys.some(key => params.has(key));
+const validSeason = value => typeof value === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
+const monthLabel = new Intl.DateTimeFormat('en', { month:'long', year:'numeric', timeZone:'UTC' });
+
+export function discoveryMode({ mode, season }) {
+  return mode === 'archive' && validSeason(season) ? 'archive:' + season : mode;
+}
+
+export function archiveInfo(data) {
+  const ids = Array.isArray(data?.seasons) ? [...new Set(data.seasons.filter(validSeason))] : [];
+  const options = ids.map(id => ({ id, label: monthLabel.format(new Date(id + '-01T00:00:00Z')) }));
+  const selected = validSeason(data?.season) ? data.season : '';
+  const available = ids.includes(selected);
+  const label = selected ? monthLabel.format(new Date(selected + '-01T00:00:00Z')) : '';
+  const empty = available ? 'No public players in this season.'
+    : selected ? label + ' is not available in the archive.' : 'No seasons have closed yet.';
+  return { options, selected, available, label, empty };
+}
+
+export function updateFilters(params, field, value) {
+  const next = new URLSearchParams(params);
+  next.delete('page');
+  if (value) next.set(field, value);
+  else next.delete(field);
+  if ((field === 'platform' && !value) || field === 'board') next.delete('scope');
+  if (field === 'board') next.delete('season');
+  return next;
+}
+
 export function readFilters(directory, params) {
   const requested = params.get('platform');
   const platform = Object.hasOwn(platformNames, requested) ? requested : '';
@@ -49,7 +79,10 @@ export function readFilters(directory, params) {
   const mode = directory
     ? (params.get('tab') === 'featured' ? 'featured' : 'recent')
     : (board === 'rank' && platform && params.get('scope') === 'platform' ? 'platform_rank' : board);
-  return { platform, query, page, mode, game, term };
+  const filters = { platform, query, page, mode, game, term };
+  const seasons = params.getAll('season');
+  if (mode === 'archive' && seasons.length === 1 && validSeason(seasons[0])) filters.season = seasons[0];
+  return filters;
 }
 
 export function publicAvatar(value) {

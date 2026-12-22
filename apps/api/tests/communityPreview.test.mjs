@@ -3,6 +3,28 @@ import test from 'node:test';
 import sharp from 'sharp';
 import handler, { renderCommunity } from '../src/services/communityPage.mjs';
 
+test('archive HTML links to the canonical leaderboard and exposes closed months without indexing filters', () => {
+  const shell = '<head></head><div id="root"></div>';
+  const archive = data => renderCommunity(shell,'rank',{players:[],...data},true,'archive');
+  const seasons = ['2026-10','2026-09','<bad>'];
+  const html = archive({seasons,season:'2026-09',players:[{slug:'alpha',rank:5,score:120,providers:[]}]});
+  assert.match(html,/rel="canonical" href="https:\/\/www.tryhardnames.com\/leaderboards"/);
+  assert.match(html,/noindex, nofollow/);
+  assert.match(html,/Season archive · September 2026/);
+  assert.match(html,/Closed season <select name="season">/);
+  assert.match(html,/value="2026-09" selected>September 2026/);
+  assert.match(html,/#5 .*120 XP/);
+  assert.doesNotMatch(html,/<bad>|No players found/);
+  assert.match(archive({seasons,season:'2026-09'}),/No public players in this season/);
+  assert.match(archive({seasons,season:'2026-06'}),/June 2026 is not available in the archive/);
+  assert.match(archive({seasons:[],season:null}),/No seasons have closed yet/);
+  const filtered = renderCommunity(shell,'rank',{players:[],seasons,season:'2026-09'},true,'archive',
+    {page:3,platform:'steam',query:'"><script>'});
+  assert.match(filtered,/No players found/);
+  assert.match(filtered,/name="platform" value="steam"/);
+  assert.doesNotMatch(filtered,/name="page"|<script>/);
+});
+
 test('social image is gated on every request, including a previously shared URL', async t => {
   const original = { ...process.env };
   t.after(() => { process.env = original; });

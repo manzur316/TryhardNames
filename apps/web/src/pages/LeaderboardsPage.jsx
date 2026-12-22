@@ -9,11 +9,14 @@ import { resolveAvatarFrame } from '@/gaming-passport/data/avatarFrames.js';
 import { resolveProfileBackground } from '@/gaming-passport/data/profileBackgrounds.js';
 import { communityMeta } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
-import { boards, compareRanks, distinctions, readFilters, publicAvatar, pageSize, scoreLabel } from './discovery.js';
+import { archiveInfo, boards, compareRanks, discoveryMode, distinctions, filteredListing, readFilters,
+  publicAvatar, pageSize, scoreLabel, updateFilters } from './discovery.js';
 import { recordEvent } from '@/community/metrics.js';
 import './discovery.css';
 
-function usePlayers({ mode, platform, term, page }, user, retry) {
+function usePlayers(filters, user, retry) {
+  const { platform, term, page } = filters;
+  const mode = discoveryMode(filters);
   const [result, setResult] = useState(null);
   const key = JSON.stringify([mode, term, platform, page, user, retry]);
   useEffect(() => {
@@ -193,17 +196,16 @@ export default function LeaderboardsPage({ directory = false }) {
   const [label,rules] = boards.get(board) || [];
   const signedOut = mode === 'following' && !session?.user?.id;
   const meta = communityMeta(directory ? 'recent' : 'rank');
+  const archive = mode === 'archive' && data && !data.error ? archiveInfo(data) : null;
+  const narrowed = !!(query || platform || page || game);
+  const reset = mode === 'featured' ? { tab: 'featured' } : !directory && board !== 'rank' ? { board } : {};
+  if (filters.season) reset.season = filters.season;
   function update(field, value) {
-    const next = new URLSearchParams(params);
-    next.delete('page');
-    if (value) next.set(field, value);
-    else next.delete(field);
-    if ((field === 'platform' && !value) || field === 'board') next.delete('scope');
-    setParams(next, { replace: field === 'q' });
+    setParams(updateFilters(params, field, value), { replace: field === 'q' });
     if (field === 'page') heading.current?.focus();
   }
   return <section className="discovery" aria-labelledby="dc-title">
-    <SeoHead {...meta} noIndex={!!(query || platform || page || mode === 'featured' || game || params.has('board'))} />
+    <SeoHead {...meta} noIndex={filteredListing(params)} />
     <header className="dc-hero">
       <div className="dc-shell">
         <Link to="/gaming-passport" className="dc-passport"><Gamepad2 size={18}/> Gaming Passport <ArrowUpRight size={16}/></Link>
@@ -233,10 +235,17 @@ export default function LeaderboardsPage({ directory = false }) {
         {!directory && <select className="dc-board" aria-label="Leaderboard type" value={board} onChange={e => update('board', e.target.value === 'rank' ? '' : e.target.value)}>
           {[...boards].map(([id,[title]]) => <option key={id} value={id}>{title}</option>)}
         </select>}
+        {mode === 'archive' && <select className="dc-board dc-season" aria-label="Closed season"
+          disabled={!archive?.options.length} value={archive?.selected || ''} onChange={e => update('season', e.target.value)}>
+          {!archive?.available && <option value={archive?.selected || ''} disabled>
+            {archive?.label || (data?.error ? 'Unavailable' : data ? 'No closed seasons' : 'Loading seasons…')}
+          </option>}
+          {archive?.options.map(({id,label}) => <option key={id} value={id}>{label}</option>)}
+        </select>}
         <h2 tabIndex={-1} ref={heading}><BadgeCheck size={18} aria-hidden="true"/>
           {directory ? (mode === 'featured' ? 'Most verified platforms' : 'Recently listed')
-            : board === 'rank' ? (platformRank ? platforms[platform] : 'Global') + ' standings' : label}
-          {data && !data.error && <span> · {data.total} {data.total === 1 ? 'player' : 'players'}</span>}
+            : board === 'rank' ? (platformRank ? platforms[platform] : 'Global') + ' standings' : archive?.label || label}
+          {data && !data.error && (!archive || archive.available) && <span> · {data.total} {data.total === 1 ? 'player' : 'players'}</span>}
         </h2>
         {!directory && data?.me && <Link to={'/id/' + data.me.slug} className="dc-me">Your rank · #{data.me.rank} ↗</Link>}
         <details>
@@ -252,8 +261,9 @@ export default function LeaderboardsPage({ directory = false }) {
         {data.limited ? 'Too many searches. Try again in a minute.' : 'Players are temporarily unavailable.'}
         <button onClick={() => setRetry(retry+1)}>Retry</button>
       </div> : !data.players.length ? <div className="dc-notice">
-        {query || platform || page ? <>No players found.<button onClick={() => setParams(mode === 'featured' ? { tab: 'featured' } : !directory && board !== 'rank' ? { board } : {})}>Clear filters</button></>
-          : mode === 'archive' ? 'No closed season is available yet.'
+        {archive && (!archive.available || !narrowed) ? <><span>{archive.empty}</span>
+          <Link to="/leaderboards?board=season">View current standings ↗</Link></>
+          : narrowed ? <>No players found.<button onClick={() => setParams(reset)}>Clear filters</button></>
           : !directory && board !== 'rank' ? <>No eligible players yet.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>
           : <>Be the first to list a verified account.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>}
       </div> : <>

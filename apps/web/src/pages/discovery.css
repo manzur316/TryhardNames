@@ -147,6 +147,13 @@
   color: var(--dc-ink); border: 1px solid var(--dc-control); border-radius: 6px;
   font: 600 1rem/1.4 Rajdhani,system-ui,sans-serif; cursor: pointer;
 }
+.dc-meta:has(.dc-season) { row-gap: 10px; }
+.dc-meta .dc-season {
+  font-family:var(--tn-face, system-ui, sans-serif);
+  border-color:var(--dc-cyan);
+  background:var(--dc-panel);
+}
+.dc-season:disabled { border-color:var(--dc-rule); color:var(--dc-muted); cursor:default; }
 .dc-name .dc-awards {
   display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-width: 0;
   color: var(--dc-violet); font-size: .875rem; font-weight: 700; white-space: normal;

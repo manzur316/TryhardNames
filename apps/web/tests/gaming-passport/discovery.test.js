@@ -1,6 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFilters, compareRanks, publicAvatar, scoreLabel, distinctions } from '../../src/pages/discovery.js';
+import { readFilters, compareRanks, publicAvatar, scoreLabel, distinctions, archiveInfo, discoveryMode,
+  filteredListing, updateFilters } from '../../src/pages/discovery.js';
+
+test('selects exactly one valid archive month without changing the UI board or other modes', () => {
+  const params = new URLSearchParams('board=archive&season=2026-01');
+  const filters = readFilters(false,params);
+  assert.equal(filters.mode,'archive');
+  assert.equal(filters.season,'2026-01');
+  assert.equal(discoveryMode(filters),'archive:2026-01');
+  assert.equal(discoveryMode(readFilters(true,params)),'recent');
+  assert.equal(filteredListing(params),true);
+  assert.equal(filteredListing(new URLSearchParams('season=')),true);
+  assert.equal(filteredListing(new URLSearchParams()),false);
+  params.append('season','2025-12');
+  assert.equal(discoveryMode(readFilters(false,params)),'archive');
+  for (const season of ['2026-00','2026-13','0000-01','0123-02','2026-1','2026-12-01','2026-12\n',' 2026-12','2026-02:profile']) {
+    params.set('season',season);
+    assert.equal(discoveryMode(readFilters(false,params)),'archive');
+    assert.equal(readFilters(false,params).season,undefined);
+  }
+  params.set('season','2026-12');
+  params.set('board','monthly');
+  assert.equal(readFilters(false,params).season,undefined);
+  assert.equal(discoveryMode(readFilters(false,params)),'monthly');
+});
+
+test('changing a season resets pagination and changing board drops the season', () => {
+  const current = new URLSearchParams('board=archive&page=4&season=2026-09&q=alpha&platform=steam');
+  const next = updateFilters(current,'season','2026-08');
+  assert.equal(current.get('page'),'4');
+  assert.equal(next.has('page'),false);
+  assert.equal(discoveryMode(readFilters(false,next)),'archive:2026-08');
+  assert.equal(updateFilters(next,'page',2).get('season'),'2026-08');
+  const rank = updateFilters(next,'board','');
+  assert.equal(rank.has('season'),false);
+  assert.equal(rank.get('platform'),'steam');
+  assert.equal(rank.get('q'),'alpha');
+});
+
+test('archive distinguishes pending closure, unavailable months and empty public standings', () => {
+  const seasons = ['2026-10','2026-09','2026-09','2026-00',null];
+  assert.equal(archiveInfo({season:null,seasons:[]}).empty,'No seasons have closed yet.');
+  assert.equal(archiveInfo({season:'2026-08',seasons}).empty,'August 2026 is not available in the archive.');
+  const data = archiveInfo({season:'2026-09',seasons});
+  assert.equal(data.empty,'No public players in this season.');
+  assert.deepEqual(data.options.map(o=>o.label),['October 2026','September 2026']);
+});
 
 test('ranking subsets require an explicit provider and scope', () => {
   const mode = search => readFilters(false, new URLSearchParams(search)).mode;

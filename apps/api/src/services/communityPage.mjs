@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { boards, readFilters, scoreLabel } from '../../../web/src/pages/discovery.js';
+import { archiveInfo, boards, discoveryMode, filteredListing, listingKeys, readFilters, scoreLabel } from '../../../web/src/pages/discovery.js';
 import { communityMeta, profileSchema } from '../../../web/src/seo/community.js';
 import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../../../web/src/seo/constants.js';
 
@@ -35,12 +35,23 @@ export function sitemap(data, part) {
   return '<?xml version="1.0" encoding="UTF-8"?><' + tag + ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + entries.join('') + '</' + tag + '>';
 }
 
-export function renderCommunity(shell, view, data, filtered = false, mode = view) {
+function archiveForm(archive, filters) {
+  if (!archive.options.length) return '';
+  const inputs = { board:'archive', q:filters.query, platform:filters.platform, search:filters.game ? 'games' : '' };
+  const hidden = Object.entries(inputs).filter(([,value]) => value)
+    .map(([key,value]) => '<input type="hidden" name="' + key + '" value="' + escape(value) + '">').join('');
+  const options = archive.options.map(({ id, label }) =>
+    '<option value="' + id + '"' + (id === archive.selected ? ' selected' : '') + '>' + escape(label) + '</option>').join('');
+  return '<form action="/leaderboards" method="get">' + hidden +
+    '<label>Closed season <select name="season">' + options + '</select></label><button type="submit">View season</button></form>';
+}
+
+export function renderCommunity(shell, view, data, filtered = false, mode = view, filters = {}) {
   const profile = view === 'profile';
   const visible = profile ? data?.indexable === true : !!data;
   const meta = visible ? communityMeta(view, data) : { title: 'Gaming Passport | TryhardNames', description: 'Gaming Passport' };
   const canonical = visible ? SITE_ORIGIN + meta.path : '';
-  const robots = visible && !filtered ? 'index, follow' : 'noindex, nofollow';
+  const robots = visible && !filtered && mode !== 'archive' ? 'index, follow' : 'noindex, nofollow';
   let body = '';
   let head = '<title>' + escape(meta.title) + '</title>' +
     '<meta data-react-helmet="true" name="description" content="' + escape(meta.description) + '">' +
@@ -69,9 +80,14 @@ export function renderCommunity(shell, view, data, filtered = false, mode = view
         const place = view === 'rank' && Number.isSafeInteger(p.rank) ? '#' + p.rank + ' ' : '';
         return '<li>' + place + '<a href="/id/' + p.slug + '">' + escape(p.alias || p.slug) + '</a> · ' + score + ' ' + unit + '</li>';
       });
-      const empty = mode === 'following' ? 'Sign in to see players you follow.' : 'No players found.';
-      body = '<h1>' + escape(board ? board[0] : meta.title.split(' | ')[0]) + '</h1><p>' + escape(board ? board[1] : meta.description) + '</p>' +
-        (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<p>' + empty + '</p>');
+      const archive = mode === 'archive' ? archiveInfo(data) : null;
+      const narrowed = filters.query || filters.platform || filters.page || filters.game;
+      const empty = archive && (!archive.available || !narrowed) ? archive.empty
+        : mode === 'following' ? 'Sign in to see players you follow.' : 'No players found.';
+      const title = board ? board[0] : meta.title.split(' | ')[0];
+      body = '<h1>' + escape(title + (archive?.label ? ' · ' + archive.label : '')) + '</h1><p>' + escape(board ? board[1] : meta.description) + '</p>' +
+        (archive ? archiveForm(archive,filters) : '') +
+        (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<p>' + escape(empty) + '</p>');
     }
   }
   return shell.replace(/<title>.*?<\/title>|<meta [^>]*name="(?:description|robots)"[^>]*>/g, '')
@@ -98,10 +114,10 @@ export default async function handler(req, res) {
   const listing = view === 'recent' || view === 'rank';
   const params = new URLSearchParams();
   if (listing) {
-    for (const key of ['q','platform','page','tab','scope','search','board']) {
+    for (const key of listingKeys) {
       const value = req.query[key];
       if (typeof value === 'string') params.set(key, value);
-      else if (Array.isArray(value) && typeof value[0] === 'string') params.set(key, value[0]);
+      else if (Array.isArray(value)) for (const item of value) if (typeof item === 'string') params.append(key, item);
     }
   }
   const filters = listing && readFilters(view === 'recent', params);
@@ -109,7 +125,7 @@ export default async function handler(req, res) {
   let status = 200;
   try {
     data = filters
-      ? await discover(filters.mode, filters.term, filters.page, filters.platform)
+      ? await discover(discoveryMode(filters), filters.term, filters.page, filters.platform)
       : await discover(card ? 'profile' : view, card || view === 'profile' ? slug : '', view === 'sitemap' && part ? Number(part)-1 : 0);
     if (card) {
       res.setHeader('X-Robots-Tag', 'noindex');
@@ -144,6 +160,6 @@ export default async function handler(req, res) {
   if (status !== 200 || (view === 'profile' && data?.indexable !== true)) res.setHeader('X-Robots-Tag', 'noindex');
   const shell = await readFile(join(process.cwd(), 'apps/web/dist/_app.html'), 'utf8');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  const filtered = view !== 'profile' && ['q','platform','page','tab','scope','game','search','board'].some(key => !!req.query[key]);
-  res.status(status).end(headOnly ? undefined : renderCommunity(shell, view, data, filtered, filters?.mode));
+  const filtered = listing && filteredListing(params);
+  res.status(status).end(headOnly ? undefined : renderCommunity(shell, view, data, filtered, filters?.mode, filters));
 }
