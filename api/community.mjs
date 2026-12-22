@@ -26,7 +26,7 @@ export function sitemap(data, part) {
   const entries = index
     ? Array.from({ length: Math.ceil(data.total / 1000) }, (_, i) =>
       '<sitemap><loc>' + SITE_ORIGIN + '/passport-sitemap.xml?part=' + (i+1) + '</loc></sitemap>')
-    : data.players.filter(slug => slugPattern.test(slug)).map(slug =>
+    : data.players.filter(slug => typeof slug === 'string' && slugPattern.test(slug)).map(slug =>
       '<url><loc>' + SITE_ORIGIN + '/id/' + slug + '</loc></url>');
   if ((!part && !index) || part === '1') {
     for (const path of ['/players', '/leaderboards']) entries.unshift('<url><loc>' + SITE_ORIGIN + path + '</loc></url>');
@@ -49,7 +49,7 @@ export function renderCommunity(shell, view, data, filtered = false) {
     '<meta data-react-helmet="true" name="twitter:card" content="summary_large_image">' +
     '<meta data-react-helmet="true" name="twitter:image" content="' + image + '">' +
     '<meta data-react-helmet="true" property="og:site_name" content="TryhardNames">';
-  if (visible && profile) head += '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">';
+  if (visible && profile) head += '<meta data-react-helmet="true" property="og:image:width" content="1200"><meta data-react-helmet="true" property="og:image:height" content="630"><meta data-react-helmet="true" property="og:image:type" content="image/png">';
   if (visible) {
     head += '<link data-react-helmet="true" rel="canonical" href="' + escape(canonical) + '">';
     for (const [key, value] of Object.entries({ title: meta.title, description: meta.description, url: canonical, type: meta.ogType || 'website' })) {
@@ -62,11 +62,13 @@ export function renderCommunity(shell, view, data, filtered = false) {
       body = '<h1>' + escape(data.alias || data.slug) + '</h1><p>@' + escape(data.slug) + '</p><p>' + escape(data.bio || '') + '</p>';
     } else {
       body = '<h1>' + meta.title.split(' | ')[0] + '</h1><p>' + meta.description + '</p><ul>' +
-        data.players.filter(p => slugPattern.test(p.slug)).map(p => '<li><a href="/id/' + p.slug + '">' +
+        data.players.filter(p => typeof p?.slug === 'string' && slugPattern.test(p.slug) && Array.isArray(p.providers)).map(p => '<li><a href="/id/' + p.slug + '">' +
           escape(p.alias || p.slug) + '</a> · ' + p.providers.length + ' verified platforms</li>').join('') + '</ul>';
     }
   }
   return shell.replace(/<title>.*?<\/title>|<meta [^>]*name="(?:description|robots)"[^>]*>/g, '')
+    // The static shell describes the home page. Only inject the current route's schema.
+    .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '')
     .replace('</head>', () => head + '</head>')
     .replace('<div id="root"></div>', () => '<div id="root"><main>' + body + '</main></div>');
 }
@@ -75,6 +77,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const { view, slug, part } = req.query;
   const card = view === 'card';
+  const headOnly = req.method === 'HEAD';
   if (req.method && !['GET','HEAD'].includes(req.method)) {
     res.setHeader('Allow','GET, HEAD');
     return res.status(405).end();
@@ -90,20 +93,22 @@ export default async function handler(req, res) {
     data = await discover(card ? 'profile' : view, card || view === 'profile' ? slug : '', view === 'sitemap' && part ? Number(part)-1 : 0);
     if (card) {
       res.setHeader('X-Robots-Tag', 'noindex');
-      if (!data?.indexable || data.slug !== slug) return res.status(404).end();
+      if (data?.indexable !== true || data.slug !== slug) return res.status(404).end();
       const { passportCard } = await import('../apps/api/src/services/passportCard.mjs');
       const png = await passportCard(data);
       res.setHeader('Content-Type', 'image/png');
-      return res.end(png);
+      return res.end(headOnly ? undefined : png);
     }
     if (!data || (view === 'profile' && data.indexable && data.slug !== slug)) {
       status = 404;
       data = null;
     }
+    if (data && view !== 'profile' && !Array.isArray(data.players)) throw new Error('Invalid discovery response');
     if (view === 'sitemap') {
+      if (data && (!Number.isSafeInteger(data.total) || data.total < 0)) throw new Error('Invalid sitemap total');
       if (!data || (part && (data.total <= 1000 || Number(part) > Math.ceil(data.total / 1000)))) return res.status(404).end();
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      return res.end(sitemap(data, part));
+      return res.end(headOnly ? undefined : sitemap(data, part));
     }
   } catch (error) {
     if (error.status === 429) {
@@ -114,9 +119,11 @@ export default async function handler(req, res) {
     if (card) return res.redirect(302, DEFAULT_OG_IMAGE);
     if (view === 'sitemap') return res.status(503).end();
     status = 503;
+    data = null;
   }
-  if (status !== 200 || (view === 'profile' && !data?.indexable)) res.setHeader('X-Robots-Tag', 'noindex');
+  if (status !== 200 || (view === 'profile' && data?.indexable !== true)) res.setHeader('X-Robots-Tag', 'noindex');
   const shell = await readFile(join(process.cwd(), 'apps/web/dist/_app.html'), 'utf8');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.status(status).end(renderCommunity(shell, view, data, view !== 'profile' && ['q','platform','page','tab','scope','game','search','board'].some(key => !!req.query[key])));
+  const filtered = view !== 'profile' && ['q','platform','page','tab','scope','game','search','board'].some(key => !!req.query[key]);
+  res.status(status).end(headOnly ? undefined : renderCommunity(shell, view, data, filtered));
 }

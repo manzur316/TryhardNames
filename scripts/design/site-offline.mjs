@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 const { chromium } = await import(process.argv[2] || 'playwright-core');
 const dist = resolve('apps/web/dist');
-const out = resolve('docs/design/site-review');
+const out = resolve(process.argv.includes('--review-only') ? 'node_modules/tn-site-review' : 'docs/design/site-review');
 await mkdir(out,{ recursive:true });
 const origin = 'https://www.tryhardnames.com';
 const web = await chromium.launch({channel:'chrome',headless:true});
@@ -26,7 +26,7 @@ try {
     const local = resolve(dist,'.'+decodeURIComponent(url.pathname));
     if(local!==dist && !local.startsWith(dist+sep)) return route.abort();
     if(request.isNavigationRequest()) {
-      const pre=resolve(local,'index.html');
+      const pre=local===dist?resolve(local,'index.html'):local+'.html';
       return route.fulfill({path:existsSync(pre)?pre:resolve(dist,'_app.html'),contentType:'text/html'});
     }
     if(!existsSync(local))return route.abort();
@@ -40,7 +40,9 @@ try {
     for(const path of (onlyMenu ? ['/stylish-text-generator'] : full && [390,1440].includes(width) ? paths : ['/'])){
       try{
         await page.goto(origin+path,{waitUntil:'domcontentloaded'});
-        await page.locator('.tn-site').waitFor();
+        // Measure the interactive page after React replaces the initial anonymous HTML.
+        await page.locator('#root:not([data-prerendered]) .tn-site').waitFor();
+        if (path==='/gaming-passport') await page.locator('.gp-workspace').waitFor();
         await page.locator('.tn-site main h1, .tn-site main [role="alert"],.tn-site main .gp-workspace').first().waitFor({timeout:2300}).catch(()=>{});
         await page.evaluate(async()=>{await document.fonts.ready; await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
         const check = await page.evaluate(()=>{
@@ -104,6 +106,14 @@ try {
             await page.locator('#tn-explore').waitFor({state:'hidden'});
             await page.locator('.ex-identity').click();
             await page.locator('#gp-alias:focus').waitFor();
+            await page.goto(origin+'/stylish-text-generator');
+            await page.locator('#root:not([data-prerendered]) #text-input').fill('AquaPilot');
+            await page.locator('.tn-crosslinks a[href="/gaming-passport#gp-alias"]').click();
+            await page.locator('#gp-alias:focus').waitFor();
+            assert.equal(page.url(),origin+'/gaming-passport#gp-alias');
+            assert.notEqual(await page.locator('#gp-alias').inputValue(),'AquaPilot');
+            await page.getByRole('button',{name:'Use AquaPilot as my alias'}).click();
+            assert.equal(await page.locator('#gp-alias').inputValue(),'AquaPilot');
           }
         }else if(samples.has(path)){
           if(path==='/stylish-text-generator'){

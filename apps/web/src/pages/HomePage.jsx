@@ -1,6 +1,6 @@
 import React from 'react';
 import SeoHead from '@/seo/SeoHead.jsx';
-import { faqPageSchema } from '@/seo/schema.js';
+import { faqPageSchema, homeSchemas } from '@/seo/schema.js';
 import { HOME_PAGE_FAQS } from '@/seo/data/homeFaqs.js';
 import ExploreSection from '@/components/identity/ExploreSection.jsx';
 import AdPlaceholderZone from '@/components/AdPlaceholderZone.jsx';
@@ -46,7 +46,7 @@ const HomePage = () => {
         title="Tryhard Names Generator | Gaming Names, Symbols & Stylish Text"
         description="Generate tryhard names for your favorite games, customize them with symbols and stylish text, and save your picks to use across gaming profiles."
         path="/"
-        jsonLd={[faqPageSchema(HOME_PAGE_FAQS)]}
+        jsonLd={[...homeSchemas(), faqPageSchema(HOME_PAGE_FAQS)]}
       />
 
       <HeroIdentitySection />

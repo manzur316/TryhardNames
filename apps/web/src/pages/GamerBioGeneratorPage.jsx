@@ -25,7 +25,7 @@ const GamerBioGeneratorPage = () => {
       </header>
       <section id="generator" aria-label="Create a bio">
         <GamerBioGenerator />
-        <p className="tn-kit-link">Pair your bio with your handle in the <Link to="/identity-kit">Identity Kit →</Link></p>
+        <p className="tn-kit-link">Pair your bio with your handle in the <Link to="/gaming-passport#gp-alias">Identity Kit →</Link></p>
       </section>
       <div className="tn-bio-gallery">
         <TrendingBiosSection />

@@ -109,6 +109,14 @@
 .gp-policy { max-width: 1440px; margin: 0 auto; padding: 24px; font-size: 12px; line-height: 1.7; }
 .gp-policy summary { cursor: pointer; font-weight: 600; }
 .gp-policy p { max-width: 900px; margin-top: 12px; }
+.gp-public-intro { color: white; background: radial-gradient(ellipse at top right,#39295d,transparent 64%),linear-gradient(110deg,#053e51,#050d1d 46%); padding: clamp(28px,6vw,92px) max(24px,calc((100% - 1392px) / 2)); }
+.gp-public-intro h1 { font: 700 clamp(34px,5vw,72px)/1.15 'Rajdhani',sans-serif; }
+.gp-public-intro p { font-size: clamp(16px,1.7vw,22px); max-width: 55ch; margin-top: 12px; color: #ddedf7; }
+.gp-policy.gp-guide { font-size: 16px; padding-bottom: 0; }
+.gp-guide a { color: #036878; text-decoration: underline; text-underline-offset: .2em; }
+.dark .gp-guide a { color: #6df6ff; }
+.gp-inspector .gp-suggestion { min-height: 44px; padding: 8px; white-space: normal; overflow-wrap: anywhere; border: 1px solid var(--gp-muted); border-radius: 6px; color: inherit; text-align: start; }
+.gp-suggestion bdi { font-weight: 700; }
 .gp-public .gp-scene-inner { max-width: 1240px; margin: 0 auto; padding: 55px 24px; }
 .gp-public .gp-scene { min-height: 350px; }
 .gp-public-content { max-width: 1240px; margin: 0 auto; padding: 28px 24px 32px; }

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
 import PassportWorkspace from '@/gaming-passport/components/PassportWorkspace.jsx';
 
@@ -8,13 +9,27 @@ export default function GamingPassportPage() {
   return (
     <div className="bg-slate-50 dark:bg-slate-950 text-slate-950 dark:text-white">
       <SeoHead
-        title="Gaming Passport - Visual, verifiable player resume | TryhardNames"
-        description="TryhardNames Gaming Passport is a private-first, visual gaming resume for verified player identity, planned Riot account ownership, and user-controlled public proofs."
+        title="Gaming Passport – Build your player profile | TryhardNames"
+        description="Build a Gaming Passport with Steam, Roblox, osu! and Bungie. Choose which verified accounts to show, enter the leaderboards and share your player profile."
         path="/gaming-passport"
       />
-      <PassportWorkspace community={(passport, onProgress) => <React.Suspense fallback={null}>
+      {import.meta.env.SSR ? <header className="gp-public-intro" id="gp-alias">
+        <h1>Gaming Passport</h1>
+        <p>Bring your games together under one name. Customize your player profile, verify your accounts
+          and share a single link with your squad.</p>
+        <noscript>Enable JavaScript to open the private editor.</noscript>
+      </header> : <PassportWorkspace community={(passport, onProgress) => <React.Suspense fallback={null}>
         <CommunityPanel key={passport.id} owner passport={passport} onProgress={onProgress}/>
-      </React.Suspense>}/>
+      </React.Suspense>}/>}
+      <details className="gp-policy gp-guide" open={import.meta.env.SSR}>
+        <summary>How Gaming Passport works</summary>
+        <p>Try an alias, bio and background in a local draft. Sign in to save your Passport to your account
+          and connect Steam, Roblox, osu! or Bungie. Choose the accounts and stats you want visitors to see.</p>
+        <p>Publishing gives you a link. You decide separately whether people can find you in
+          {' '}<Link to="/players">Discover Players</Link> or through search engines. You can change either setting later.</p>
+        <p>The global <Link to="/leaderboards">leaderboard</Link> counts distinct verified platforms you show on a listed profile.
+          Tied players share a place. Choose to share Passport XP separately to compete in the monthly season.</p>
+      </details>
       <details className="gp-policy">
         <summary>Privacy, integrations & legal</summary>
         <p>Parent Auth signs you into TryhardNames; it is never a public badge or proof. Public generators remain usable without an account. Saving a local draft does not publish it. Account publication requires consent and server-side eligibility checks.</p>

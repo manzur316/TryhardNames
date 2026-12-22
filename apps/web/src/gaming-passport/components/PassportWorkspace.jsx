@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Download, Eye, Gamepad2, LockKeyhole, Palette, Pencil, RotateCcw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
@@ -43,6 +43,8 @@ function OwnerWorkspace({ auth, community }) {
   const [params, setParams] = useSearchParams();
   const [localDraft] = useState(() => readWorkspaceDraft(getBrowserDraftStorage(), params.toString()));
   const [form, setForm] = useState(() => auth.user ? mapPassportToPresentationForm(null) : localDraft.form);
+  const { state } = useLocation();
+  const suggested = typeof state?.suggestedAlias === 'string' ? state.suggestedAlias.trim() : '';
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -231,6 +233,11 @@ function OwnerWorkspace({ auth, community }) {
                 <h2>Your player identity</h2>
                 <label htmlFor="gp-alias">Alias <span>{form.alias.length}/64</span></label>
                 <input id="gp-alias" ref={aliasRef} value={form.alias} maxLength={64} placeholder="Your gaming name" onChange={(event) => edit({ alias: event.target.value })} />
+                {suggested && suggested !== form.alias && suggested.length <= 64 &&
+                  <button type="button" className="gp-suggestion" onClick={() => {
+                    edit({ alias: suggested });
+                    aliasRef.current?.focus();
+                  }}>Use <bdi>{suggested}</bdi> as my alias</button>}
                 <label htmlFor="gp-bio">Bio <span>{form.bioShort.length}/200</span></label>
                 <textarea id="gp-bio" value={form.bioShort} rows={3} maxLength={200} placeholder="A few words about your gaming journey" onChange={(event) => edit({ bioShort: event.target.value })} />
                 <label htmlFor="gp-avatar">Avatar URL</label>

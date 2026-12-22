@@ -19,7 +19,7 @@ export default function ToolPreview({ choices, symbols=false, onCopy, copiedId, 
   const label=saved?'Remove from saved picks':'Save to picks';
   const long=value.trim().length>80;
   const target=primary.trim();
-  const path='/identity-kit'+(target?'?primary='+encodeURIComponent(target.toWellFormed?.() ?? target):'');
+  const suggestedAlias=target.length<=64 ? target : '';
 
   async function bookmark(){
     setSaving(true);
@@ -63,7 +63,7 @@ export default function ToolPreview({ choices, symbols=false, onCopy, copiedId, 
       <Link to={symbols?'/stylish-text-generator':'/nickname-symbols'}>
         {symbols?'Stylish text':'Nickname symbols'} <ArrowRight size={16} aria-hidden="true"/>
       </Link>
-      <Link to={path}>Build an Identity Kit <ArrowRight size={16} aria-hidden="true"/></Link>
+      <Link to="/gaming-passport#gp-alias" state={{ suggestedAlias }}>Build an Identity Kit <ArrowRight size={16} aria-hidden="true"/></Link>
     </div>
   </div>;
 }

@@ -24,19 +24,19 @@ const BuildYourIdentitySection = () => {
       border: 'hover:border-secondary/50'
     },
     {
-      title: 'Tryhard Names',
-      description: 'Ranked-forward tags for competitive lobbies.',
+      title: 'Fortnite Tryhard Names',
+      description: 'Find a short tag for your next Fortnite match.',
       icon: Sparkles,
-      path: '/fortnite-names',
+      path: '/fortnite/tryhard',
       color: 'text-accent',
       bg: 'bg-accent/10',
       border: 'hover:border-accent/50'
     },
     {
-      title: 'Game Specific Names',
-      description: 'Find names tailored for Valorant, COD, Roblox, and more.',
+      title: 'Valorant Names',
+      description: 'Browse competitive names for Valorant.',
       icon: Gamepad2,
-      path: '/valorant-names',
+      path: '/valorant/sweaty',
       color: 'text-purple-500',
       bg: 'bg-purple-500/10',
       border: 'hover:border-purple-500/50'
@@ -50,7 +50,7 @@ const BuildYourIdentitySection = () => {
           Complete Your Competitive Profile
         </h2>
         <p className="text-lg text-[#d6d6d6] max-w-2xl mx-auto">
-          A great clan name is just the beginning. Level up your entire gaming identity with our suite of free tools.
+          Match your bio with a name and a text style.
         </p>
       </div>
 

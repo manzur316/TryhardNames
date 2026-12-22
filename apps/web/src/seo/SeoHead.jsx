@@ -57,7 +57,7 @@ const SeoHead = ({
 
       {jsonLd.filter(Boolean).map((obj, i) => (
         <script key={i} type="application/ld+json">
-          {JSON.stringify(obj)}
+          {JSON.stringify(obj).replaceAll('<', '\\u003c')}
         </script>
       ))}
     </Helmet>

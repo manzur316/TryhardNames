@@ -1,8 +1,7 @@
 import { getSitemapUrls } from '../utils/sitemapGenerator.js';
 
-// Never snapshot the owner workspace, authentication, or user-created profiles.
-export const getPrerenderPaths = () => getSitemapUrls()
-  .map(({ path }) => path)
-  .filter(path => path !== '/gaming-passport');
+// GamingPassportPage renders its public guide only during the anonymous build.
+// Authentication, the owner workspace and user-created profiles are never snapshotted.
+export const getPrerenderPaths = () => getSitemapUrls().map(({ path }) => path);
 
 export const prerenderDestination = path => path === '/' ? '/index.html' : path + '.html';

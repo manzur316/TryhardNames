@@ -39,11 +39,19 @@ test('private and live profile routes never receive a public content snapshot', 
   assert.equal(all.filter(node => attr(node, 'rel') === 'canonical').length, 0);
   assert.equal(all.filter(node => attr(node, 'data-prerendered') !== undefined).length, 0);
   const routing = getSeoRouting();
-  for (const source of ['/gaming-passport', '/account', '/sign-in', '/sign-up', '/auth/callback', '/favorites']) {
+  for (const source of ['/account', '/sign-in', '/sign-up', '/auth/callback', '/favorites']) {
     assert.equal(routing.rewrites.find(rule => rule.source === source)?.destination, '/_app.html');
     assert.ok(!existsSync(new URL('../../dist' + source + '.html', import.meta.url)), source);
   }
   assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination, '/api/community.mjs?view=profile&slug=:slug');
+});
+
+test('Gaming Passport initially contains a public guide, with no workspace or account controls', () => {
+  const html = read('gaming-passport.html');
+  assert.match(html, /How Gaming Passport works/);
+  assert.match(html, /href="\/players"/);
+  assert.match(html, /href="\/leaderboards"/);
+  assert.doesNotMatch(html, /gp-workspace|gp-inspector|Private preview|gp-bio|Save Passport|passport_progress_action/);
 });
 
 test('HTML aliases permanently redirect to their clean canonical URL', () => {
