@@ -1,5 +1,6 @@
 import { PUBLIC_PROVIDER_NAMES as platformNames } from '../gaming-passport/data/publicPassportV2.js';
 import { resolveAvatarFrame } from '../gaming-passport/data/avatarFrames.js';
+import { isCanonicalPublicSlug } from '../gaming-passport/domain/contracts.js';
 export const pageSize = 24;
 export const boards = new Map([
   ['rank', ['Verified platforms', 'One point per distinct public verified platform. Select a platform to switch between global and platform positions.']],
@@ -106,6 +107,11 @@ export function playerPortrait(player) {
     ? { size:74, top:12.7, src:'/passport/rewards/frame_aurora.webp' }
     : resolveAvatarFrame(player.avatarFrameId, moonlit);
   return { src, frame };
+}
+
+export function personalRank(me, userId) {
+  if (!userId || !isCanonicalPublicSlug(me?.slug) || !Number.isSafeInteger(me.rank) || me.rank < 1) return null;
+  return { slug: me.slug, rank: me.rank };
 }
 
 export function compareRanks(a,b) {

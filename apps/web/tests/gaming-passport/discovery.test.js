@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFilters, compareRanks, publicAvatar, playerPortrait, scoreLabel, distinctions, archiveInfo, discoveryMode,
-  filteredListing, updateFilters } from '../../src/pages/discovery.js';
+  filteredListing, personalRank, updateFilters } from '../../src/pages/discovery.js';
 
 test('selects exactly one valid archive month without changing the UI board or other modes', () => {
   const params = new URLSearchParams('board=archive&season=2026-01');
@@ -119,6 +119,14 @@ test('approved avatar URLs and explicit or earned frames take priority over them
   assert.equal(playerPortrait({ ...player, avatarFrameId:'astral' }).frame.id, 'astral');
   assert.equal(playerPortrait({ ...player, cosmetic:{ frame:'frame_aurora' } }).frame.src, '/passport/rewards/frame_aurora.webp');
   assert.equal(playerPortrait({ ...player, avatarUrl:'https://untrusted.example/avatar' }).src, '/art/moonlit-portrait.webp');
+});
+test('a personal comparison requires a session, a public slug and a positive integer position', () => {
+  const me = { slug:'alpha', rank:7 };
+  assert.deepEqual(personalRank(me, 'viewer'), me);
+  assert.equal(personalRank(me, null), null);
+  for (const bad of [null, {}, { ...me, slug:'../alpha' }, ...[null, '1', -1, 0, 1.5, Infinity].map(rank => ({ ...me, rank }))]) {
+    assert.equal(personalRank(bad, 'viewer'), null);
+  }
 });
 test('tied positions stay tied and gaps reflect actual rank', () => {
   const first = { slug: 'alpha', rank: 1 };

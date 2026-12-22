@@ -9,7 +9,7 @@ import { resolveProfileBackground } from '@/gaming-passport/data/profileBackgrou
 import { communityMeta } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { archiveInfo, boards, compareRanks, discoveryMode, distinctions, filteredListing, readFilters,
-  playerPortrait, pageSize, scoreLabel, updateFilters } from './discovery.js';
+  playerPortrait, pageSize, personalRank, scoreLabel, updateFilters } from './discovery.js';
 import { recordEvent } from '@/community/metrics.js';
 import './discovery.css';
 
@@ -141,20 +141,29 @@ function PlayerCard({ player }) {
   </Link>;
 }
 
-function Standings({ data, mode }) {
+function Standings({ players, mode, me, children }) {
   const [picks, setPicks] = useState([]);
-  const selected = data.players.filter(p => picks.includes(p.slug));
+  const outside = me && !players.some(player => player.slug === me.slug);
+  const candidates = outside ? [...players, me] : players;
+  const selected = picks.map(slug => candidates.find(player => player.slug === slug)).filter(Boolean);
+  const single = players.length === 1;
   function toggle(slug) {
     const current = selected.map(p => p.slug);
-    setPicks(current.includes(slug) ? current.filter(id => id !== slug) : [...current.slice(-1), slug]);
+    if (current.includes(slug)) setPicks(current.filter(id => id !== slug));
+    else if (outside && current.includes(me.slug)) setPicks([me.slug, slug]);
+    else setPicks([...current.slice(-1), slug]);
   }
   return <>
-    {data.players.length > 1 && <div className="dc-comparison" aria-live="polite">
-      {selected.length === 2 ? compareRanks(...selected) : selected.length ? 'Select a second player to compare with @' + selected[0].slug : 'Select two players to compare positions.'}
-      {!!selected.length && <button onClick={() => setPicks([])}>Clear</button>}
+    {candidates.length > 1 && <div className="dc-comparison">
+      <span aria-live="polite">{selected.length === 2 ? compareRanks(...selected)
+        : selected.length ? 'Select a second player to compare with @' + selected[0].slug
+        : single ? '' : 'Select two players to compare positions.'}</span>
+      {outside && !single && <label><input type="checkbox" checked={picks.includes(me.slug)} onChange={() => toggle(me.slug)}/>Use my rank</label>}
+      {single ? <button onClick={() => setPicks(selected.length ? [] : [me.slug, players[0].slug])}>{selected.length ? 'Clear' : 'Compare with my rank'}</button>
+        : !!selected.length && <button onClick={() => setPicks([])}>Clear</button>}
     </div>}
-    <ol className="dc-ranks">
-      {data.players.map(player => {
+    {children || <ol className="dc-ranks">
+      {players.map(player => {
         const { score, unit } = scoreLabel(mode,player);
         const podium = player.rank <= 3;
         const Emblem = player.rank === 1 ? Crown : player.rank === 2 ? Trophy : Medal;
@@ -166,10 +175,10 @@ function Standings({ data, mode }) {
             <PlatformList player={player}/>
             <span className="dc-score"><strong>{score}</strong>{unit}</span>
           </Link>
-          {data.players.length > 1 && <label><input type="checkbox" checked={picks.includes(player.slug)} onChange={() => toggle(player.slug)} aria-label={'Compare @' + player.slug}/></label>}
+          {!single && <label><input type="checkbox" checked={picks.includes(player.slug)} onChange={() => toggle(player.slug)} aria-label={'Compare @' + player.slug}/></label>}
         </li>;
       })}
-    </ol>
+    </ol>}
   </>;
 }
 
@@ -186,6 +195,9 @@ export default function LeaderboardsPage({ directory = false }) {
   const { query, platform, page, mode, game } = filters;
   const [retry, setRetry] = useState(0);
   const data = usePlayers(filters, session?.user?.id, retry);
+  const me = !directory && personalRank(data?.me, session?.user?.id);
+  const spotlight = data?.total === 1 && data.players.length === 1 &&
+    <SingleResult player={data.players[0]} directory={directory} mode={mode} showJoin={!session?.user && !query && !platform}/>;
   const heading = useRef(null);
   const platformRank = mode === 'platform_rank';
   const board = platformRank ? 'rank' : mode;
@@ -243,7 +255,7 @@ export default function LeaderboardsPage({ directory = false }) {
             : board === 'rank' ? (platformRank ? platforms[platform] : 'Global') + ' standings' : archive?.label || label}
           {data && !data.error && (!archive || archive.available) && <span> · {data.total} {data.total === 1 ? 'player' : 'players'}</span>}
         </h2>
-        {!directory && data?.me && <Link to={'/id/' + data.me.slug} className="dc-me">Your rank · #{data.me.rank} ↗</Link>}
+        {me && <Link to={'/id/' + me.slug} className="dc-me">Your rank · #{me.rank} ↗</Link>}
         <details>
           <summary>{directory ? 'About listings' : 'Ranking rules'}</summary>
           <p>{directory ? 'Players choose to join from Public profile → Discovery. Featured players share the highest number of distinct public verified platforms. Search includes publicly shared Steam game titles.'
@@ -263,10 +275,9 @@ export default function LeaderboardsPage({ directory = false }) {
           : !directory && board !== 'rank' ? <>No eligible players yet.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>
           : <>Be the first to list a verified account.<Link to="/gaming-passport">Open Gaming Passport ↗</Link></>}
       </div> : <>
-        {data.total === 1 && data.players.length === 1
-          ? <SingleResult player={data.players[0]} directory={directory} mode={mode} showJoin={!session?.user && !query && !platform}/>
-          : directory ? <ul className="dc-grid">{data.players.map(player => <li key={player.slug}><PlayerCard player={player}/></li>)}</ul>
-          : <Standings key={data.key} data={data} mode={mode}/>}
+        {directory ? spotlight || <ul className="dc-grid">{data.players.map(player => <li key={player.slug}><PlayerCard player={player}/></li>)}</ul>
+          : <Standings key={JSON.stringify([data.key, data.season, me?.slug, data.players.map(p => p.slug)])}
+              players={data.players} mode={mode} me={me}>{spotlight}</Standings>}
         {data.total > pageSize && <nav aria-label="Pages" className="dc-pages">
           <button disabled={!page} onClick={() => update('page', page)}><ChevronLeft size={16}/> Previous</button>
           {page+1} / {Math.ceil(data.total/pageSize)}

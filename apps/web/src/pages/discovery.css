@@ -80,7 +80,9 @@
 .dc-providers img { object-fit: contain; }
 .dc-card .dc-providers { padding: 1px 12px 14px 0; }
 .dc-games { grid-column: 1/-1; padding: 8px 14px; border-top: 1px solid var(--dc-rule); color: var(--dc-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.dc-comparison { min-height: 44px; justify-content: space-between; margin: -10px 0 5px; color: var(--dc-muted); overflow-wrap: anywhere; }
+.dc-comparison { flex-wrap: wrap; gap: 0 16px; margin: -10px 0 5px; color: var(--dc-muted); overflow-wrap: anywhere; }
+.dc-comparison span:not(:empty) { margin-right: auto; }
+.dc-comparison label { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--dc-cyan); font-weight: 700; cursor: pointer; }
 .dc-comparison button { min-height: 44px; min-width: 48px; }
 .dc-ranks { display: grid; gap: 10px; }
 .dc-ranks li { min-width: 0; display: flex; align-items: center; }
@@ -91,8 +93,8 @@
 .dc-score { font-size: .875rem; font-weight: 500; }
 .dc-score strong { color: var(--dc-cyan); font-size: 1.5rem; line-height: 1; }
 .dc-ranks label { display: grid; place-items: center; width: 48px; min-height: 52px; cursor: pointer; }
-.dc-ranks input { width: 18px; height: 18px; cursor: pointer; accent-color: #7250be; }
-.dark .dc-ranks input { color-scheme: dark; }
+.dc-ranks input, .dc-comparison input { width: 18px; height: 18px; cursor: pointer; accent-color: #7250be; }
+.dark .dc-ranks input, .dark .dc-comparison input { color-scheme: dark; }
 .dc-ranks [data-place="1"] { --medal: #edc77c; }
 .dc-ranks [data-place="2"] { --medal: #c2daed; }
 .dc-ranks [data-place="3"] { --medal: #d79c77; }

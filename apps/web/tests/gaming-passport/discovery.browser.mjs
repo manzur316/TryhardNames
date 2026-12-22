@@ -83,7 +83,8 @@ try {
   await loc('.dc-pages button').last().click();
   await loc('.dc-pages button:disabled').last().waitFor();
   await loc('a[href="/id/test25"]').waitFor();
-  assert.equal(await loc('.dc-me').innerText(),'Your rank · #1 ↗');
+  // This browser fixture is anonymous even when the mock returns a personal rank.
+  assert.equal(await loc('.dc-me').count(),0);
   assert.equal(last.page_no,1);
   await loc('.dc-pages button').first().click();
   await loc('a[href="/id/test0"]').waitFor();
