@@ -4,6 +4,8 @@ See the [community delivery plan](PASSPORT_COMMUNITY_PLAN.md) for remaining work
 
 The Players menu opens the newest listings at /players and global standings at /leaderboards. Search accepts an alias or @handle. Each distinct visible verified provider counts once. Equal scores share a position, so scores 4, 4, 3 rank 1, 1, 3. Filters preserve global positions. The signed-in player's rank is independent of pagination. This measures verified connections only.
 
+The Season archive in Leaderboards defaults to the latest closed UTC month. Select any available month or open a ranked season from Passport history. A month without public participants shows an empty table. Search and platform filters preserve the original positions, including gaps after a player withdraws. The current season counts participation XP only. No official game skill is inferred.
+
 ## Visibility
 
 Publish a Passport with at least one visible verified account. Open Public profile → Discovery. Both preferences save immediately and start off for existing and new profiles.

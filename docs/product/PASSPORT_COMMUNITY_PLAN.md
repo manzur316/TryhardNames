@@ -6,9 +6,13 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ### Registro de entrega
 
-**Estado actual · 22 de diciembre de 2026** · [Comunidad publicada](https://github.com/manzur316/TryhardNames/commit/23351b743ddd82c7b769d116dfe802f62c4b2c04) y comprobada en `www.tryhardnames.com` y el dominio raíz. Las lecturas anónimas de Players, Leaderboards y del perfil autorizado se comprobaron en 390, 768 y 1440 px sin errores ni desbordamientos. Se corrigió la rotura de la etiqueta de plataformas en móvil y la aparición inicial de resultados sin filtrar. Ocho consultas de filtros y paginación devolvieron el HTML esperado en producción. Se verificaron dos cambios de consentimiento desde el editor autenticado y el primer registro de posición. Google procesó el sitemap de tres páginas y aceptó la solicitud de indexación de cada una. La inspección inicial todavía no las mostraba en el índice.
+**Estado actual · 22 de diciembre de 2026** · [Archivo de temporadas en producción](https://github.com/manzur316/TryhardNames/commit/b4698300252b74792ad237ad80a4dd9603f7e8ed) en ambos dominios. En [Season archive](https://www.tryhardnames.com/leaderboards?board=archive) se podrán recorrer los cierres UTC. El servidor y Chrome mostraron el estado sin cierres, una fecha futura y una fecha inválida correctamente a 390, 768 y 1440 px. Se comprobó la navegación a la temporada activa y el regreso al ranking de conexiones. No hubo errores de página ni desbordamiento. Se repitieron la búsqueda por alias y plataforma, ocho peticiones filtradas, las tres vistas públicas y los controles de sitemap, canónicas, PNG, 301 y 404. No se cambió ninguna preferencia.
 
-**Siguiente verificación** · Para el segundo jugador y los flujos sociales hacen falta participantes reales con permisos activos. Las temporadas necesitan actividad en más de un día y un cierre UTC. Comparar métricas de los siguientes 7 y 28 días cuando existan datos. Mantener intactos los permisos del propietario. La adjudicación de Founder se verificó en el editor y no modificó el XP. Las opciones de difusión y participación social son independientes del directorio. No se enviaron mensajes ni se compartieron tarjetas.
+**Instalación de temporadas** · `9c53d6e` actualizó el cierre y la elegibilidad, `d2855c1` incorporó la navegación y `b469830` actualizó las misiones y el historial de Passport. El ensayo en Supabase con identificador `81d666c20cae70b3aa6a1dfa7377fd00bbad29c4758af90d226e461077e466f2` revirtió el cambio antes de instalar la versión gestionada `20261222053711 community_season_archive`. El historial contiene 16 versiones. Se comprobaron tres disparadores diferidos, RLS en las tablas privadas y la restricción de ejecución de las funciones internas. La consulta de [observación de casos reales](../../scripts/check-passport-observations.sql) devolvió seis comprobaciones de consistencia favorables. Hay un jugador elegible con ambos permisos. No se observó un segundo jugador, empate, denuncia, seguimiento recíproco, reto, historial de dos fechas ni cierre. Las comprobaciones sin casos presentes no validan esos flujos. Los avisos de Supabase incluyen protección de contraseñas filtradas desactivada y 13 evaluaciones de políticas de autenticación. Las tablas privadas sin políticas permanecen cerradas a clientes. No se amplían permisos para silenciar avisos.
+
+**Entrega anterior · 22 de diciembre de 2026** · [Comunidad publicada](https://github.com/manzur316/TryhardNames/commit/23351b743ddd82c7b769d116dfe802f62c4b2c04) y comprobada en `www.tryhardnames.com` y el dominio raíz. Las lecturas anónimas de Players, Leaderboards y del perfil autorizado se comprobaron en 390, 768 y 1440 px sin errores ni desbordamientos. Se corrigió la rotura de la etiqueta de plataformas en móvil y la aparición inicial de resultados sin filtrar. Ocho consultas de filtros y paginación devolvieron el HTML esperado en producción. Se verificaron dos cambios de consentimiento desde el editor autenticado y el primer registro de posición. Google procesó el sitemap de tres páginas y aceptó la solicitud de indexación de cada una. La inspección inicial todavía no las mostraba en el índice.
+
+**Siguiente verificación** · Para el segundo jugador y los flujos sociales hacen falta participantes reales con permisos activos. Las temporadas necesitan actividad en más de un día y un cierre UTC. Repetir la consulta agregada cuando haya participación. Comprobar el primer cierre tras el 1 de enero de 2027 UTC, los puestos de quienes hayan participado y el cambio de mes al existir dos cierres. Comparar los 7 y 28 días de Search Console a partir del 29 de diciembre de 2026 y del 19 de enero de 2027, respectivamente, teniendo en cuenta el retraso de los informes. Mantener intactos los permisos del propietario. La adjudicación de Founder se verificó en el editor y no modificó el XP. Las opciones de difusión y participación social son independientes del directorio. No se enviaron mensajes ni se compartieron tarjetas.
 
 Los registros siguientes describen pasos anteriores y su evidencia. La tabla de entregas identifica las versiones vigentes y el punto de reversión.
 
@@ -64,7 +68,7 @@ Los registros siguientes describen pasos anteriores y su evidencia. La tabla de 
 
 - [x] HTML, canonical, metadatos, datos estructurados y sitemap en [la función de comunidad](../../apps/api/src/services/communityPage.mjs), mediante el punto de entrada existente de la API.
 - [x] Dos permisos independientes en Gaming Passport → Public profile → Discovery. Ambos empiezan desactivados, incluso para perfiles ya publicados.
-- [ ] Probar esta matriz como propietario y visitante anónimo con un perfil publicado elegible.
+- [ ] Se verificaron el estado inicial y ambos permisos activos. También se guardó el estado de solo directorio. Falta verificar todas las salidas del estado intermedio y el permiso exclusivo de buscadores con elecciones reales.
 
 | Directorio | Buscadores | Directorio y ranking | URL individual en sitemap e indexación permitida |
 | --- | --- | --- | --- |
@@ -73,7 +77,7 @@ Los registros siguientes describen pasos anteriores y su evidencia. La tabla de 
 | Desactivado | Activado | Ausente | Sí |
 | Activado | Activado | Presente | Sí |
 
-Con ambos permisos desactivados el enlace público sigue funcionando. Las páginas del directorio pueden mostrar el alias en buscadores aunque la URL individual tenga noindex. Explicarlo en la interfaz antes del lanzamiento. Al despublicar, comprobar HTTP 404, retirada del sitemap y del directorio, y permisos desactivados al volver a publicar.
+Con ambos permisos desactivados el enlace público sigue funcionando. Las páginas del directorio pueden mostrar el alias en buscadores aunque la URL individual tenga noindex. La interfaz comunica la diferencia antes de aceptar. Al despublicar, comprobar HTTP 404, retirada del sitemap y del directorio, y permisos desactivados al volver a publicar.
 
 - [x] Se comprobó localmente la tarjeta dinámica de Discord y la retirada de sus datos al revocar la autorización. Las copias externas pueden demorar su actualización.
 - [x] Revisadas las cinco causas de exclusión de Search Console, los dos sitemaps históricos y las páginas rastreadas. El sitemap estático actual contiene 110 enlaces.
@@ -84,6 +88,8 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 - [x] `/leaderboards` muestra la posición global y la personal. Cada plataforma verificada visible cuenta una vez. Con 4, 4 y 3 plataformas los puestos son 1, 1 y 3. El filtro conserva el puesto global.
 - [ ] La posición personal funcionó con sesión real. Probar empates, duplicados, revocaciones, cuenta fuera de la primera página y usuarios sin participación. Confirmar que solo se muestra información publicada.
 - [x] Se documentó el podio compartido y el historial de posición global en [progreso](PASSPORT_PROGRESS.md). El editor solo compara puestos de dos fechas observadas. Se registró el primer día con sesión real. Queda verificar el cambio entre dos fechas.
+
+- [x] El archivo permite elegir el mes y conserva el puesto de cierre. La consulta de seguidos requiere un perfil listado con participación social. El cambio de fecha UTC actualiza las misiones sin efectuar registros diarios. Se comprobó el selector con dos meses en memoria. Falta la lectura de puestos reales tras el cierre.
 
 ### Evidencia y salida a producción
 
@@ -97,10 +103,11 @@ La rama `feature/passport-community` contiene los cambios. No se hizo merge en m
 | Comunidad | `3cc644c` | `dpl_67wfX13MuMtAMx2GVuKeGkUCrbWy` · Preferencias reales, directorio, ranking, SEO, XP e insignias comprobados |
 | Resultado único | `a62de6c` | `dpl_2Qip2RNefTw3yKBz6NQauzm4yZGH` · Corrección de texto en móvil y comparación disponible solo cuando hay dos jugadores visibles |
 | Código y filtros de servidor | `2e20529`, `23351b7` | `dpl_BZRm3HxwRRRcP4Y4L1XwrM73nNFq` · El servidor y el cliente usan los mismos filtros y unidades de puntuación |
+| Archivo y elegibilidad | `9c53d6e`, `d2855c1`, `b469830` | `dpl_9ZUhi2XHBiNshB7PsCVZ6zS6gzbf` · Selector de mes, historial enlazado y actualización al cambiar de día |
 
-Últimas pruebas sin conexión, con solapamiento entre conjuntos. Web 223, API 109, Passport 123, autenticación 92, SEO 181, indexabilidad 9, compilación 5, generador de SQL 5 y solicitudes de integración 33. Pasaron lint de web y API. Chrome validó 237 combinaciones de página y ancho y otras 20 de directorio y clasificación con uno o dos resultados en memoria. Los registros sintéticos no se envían al servicio.
+Últimas pruebas sin conexión, con solapamiento entre conjuntos. Web 230, API 110, Passport 123, autenticación 92, SEO 181, indexabilidad 9, compilación 5, generadores de SQL 9 y solicitudes de integración 35. Pasaron lint de web y API. Chrome validó 237 combinaciones de página y ancho y otras 28 de directorio, clasificación y archivo en memoria. El panel de progreso pasó en 320, 390, 768 y 1440 px, incluido el acceso por teclado a una temporada con puesto. Los registros sintéticos no se envían al servicio.
 
-En producción se recorrieron las 110 canónicas estáticas y las tres rutas de comunidad. Se verificaron 200, 301, 404, cabeceras privadas sin caché, búsquedas filtradas sin indexación y el PNG. Los estados 429 y 503 se comprobaron sin red. No inducir errores, carga o sanciones en el servicio. Para revertir la última corrección web conservar el despliegue de comunidad `a62de6c` y las dos migraciones. Evitar versiones que ignoren el consentimiento. Corregir el esquema con migraciones incrementales.
+En producción se recorrieron las 110 canónicas estáticas y las tres rutas de comunidad. Se verificaron 200, 301, 404, cabeceras privadas sin caché, búsquedas filtradas sin indexación y el PNG. Los estados 429 y 503 se comprobaron sin red. No inducir errores, carga o sanciones en el servicio. Para revertir la última corrección web conservar el despliegue de comunidad `23351b7` y las tres migraciones gestionadas. Evitar versiones que ignoren el consentimiento. Corregir el esquema con migraciones incrementales.
 
 ## Fases 4 a 7 · Desplegadas, con validación conectada parcial
 

@@ -28,9 +28,15 @@ Cada 100 XP se sube un nivel. Los umbrales de rango son Rookie 0, Bronze 100, Si
 
 ## Reglas de clasificación
 
-Cada proveedor visible distinto da un punto de conexiones. Los empates comparten puesto y saltan el siguiente. Filtrar no cambia los puestos salvo al pedir explícitamente la clasificación de una plataforma. XP total, semanal y mensual incluyen hitos. La clasificación de temporada solo suma participación del mes, sin ventaja por antigüedad o número de plataformas. Trending usa 168 horas móviles. Rising Stars limita a 720 horas de XP y a los primeros 30 días desde la primera verificación en este sistema. Following incluye a la cuenta propia y sus seguidos elegibles. Popular cuenta seguidores voluntarios con publicación elegible. Ningún puesto es una clasificación oficial de habilidad.
+Cada proveedor visible distinto da un punto de conexiones. Los empates comparten puesto y saltan el siguiente. Filtrar no cambia los puestos salvo al pedir explícitamente la clasificación de una plataforma. XP total, semanal y mensual incluyen hitos. La clasificación de temporada solo suma participación del mes, sin ventaja por antigüedad o número de plataformas. Trending usa 168 horas móviles. Rising Stars limita a 720 horas de XP y a los primeros 30 días desde la primera verificación en este sistema. Following requiere pertenencia social y una ficha elegible en el directorio. Incluye a la cuenta propia y sus seguidos si comparten XP. Popular cuenta seguidores voluntarios con publicación elegible. Ningún puesto es una clasificación oficial de habilidad.
 
-El archivo guarda los meses cerrados en la primera lectura pertinente, con clave única de mes y puestos originales. La participación se registra durante el mes. Una baja posterior oculta al jugador sin recalcular puestos ajenos. Un usuario ve su historial y la tabla pública muestra el mes anterior. No hay procesos periódicos adicionales. País y logros por juego quedan fuera de las puntuaciones al no existir un dato comparable voluntario y autorizado entre proveedores.
+El archivo guarda los meses cerrados en la primera lectura pertinente, con clave única de mes y puestos originales. La participación se registra durante el mes. Una baja posterior oculta al jugador sin recalcular puestos ajenos. El propietario ve su historial completo. Solo los meses con puesto enlazan al archivo. La tabla pública muestra el último cierre por defecto y acepta `/leaderboards?board=archive&season=YYYY-MM`. Se conservan los filtros al elegir otra temporada y la página vuelve a la primera. El valor explícito de un mes aún no cerrado da una vista sin resultados. Fechas fuera de formato o repetidas se descartan. Las vistas filtradas llevan noindex. No hay procesos periódicos adicionales.
+
+Un bloqueo compartido por mes UTC permite escrituras simultáneas de progreso. El cierre espera su fin con un bloqueo exclusivo del mismo mes. Una acción en espera que cruzó medianoche debe reintentarse con una fecha nueva. Tanto la clave diaria como la fecha de obtención se basan en el mismo instante del servidor. El panel vuelve a sincronizar al cambiar de día y al regresar a una pestaña que quedó inactiva. Esa sincronización no hace check-in ni cuenta como apertura del editor. Los objetivos diarios acumulados se muestran hasta 3/3 y 8/8.
+
+El cambio de selección pública se evalúa al final de la transacción, después de sustituir los vínculos. Al quitar la última prueba pública se sale de la competición en curso. Una lista restaurada solo permite regresar si aún hay consentimiento de progreso y actividad del mes. El cierre conserva los puestos originales. Las preferencias actuales deciden a quién se puede ver.
+
+País y logros por juego quedan fuera de las puntuaciones al no existir un dato comparable voluntario y autorizado entre proveedores.
 
 ## Comunidad y medición
 
@@ -40,7 +46,13 @@ Los contadores son por día y acción. No guardan términos de búsqueda ni alia
 
 ## Operación y retorno
 
-**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. Son 15 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. El cambio de archivo de temporadas `20261223000200_community_season_archive.sql` se registró como `20261222053711`. Son 16 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+
+### Comprobación posterior
+
+Con la conexión limitada al proyecto, `scripts/check-passport-observations.sql` ejecuta una sola consulta agregada. Las claves de `consistency` deben ser verdaderas. Una clave verdadera en `examples` indica que ya existe un caso para observar. La verificación funcional sigue siendo necesaria y depende de la voluntad de los participantes. El archivo no consume cupos de navegación, no cierra meses y no expone identidades. No ejecutar los archivos de datos de prueba en el servicio.
+
+El generador `scripts/prepare-season-archive-sql.mjs` solo era aplicable al historial de 15 versiones. Su ensayo comprobó las funciones de partida, permisos, calendario, restricciones de sesión y 15 consultas de tablas. Revirtió las consultas internas y luego el bloque completo con Z0002. La publicación usó el cuerpo idéntico y conservó los parámetros públicos y los permisos de ejecución. Ante un fallo de la web, el despliegue anterior `23351b7` sigue siendo compatible. Para problemas de datos, corregir mediante una migración incremental sin recalcular puestos cerrados.
 
 ### Procedimiento de la primera publicación (histórico)
 
