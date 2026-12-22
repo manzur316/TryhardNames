@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFilters, compareRanks, publicAvatar, scoreLabel, distinctions, archiveInfo, discoveryMode,
+import { readFilters, compareRanks, publicAvatar, playerPortrait, scoreLabel, distinctions, archiveInfo, discoveryMode,
   filteredListing, updateFilters } from '../../src/pages/discovery.js';
 
 test('selects exactly one valid archive month without changing the UI board or other modes', () => {
@@ -99,6 +99,26 @@ test('avatars reject arbitrary hosts, credentials, insecure schemes, and non-ima
   }
   assert.equal(publicAvatar('https://a.ppy.sh/14'), 'https://a.ppy.sh/14');
   assert.equal(publicAvatar('https://www.tryhardnames.com/passport/moonlit-avatar.webp'), '/passport/moonlit-avatar.webp');
+});
+test('only an explicit public Moonlit flag supplies the local portrait and automatic Obsidian frame', () => {
+  for (const moonlit of [undefined, null, false, 1, 'true']) {
+    const portrait = playerPortrait({ moonlit, themeId:'theme.obsidian-pulse', avatarFrameId:'auto' });
+    assert.equal(portrait.src, null);
+    assert.equal(portrait.frame.src, null);
+  }
+  for (const avatarFrameId of [undefined, 'auto']) {
+    const portrait = playerPortrait({ moonlit:true, avatarUrl:null, avatarFrameId });
+    assert.equal(portrait.src, '/art/moonlit-portrait.webp');
+    assert.equal(portrait.frame.id, 'obsidian');
+  }
+});
+test('approved avatar URLs and explicit or earned frames take priority over theme defaults', () => {
+  const player = { moonlit:true, avatarUrl:'https://a.ppy.sh/14', avatarFrameId:'minimal' };
+  assert.equal(playerPortrait(player).src, player.avatarUrl);
+  assert.equal(playerPortrait(player).frame.src, null);
+  assert.equal(playerPortrait({ ...player, avatarFrameId:'astral' }).frame.id, 'astral');
+  assert.equal(playerPortrait({ ...player, cosmetic:{ frame:'frame_aurora' } }).frame.src, '/passport/rewards/frame_aurora.webp');
+  assert.equal(playerPortrait({ ...player, avatarUrl:'https://untrusted.example/avatar' }).src, '/art/moonlit-portrait.webp');
 });
 test('tied positions stay tied and gaps reflect actual rank', () => {
   const first = { slug: 'alpha', rank: 1 };

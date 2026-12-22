@@ -5,12 +5,11 @@ import { achievement } from '../community/achievements.js';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { PUBLIC_PROVIDER_NAMES as platforms } from '@/gaming-passport/data/publicPassportV2.js';
-import { resolveAvatarFrame } from '@/gaming-passport/data/avatarFrames.js';
 import { resolveProfileBackground } from '@/gaming-passport/data/profileBackgrounds.js';
 import { communityMeta } from '@/seo/community.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { archiveInfo, boards, compareRanks, discoveryMode, distinctions, filteredListing, readFilters,
-  publicAvatar, pageSize, scoreLabel, updateFilters } from './discovery.js';
+  playerPortrait, pageSize, scoreLabel, updateFilters } from './discovery.js';
 import { recordEvent } from '@/community/metrics.js';
 import './discovery.css';
 
@@ -59,17 +58,14 @@ function usePlayers(filters, user, retry) {
 }
 
 function Portrait({ player }) {
-  const src = publicAvatar(player.avatarUrl);
+  const { src, frame } = playerPortrait(player);
   const [failed, setFailed] = useState(null);
-  const frame = distinctions(player).frame
-    ? { size:74, top:12.7, src:'/passport/rewards/frame_aurora.webp' }
-    : resolveAvatarFrame(player.avatarFrameId);
   const tint = [...player.slug].reduce((total, c) => total + c.codePointAt(0), 0) % 360;
   const crop = frame.src ? { width: frame.size + '%', top: frame.top + '%', left: (100-frame.size)/2 + '%' } : {};
   return <span className="dc-portrait" aria-hidden="true" style={{ '--tint': tint }}>
     <span className="dc-face" style={crop}>
       {src && src !== failed ? <img loading="lazy" decoding="async" alt="" referrerPolicy="no-referrer" src={src} onError={() => setFailed(src)} />
-        : <span>{Array.from(player.alias || player.slug)[0]}</span>}
+        : <span>{Array.from(player.alias || player.slug)[0].toUpperCase()}</span>}
     </span>
     {frame.src && <img className="dc-ornament" loading="lazy" decoding="async" alt="" src={frame.id ? '/passport/discovery/frame-' + frame.id + '.webp' : frame.src}/>}
   </span>;

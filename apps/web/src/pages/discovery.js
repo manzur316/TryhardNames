@@ -1,4 +1,5 @@
 import { PUBLIC_PROVIDER_NAMES as platformNames } from '../gaming-passport/data/publicPassportV2.js';
+import { resolveAvatarFrame } from '../gaming-passport/data/avatarFrames.js';
 export const pageSize = 24;
 export const boards = new Map([
   ['rank', ['Verified platforms', 'One point per distinct public verified platform. Select a platform to switch between global and platform positions.']],
@@ -95,6 +96,16 @@ export function publicAvatar(value) {
       && /^\/passport\/[a-z0-9/-]+\.(png|webp)$/i.test(url.pathname)) return url.pathname;
     return null;
   } catch { return null; }
+}
+
+export function playerPortrait(player) {
+  // The directory exposes a theme flag, never the editable scene.
+  const moonlit = player.moonlit === true;
+  const src = publicAvatar(player.avatarUrl) || (moonlit ? '/art/moonlit-portrait.webp' : null);
+  const frame = distinctions(player).frame
+    ? { size:74, top:12.7, src:'/passport/rewards/frame_aurora.webp' }
+    : resolveAvatarFrame(player.avatarFrameId, moonlit);
+  return { src, frame };
 }
 
 export function compareRanks(a,b) {
