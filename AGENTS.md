@@ -17,6 +17,10 @@ El propietario autoriza delegar trabajo paralelo y generar imágenes para Tryhar
 
 Usa Figma para nodos, bibliotecas o prototipos editables, Canva para material social y Blender para geometría o animación 3D cuando ayuden al encargo y estén disponibles. Consulta las skills correspondientes. Evita enviar datos privados o secretos y no compartas archivos, publiques mensajes o despliegues fuera del alcance autorizado. Un conector instalado puede requerir autenticación.
 
+## Entorno único
+
+El propietario autorizó cambios en la producción existente de TryhardNames y pidió trabajar solo allí. No crees ni uses staging, despliegues de preview, workers de prueba, bases o proyectos adicionales, ni cargues usuarios o datos de ejemplo en producción. Verifica el destino antes de escribir. Revisa los efectos automáticos de GitHub y Vercel antes de publicar. Conserva los recursos existentes. Para las comprobaciones sin conexión usa compilación, análisis y pruebas unitarias. Nunca ejecutes resets, semillas o suites con fixtures contra producción.
+
 ## Producto y verificación
 
 - Consulta el plan de comunidad en `docs/product/PASSPORT_COMMUNITY_PLAN.md` cuando esté disponible para seguir las fases. Distingue boceto, implementación local, prueba conectada y producción. Una fase pausada solo se retoma cuando lo pide el propietario.

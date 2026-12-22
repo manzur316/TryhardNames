@@ -25,7 +25,7 @@ export function getSeoRouting() {
       { source: '/players', destination: '/api/community.mjs?view=recent' },
       { source: '/leaderboards', destination: '/api/community.mjs?view=rank' },
       ...paths.filter(path => !['/players', '/leaderboards'].includes(path)).map(source => ({ source, destination: prerenderPaths.has(source) ? prerenderDestination(source) : '/_app.html' })),
-      { source: '/id/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9])', destination: '/api/community.mjs?view=profile&slug=:slug' },
+      { source: '/id/:slug([A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9])', destination: '/api/community.mjs?view=profile&slug=:slug' },
     ],
   };
 }

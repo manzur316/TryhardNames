@@ -139,7 +139,8 @@ $$;
 revoke all on function private.read_public_passport(text) from public, anon, authenticated;
 grant usage on schema private to anon;
 grant execute on function private.read_public_passport(text) to anon, authenticated;
-create function public.get_public_gaming_passport_projection(public_slug text) returns jsonb
+-- June environments already have the v1 RPC with this signature.
+create or replace function public.get_public_gaming_passport_projection(public_slug text) returns jsonb
 language sql security invoker set search_path = '' as $$ select private.read_public_passport(public_slug); $$;
 revoke all on function public.get_public_gaming_passport_projection(text) from public, anon, authenticated;
 grant execute on function public.get_public_gaming_passport_projection(text) to anon, authenticated;

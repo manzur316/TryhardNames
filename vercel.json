@@ -500,11 +500,16 @@
       "destination": "/valorant/vct.html"
     },
     {
-      "source": "/id/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9])",
+      "source": "/id/:slug([A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9])",
       "destination": "/api/community.mjs?view=profile&slug=:slug"
     }
   ],
   "redirects": [
+    {
+      "source": "/clan-name-generator",
+      "destination": "/gamer-names",
+      "permanent": true
+    },
     {
       "source": "/cool-names",
       "destination": "/gamer-names/cool",

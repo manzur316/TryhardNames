@@ -54,6 +54,7 @@ export function renderCommunity(shell, view, data, filtered = false) {
     head += '<link data-react-helmet="true" rel="canonical" href="' + escape(canonical) + '">';
     for (const [key, value] of Object.entries({ title: meta.title, description: meta.description, url: canonical, type: meta.ogType || 'website' })) {
       head += '<meta data-react-helmet="true" property="og:' + key + '" content="' + escape(value) + '">';
+      if (key !== 'type') head += '<meta data-react-helmet="true" name="twitter:' + key + '" content="' + escape(value) + '">';
     }
     if (profile) {
       const schema = profileSchema(data);
@@ -74,9 +75,15 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   const { view, slug, part } = req.query;
   const card = view === 'card';
+  if (req.method && !['GET','HEAD'].includes(req.method)) {
+    res.setHeader('Allow','GET, HEAD');
+    return res.status(405).end();
+  }
+  if (view === 'profile' && typeof slug === 'string' && slug !== slug.toLowerCase()
+    && slugPattern.test(slug.toLowerCase())) return res.redirect(301, '/id/' + slug.toLowerCase());
   if (!['sitemap','profile','recent','rank','card'].includes(view) ||
       ((view === 'profile' || card) && (typeof slug !== 'string' || !slugPattern.test(slug))) ||
-      (part !== undefined && !/^[1-9][0-9]{0,4}$/.test(part))) return res.status(404).end();
+      (view === 'sitemap' && part !== undefined && (typeof part !== 'string' || !/^[1-9][0-9]{0,4}$/.test(part)))) return res.status(404).end();
   let data;
   let status = 200;
   try {
@@ -89,8 +96,12 @@ export default async function handler(req, res) {
       res.setHeader('Content-Type', 'image/png');
       return res.end(png);
     }
-    if (!data) status = 404;
+    if (!data || (view === 'profile' && data.indexable && data.slug !== slug)) {
+      status = 404;
+      data = null;
+    }
     if (view === 'sitemap') {
+      if (!data || (part && (data.total <= 1000 || Number(part) > Math.ceil(data.total / 1000)))) return res.status(404).end();
       res.setHeader('Content-Type', 'application/xml; charset=utf-8');
       return res.end(sitemap(data, part));
     }
@@ -99,6 +110,7 @@ export default async function handler(req, res) {
       res.setHeader('Retry-After','60');
       return res.status(429).end();
     }
+    res.setHeader('Retry-After','120');
     if (card) return res.redirect(302, DEFAULT_OG_IMAGE);
     if (view === 'sitemap') return res.status(503).end();
     status = 503;
@@ -106,5 +118,5 @@ export default async function handler(req, res) {
   if (status !== 200 || (view === 'profile' && !data?.indexable)) res.setHeader('X-Robots-Tag', 'noindex');
   const shell = await readFile(join(process.cwd(), 'apps/web/dist/_app.html'), 'utf8');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.status(status).end(renderCommunity(shell, view, data, !!(req.query.q || req.query.platform || req.query.page)));
+  res.status(status).end(renderCommunity(shell, view, data, view !== 'profile' && ['q','platform','page','tab','scope','game','search','board'].some(key => !!req.query[key])));
 }

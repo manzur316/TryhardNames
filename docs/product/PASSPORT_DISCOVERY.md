@@ -15,9 +15,8 @@ Publish a Passport with at least one visible verified account. Open Public profi
 
 ## Release checks
 
-1. Apply supabase/migrations/20261222000000_passport_discovery.sql after the existing publication migrations in a test environment. The frontend and server function both need VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.
-2. Run npm test, npm run build and npm run lint --prefix apps/web. For a disposable empty PostgreSQL database only, run psql -X -v ON_ERROR_STOP=1 -f scripts/test-discovery.sql. This test uses fake auth and publication tables and rolls back.
-3. In a Vercel preview, check /players, /leaderboards, /passport-sitemap.xml and /id/<handle> with and without JavaScript. Confirm individual profile responses switch between noindex and index, and a private profile returns 404. Verify the Vercel function includes apps/web/dist/_app.html.
-4. Confirm all four preference combinations using a signed-in owner and an anonymous visitor. Test unpublishing, account revocation and another user's attempted preference change. Apply the database migration before releasing the web build.
+Only the existing TryhardNames production project is authorized. Use offline unit and build checks, then verify the destination, migration history and read-only production state. Never run fixture or reset scripts on production. Apply reviewed additive migrations in order before the matching application release. Keep the previous application version available for rollback and keep consent data intact.
 
-The first version evaluates the public projection for each opted-in Passport per listing request. Monitor database latency and review query plans as participation grows. A future optimization must preserve revocation and consent checks.
+Verify /players, /leaderboards, /passport-sitemap.xml and consented /id/ links both with and without JavaScript. Check noindex, canonical URLs, 404s, image dimensions and removal after voluntary withdrawal. Do not change users' choices to test a flow. The deployment must include apps/web/dist/_app.html, VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY.
+
+Directory queries use the active public link epoch and selected providers. Only Steam games selected for public display enter game search. Monitor database latency and query plans as participation grows.

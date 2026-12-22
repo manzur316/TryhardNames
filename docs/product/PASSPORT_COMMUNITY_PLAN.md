@@ -2,7 +2,14 @@
 
 Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. Las fases de este documento corresponden a la sesión de producto. Los hitos RM del repositorio conservan su numeración.
 
-**Retomar aquí** — Revisar el conjunto de cambios locales, incluidos los archivos nuevos, y guardarlo en una rama de trabajo. Aplicar la [migración](../../supabase/migrations/20261222000000_passport_discovery.sql) en una base de prueba con las migraciones anteriores y conectar una vista previa de Vercel. Seguir las [comprobaciones de publicación](PASSPORT_DISCOVERY.md). Aún falta validar el recorrido conectado y publicar.
+**Retomar aquí** — Únicamente producción existente por decisión del propietario. Sin bases adicionales, workers de prueba, previews, staging ni datos ficticios. No ejecutar scripts de fixtures en producción. Separar en cada entrega la verificación sin conexión y la observación del servicio publicado. Revisar disparadores automáticos antes de enviar commits.
+
+### Registro de entrega
+
+- Rama local `feature/passport-community` desde `0c3936f`. Dirección de arte y ocho skills en `ebfed15`. Directorio, SEO y clasificaciones iniciales en `a5edafd`.
+- Fases 1 a 3 implementadas localmente. La comprobación SQL previa a la decisión de entorno único cubrió permisos, visibilidad, empate, revocación y sitemap con más de 1000 perfiles en una transacción revertida. Sin datos de prueba en el servicio. Nueva dirección visual en [Discovery](../design/discovery-review/), [Passport](../design/passport-review/) y [rangos](../design/ranks/).
+- Se revisaron los cinco motivos de exclusión en Search Console y las consultas y páginas principales a 90 días. Los dos hosts de clan-name-generator terminaban en 404. Se preparó una redirección a gamer-names. El 404 de un archivo JS con línea y columna no corresponde a una página. No publicar aquí consultas privadas ni identificadores de cuenta.
+- Fases 4 a 7 en desarrollo. Conector Supabase sin permisos sobre el proyecto correcto. Verificar acceso en la consola de producción, historial y compatibilidad antes de cualquier DDL. Sin migraciones ni despliegues de esta entrega confirmados en producción.
 
 ## Inventario de las nueve mejoras
 
@@ -12,7 +19,7 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 | HTML inicial | Implementado | Inspeccionar la respuesta sin JavaScript para un perfil autorizado, uno solo por enlace y uno privado. |
 | Títulos y descripciones | Implementado | Comparar el HTML inicial y el resultado en React, con y sin biografía. |
 | Buscador | Implementado | Validar alias, @usuario, filtros combinados, cero coincidencias y paginación con Supabase. |
-| Directorio | Implementado | Comprobar altas recientes, bajas, navegación móvil y enlaces a perfiles reales de prueba. |
+| Directorio | Implementado | Comprobar altas recientes, bajas, navegación móvil y enlaces a perfiles reales que dieron su consentimiento. |
 | ProfilePage y Person | Implementado | Validar el JSON-LD en la URL desplegada y su ausencia al retirar el permiso. |
 | Vista previa en Discord | Parcial | Hay metadatos Open Graph de texto. Falta imagen personalizada, alternativa genérica y prueba de vista previa con autorización para compartir. |
 | Visibilidad individual | Implementado | Verificar las cuatro combinaciones de permisos, sesión ajena, suspensión y retirada del consentimiento. |
@@ -56,11 +63,11 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 En local pasaron 199 pruebas web, 4 de renderizado, compilación y lint web. Se probaron el [SQL aislado](../../scripts/test-discovery.sql) con autenticación y proyección simuladas, y la interfaz con cuatro jugadores ficticios en Chrome.
 
-- [ ] Registrar rama y commit, entorno de prueba, migración aplicada, URL de vista previa, fecha y resultados de la matriz. No guardar secretos ni datos privados.
+- [ ] Registrar rama y commit, producción de destino, migración aplicada, versión desplegada, fecha y resultados de la matriz. No guardar secretos ni datos privados.
 - [ ] Verificar las rutas de Vercel, los estados 200, 404 y 503, la ausencia de contenido privado en caché y el coste de las consultas. Acordar cómo volver a la versión anterior sin perder preferencias de privacidad.
 - [ ] Publicar primero la migración y después la aplicación. Repetir pruebas anónimas y autenticadas. Registrar versión desplegada e incidencias antes de cerrar las tres fases.
 
-## Fases posteriores · Propuestas pendientes
+## Fases 4 a 7 · En desarrollo
 
 | Fase | Alcance | Criterio de cierre |
 | --- | --- | --- |
