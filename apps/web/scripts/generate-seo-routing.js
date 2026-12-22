@@ -11,7 +11,7 @@ const expected = { ...current, ...getSeoRouting(), functions: {
   'api/index.mjs': {
     ...current.functions['api/index.mjs'],
     includeFiles: communityEnabled
-      ? '{apps/api/src/integrations/steam/openidWorker.js,apps/api/src/integrations/roblox/supabase-root-2021.crt,apps/web/dist/_app.html,node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff}'
+      ? '{apps/api/src/integrations/steam/openidWorker.js,apps/api/src/integrations/roblox/supabase-root-2021.crt,apps/web/dist/_app.html,apps/web/src/community/horizon.webp,node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff}'
       : files,
   }
 } };

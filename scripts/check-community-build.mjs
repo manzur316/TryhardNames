@@ -27,6 +27,8 @@ if (!communityEnabled) {
 const include = config.functions['api/index.mjs'].includeFiles;
 assert.ok(include.includes(dist + '/_app.html'));
 assert.ok(include.includes('rajdhani-latin-700-normal.woff'));
+assert.ok(include.includes('apps/web/src/community/horizon.webp'));
+await access('apps/web/src/community/horizon.webp');
 await access(join(dist, '_app.html'));
 assert.match(await readFile(join(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/www\.tryhardnames\.com\/passport-sitemap\.xml/i);
 
