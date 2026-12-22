@@ -49,19 +49,21 @@ export function readUnifiedFavoriteNames() {
  * Persist names into v1 (primary). Optionally mirror into legacy key as best-effort
  * (only when legacy is present) to keep older UI surfaces from diverging.
  */
-export function writeUnifiedFavoriteNames(names, { mirrorLegacy = true } = {}) {
+export function writeUnifiedFavoriteNames(names, { mirrorLegacy = true, onError } = {}) {
   const next = uniqStrings(names);
   // Notify observers only after both guest formats contain the new value.
-  if (mirrorLegacy && typeof window !== 'undefined') mirrorLegacyNames(next);
-  persistFavoritesArray(next);
+  const mirrored = !mirrorLegacy || typeof window === 'undefined' || mirrorLegacyNames(next);
+  const persisted = persistFavoritesArray(next, mirrored);
+  if (!persisted || !mirrored) onError?.();
+  return persisted && mirrored;
 }
 
 function mirrorLegacyNames(next) {
 
   // Mirror only if legacy key exists to avoid creating a new backend-like format.
   let hasLegacy;
-  try { hasLegacy = localStorage.getItem(LEGACY_KEY) != null; } catch { return; }
-  if (!hasLegacy) return;
+  try { hasLegacy = localStorage.getItem(LEGACY_KEY) != null; } catch { return false; }
+  if (!hasLegacy) return true;
 
   const legacy = readLegacyRecords();
   const legacyByName = new Map(
@@ -88,8 +90,9 @@ function mirrorLegacyNames(next) {
 
   try {
     localStorage.setItem(LEGACY_KEY, JSON.stringify(mirrored));
+    return true;
   } catch {
-    // ignore
+    return false;
   }
 }
 

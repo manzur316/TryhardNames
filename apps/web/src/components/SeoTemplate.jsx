@@ -303,8 +303,9 @@ const CollectionPage = ({ pageData }) => {
   const toggleFavorite = async (name) => {
     if (!favoriteStore || favoriteStore.isLoading) return;
     const saved = favoriteStore.isFavorite(name);
-    if (saved) await favoriteStore.removeFavorite(name);
-    else if (!await favoriteStore.addFavorite(name, category, pageData.slug, 'Neutral', { sourcePath: path, keyword })) return;
+    const changed = saved ? await favoriteStore.removeFavorite(name)
+      : await favoriteStore.addFavorite(name, category, pageData.slug, 'Neutral', { sourcePath: path, keyword });
+    if (!changed) return;
     trackEvent(saved ? 'REMOVE_FAVORITE' : 'SAVE_FAVORITE', { pageSlug: pageData.slug, category, keyword, name });
   };
 
@@ -483,6 +484,7 @@ const CollectionPage = ({ pageData }) => {
           )}
 
           {/* Tool-first generated names surface */}
+          {favoriteStore?.syncError && <p role="status" className="mb-4">{favoriteStore.syncError}</p>}
           {pageData.names && pageData.names.length > 0 && (
             <div className="mb-14 sm:mb-16 flex flex-col">
               <div className="tn-collection-heading">

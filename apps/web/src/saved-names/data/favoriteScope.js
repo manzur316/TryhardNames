@@ -35,7 +35,7 @@ export function storePendingNames(scope, names) {
   }
 }
 
-export function unsyncedNames(scope, rows) {
+export function unsyncedNames(scope, rows, pending = pendingNames(scope)) {
   const synced = new Set(rows.map(row => normalizeSavedNameKey(row.name)));
-  return pendingNames(scope).filter(name => !synced.has(normalizeSavedNameKey(name)));
+  return pending.filter(name => !synced.has(normalizeSavedNameKey(name)));
 }

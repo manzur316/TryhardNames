@@ -15,7 +15,25 @@ const legacyIdentity = () => pb?.authStore?.isValid ? pb.authStore.model?.id || 
 const watchLegacy = callback => pb?.authStore?.onChange?.(callback) || (() => {});
 const initialState = { favorites: [], isLoading: true, storageMode: 'local', syncError: '' };
 const pendingWarning = 'Some names are only available in this tab. Export them to keep a copy.';
+const guestWarning = 'Could not save changes on this device. Export your picks before leaving this page.';
+const removeWarning = 'Could not confirm removal from your account. Refresh and try again.';
 const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+// Keep overlapping changes to one name in order, even across route changes.
+// Different names can still save independently.
+function queueWrite(store, key, action) {
+  const previous = store.writes.get(key);
+  const next = Promise.resolve(previous).then(action, () => action()).finally(() => {
+    if (store.writes.get(key) === next) store.writes.delete(key);
+  });
+  store.writes.set(key, next);
+  return next;
+}
+
+function setPending(store, names) {
+  store.pending = uniqNames(names);
+  storePendingNames(store.scope, store.pending);
+}
 
 export const FavoritesProvider = ({ children }) => {
   const auth = useAuth();
@@ -24,7 +42,9 @@ export const FavoritesProvider = ({ children }) => {
   const scope = favoriteScope(auth.isLoading, ownerId, legacyId);
   // A new identity gets a fresh state even on A → B → A. Never remount the
   // page tree or expose the previous snapshot while the next load is pending.
-  const store = useMemo(() => ({ scope, active: false, revision: 0, state: initialState }), [scope]);
+  const store = useMemo(() => ({
+    scope, active: false, revision: 0, state: initialState, writes: new Map(), pending: pendingNames(scope),
+  }), [scope]);
   const [snapshot, setSnapshot] = useState(null);
   const { favorites, isLoading, storageMode, syncError } = snapshot?.store === store ? snapshot.state : initialState;
   const current = useCallback(() => store.active && !!scope &&
@@ -42,15 +62,19 @@ export const FavoritesProvider = ({ children }) => {
 
   const loadFavorites = useCallback(async () => {
     if (!current()) return;
+    // A storage event or refresh must not discard guest changes held in memory.
+    if (scope === 'guest' && store.state.syncError === guestWarning) return;
     const revision = ++store.revision;
     const valid = () => current() && revision === store.revision;
     update({ isLoading: true });
     try {
       if (scope === 'guest') {
         const names = readUnifiedFavoriteNames();
-        update({ favorites: names.map(name => makeFavoriteRecord({ name })), storageMode: 'local', syncError: '' });
+        update({ favorites: uniqNames(names).map(name => makeFavoriteRecord({ name })), storageMode: 'local', syncError: '' });
         return;
       }
+      if (store.writes.size) await Promise.allSettled(store.writes.values());
+      if (!valid()) return;
       let records;
       if (ownerId) {
         const { client } = await getSupabaseRuntime();
@@ -64,8 +88,8 @@ export const FavoritesProvider = ({ children }) => {
         records = rows.filter(item => item.userId === legacyId);
       }
       if (!valid()) return;
-      const pending = unsyncedNames(scope, records);
-      storePendingNames(scope, pending);
+      const pending = unsyncedNames(scope, records, store.pending);
+      setPending(store, pending);
       update({
         favorites: [...pending.map(name => makeFavoriteRecord({ name })), ...records],
         storageMode: pending.length ? 'local-fallback' : ownerId ? 'account' : 'legacy-pocketbase',
@@ -73,7 +97,7 @@ export const FavoritesProvider = ({ children }) => {
       });
     } catch {
       if (valid()) update({
-        favorites: store.state.favorites.length ? store.state.favorites : pendingNames(scope).map(name => makeFavoriteRecord({ name })),
+        favorites: store.state.favorites.length ? store.state.favorites : store.pending.map(name => makeFavoriteRecord({ name })),
         storageMode: 'local-fallback',
         syncError: 'Could not load saved names. Refresh to retry. Changes may be limited to this tab.',
       });
@@ -94,8 +118,10 @@ export const FavoritesProvider = ({ children }) => {
 
   const replace = useCallback(records => {
     if (!current()) return;
-    update({ favorites: records });
-    if (scope === 'guest') writeUnifiedFavoriteNames(records.map(fav => fav.name));
+    update({ favorites: records, ...(scope === 'guest' ? {storageMode: 'local', syncError: ''} : {}) });
+    if (scope === 'guest') writeUnifiedFavoriteNames(records.map(fav => fav.name), {
+      onError: () => update({ storageMode: 'local-fallback', syncError: guestWarning }),
+    });
   }, [current, scope, update]);
 
   const addFavorite = useCallback(async (
@@ -110,47 +136,74 @@ export const FavoritesProvider = ({ children }) => {
     const optimistic = makeFavoriteRecord(input);
     replace([optimistic, ...store.state.favorites]);
     if (scope === 'guest') return true;
-    try {
-      let saved;
-      if (ownerId) {
-        const { client } = await getSupabaseRuntime();
+    const result = await queueWrite(store, key, async () => {
+      if (!current()) return false;
+      try {
+        let saved;
+        if (ownerId) {
+          const { client } = await getSupabaseRuntime();
+          if (!current()) return false;
+          saved = makeFavoriteRecord(await upsertSavedName(client, auth.session, input));
+        } else {
+          saved = await pb.collection('user_favorites').create({
+            userId: legacyId, nameId: optimistic.nameId, name: cleanName, category, gameType, gender,
+            addedDate: optimistic.addedDate, copyCount: 0, rating: 5,
+          }, { $autoCancel: false });
+        }
         if (!current()) return false;
-        saved = makeFavoriteRecord(await upsertSavedName(client, auth.session, input));
-      } else {
-        saved = await pb.collection('user_favorites').create({
-          userId: legacyId, nameId: optimistic.nameId, name: cleanName, category, gameType, gender,
-          addedDate: optimistic.addedDate, copyCount: 0, rating: 5,
-        }, { $autoCancel: false });
+        replace(store.state.favorites.map(item => item === optimistic ? saved : item));
+        return saved;
+      } catch {
+        if (!current() || !store.state.favorites.includes(optimistic)) return false;
+        setPending(store, [cleanName, ...store.pending]);
+        update({ storageMode: 'local-fallback', syncError: pendingWarning });
+        return optimistic;
       }
-      if (current()) replace(store.state.favorites.map(item => item === optimistic ? saved : item));
-    } catch {
-      if (!current() || !store.state.favorites.includes(optimistic)) return false;
-      storePendingNames(scope, [cleanName, ...pendingNames(scope)]);
-      update({ storageMode: 'local-fallback', syncError: pendingWarning });
-    }
-    return current();
+    });
+    return Boolean(result) && current();
   }, [auth.session, current, legacyId, ownerId, replace, scope, store, update]);
 
   const remove = useCallback(async records => {
-    if (!current() || store.state.isLoading || !records.length) return;
+    if (!current() || store.state.isLoading || !records.length) return false;
     const keys = new Set(records.map(favoriteRecordKey));
     replace(store.state.favorites.filter(item => !keys.has(favoriteRecordKey(item))));
-    if (scope === 'guest') return;
-    storePendingNames(scope, pendingNames(scope).filter(name => !keys.has(normalizeSavedNameKey(name))));
-    try {
-      if (ownerId) {
-        const { client } = await getSupabaseRuntime();
-        if (!current()) return;
-        await Promise.all(records.map(fav => fav.savedNameId
-          ? deleteSavedName(client, auth.session, fav.savedNameId)
-          : deleteSavedNameByName(client, auth.session, fav.name)));
-      } else {
-        await Promise.all(records.filter(fav => fav.userId === legacyId && fav.id)
-          .map(fav => pb.collection('user_favorites').delete(fav.id, { $autoCancel: false })));
-      }
-    } catch {
-      update({ storageMode: 'local-fallback', syncError: 'Could not confirm removal from your account. Refresh and try again.' });
+    if (scope === 'guest') return true;
+    const pending = new Set(store.pending.map(normalizeSavedNameKey));
+    setPending(store, store.pending.filter(name => !keys.has(normalizeSavedNameKey(name))));
+    const results = await Promise.all(records.map(record => {
+      const key = favoriteRecordKey(record);
+      return queueWrite(store, key, async saved => {
+        if (!current()) return false;
+        const fav = saved || record;
+        try {
+          if (ownerId) {
+            const { client } = await getSupabaseRuntime();
+            if (!current()) return false;
+            if (fav.savedNameId) await deleteSavedName(client, auth.session, fav.savedNameId);
+            else await deleteSavedNameByName(client, auth.session, fav.name);
+          } else if (fav.userId === legacyId && fav.id) {
+            await pb.collection('user_favorites').delete(fav.id, { $autoCancel: false });
+          }
+          return true;
+        } catch {
+          if (current() && !isFavoriteName(store.state.favorites, key)) {
+            replace([fav, ...store.state.favorites]);
+            if (pending.has(key)) setPending(store, [fav.name, ...store.pending]);
+          }
+          return false;
+        }
+      });
+    }));
+    if (!current()) return false;
+    if (!results.every(Boolean)) {
+      update({ storageMode: 'local-fallback', syncError: removeWarning });
+      return false;
     }
+    if ([removeWarning, pendingWarning].includes(store.state.syncError)) {
+      if (store.pending.length) update({ syncError: pendingWarning });
+      else update({ storageMode: ownerId ? 'account' : 'legacy-pocketbase', syncError: '' });
+    }
+    return true;
   }, [auth.session, current, legacyId, ownerId, replace, scope, store, update]);
 
   const removeFavorite = useCallback(nameId => {
@@ -158,7 +211,7 @@ export const FavoritesProvider = ({ children }) => {
     const records = store.state.favorites;
     const item = records.find(fav => fav.id === nameId || fav.savedNameId === nameId || favoriteRecordKey(fav) === key)
       || records.find(fav => fav.nameId === nameId);
-    if (item) return remove([item]);
+    return item ? remove([item]) : false;
   }, [remove, store]);
   const clearFavorites = useCallback(() => remove(store.state.favorites), [remove, store]);
   const isFavorite = useCallback(nameId => isFavoriteName(favorites, normalizeSavedNameKey(nameId)), [favorites]);

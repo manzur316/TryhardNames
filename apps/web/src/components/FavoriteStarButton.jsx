@@ -47,25 +47,24 @@ export default function FavoriteStarButton({
     const contextSaved = favoritesContext?.isFavorite?.(key);
     const exists = typeof contextSaved === 'boolean' ? contextSaved : isNameSaved(key);
 
-    setSaved(!exists);
-    onChange?.(!exists);
-
     if (favoritesContext?.addFavorite && favoritesContext?.removeFavorite) {
-      if (exists) {
-        await favoritesContext.removeFavorite(key);
-      } else {
-        await favoritesContext.addFavorite(key, category || 'General', pageSlug || 'General', 'Neutral', {
-          sourcePath: pageSlug,
-          sourceLabel: source,
-          keyword,
-        });
-      }
+      const changed = exists
+        ? await favoritesContext.removeFavorite(key)
+        : await favoritesContext.addFavorite(key, category || 'General', pageSlug || 'General', 'Neutral', {
+            sourcePath: pageSlug,
+            sourceLabel: source,
+            keyword,
+          });
+      if (!changed) return;
     } else {
       const current = readUnifiedFavoriteNames();
       const next = exists ? current.filter((item) => item !== key) : [key, ...current];
       writeUnifiedFavoriteNames(next);
+      refresh();
+      if (isNameSaved(key) === exists) return;
     }
 
+    onChange?.(!exists);
     trackEvent(exists ? 'REMOVE_FAVORITE' : 'SAVE_FAVORITE', {
       pageSlug,
       category,

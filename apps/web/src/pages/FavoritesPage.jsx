@@ -61,10 +61,10 @@ const FavoritesPage = () => {
 
   const handleClearAll = async () => {
     if (window.confirm('Are you sure you want to clear all your favorites? This cannot be undone.')) {
-      await clearFavorites();
+      if (!await clearFavorites()) return;
       setSearchQuery('');
       setCategoryFilter('All');
-      toast({ title: "Favorites cleared on this device" });
+      toast({ title: "Saved picks cleared from this list" });
     }
   };
 
@@ -115,7 +115,7 @@ const FavoritesPage = () => {
                 <Heart className="w-8 h-8 text-red-500 fill-red-500" />
                 My Favorites
               </h1>
-              <p>{isLoading ? 'Loading saved picks…' : account ? 'Names saved to your account.' : 'Names saved on this device.'}</p>
+              <p>{isLoading ? 'Loading saved picks…' : syncError ? 'Check the storage notice below.' : account ? 'Names saved to your account.' : 'Names saved on this device.'}</p>
             </div>
 
             <div className="tn-fav-tools">

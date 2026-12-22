@@ -39,14 +39,15 @@ export function subscribeFavorites(onChange) {
   };
 }
 
-export function persistFavoritesArray(names) {
+export function persistFavoritesArray(names, notify = true) {
   const arr = [...new Set((names || []).map(String).map((s) => s.trim()).filter(Boolean))];
   try {
     localStorage.setItem(FAVORITES_V1_KEY, JSON.stringify(arr));
   } catch {
-    // ignore
+    return false;
   }
-  notifyFavoritesChanged();
+  if (notify) notifyFavoritesChanged();
+  return true;
 }
 
 export function removeFavoriteName(name) {
