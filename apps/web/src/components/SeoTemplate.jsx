@@ -1,5 +1,5 @@
 
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
 import CopyButton from '@/components/CopyButton.jsx';
@@ -18,8 +18,7 @@ import {
   getContextLabel,
   pickWhyThisWorks,
 } from '@/utils/contextualNameEngine.js';
-import { subscribeFavorites } from '@/utils/localFavoritesBridge.js';
-import { readUnifiedFavoriteNames, writeUnifiedFavoriteNames } from '@/utils/favoritesSoT.js';
+import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import {
   applyLolKoreanQuickMode,
   buildLolKoreanSummonerNamesDetailed,
@@ -126,8 +125,8 @@ const SeoTemplate = ({ pageData }) => {
   const [streamSafe, setStreamSafe] = useState(false);
 
   const recentKey = useMemo(() => `tryhardnames:recent:v1:${pageData.slug || 'unknown'}`, [pageData.slug]);
-  const [favorites, setFavorites] = useState(() => new Set());
-  const [favoritesHydrated, setFavoritesHydrated] = useState(false);
+  const favoriteStore = useContext(FavoritesContext);
+  const favorites = useMemo(() => new Set(favoriteStore?.favorites?.map(item => item.name)), [favoriteStore?.favorites]);
   const [activeEvolution, setActiveEvolution] = useState(null); // { base: string, variants: string[] }
   const similarPanel = useRef(null);
   const similarTrigger = useRef(null);
@@ -379,30 +378,6 @@ const SeoTemplate = ({ pageData }) => {
 
   useEffect(() => {
     try {
-      setFavorites(new Set(readUnifiedFavoriteNames()));
-    } catch {
-      // ignore
-    } finally {
-      setFavoritesHydrated(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    return subscribeFavorites(() => {
-      try {
-        const next = new Set(readUnifiedFavoriteNames());
-        setFavorites((prev) => {
-          if (prev.size === next.size && [...prev].every((x) => next.has(x))) return prev;
-          return next;
-        });
-      } catch {
-        // ignore
-      }
-    });
-  }, []);
-
-  useEffect(() => {
-    try {
       const raw = localStorage.getItem(recentKey);
       if (!raw) return;
       const parsed = JSON.parse(raw);
@@ -418,15 +393,6 @@ const SeoTemplate = ({ pageData }) => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recentKey]);
-
-  useEffect(() => {
-    if (!favoritesHydrated) return;
-    try {
-      writeUnifiedFavoriteNames([...favorites]);
-    } catch {
-      // ignore
-    }
-  }, [favorites, favoritesHydrated]);
 
   useEffect(() => {
     setRecentState((prev) => ({ ...prev, lengthFilter, asciiOnly, riotSafe, streamSafe }));
@@ -456,18 +422,11 @@ const SeoTemplate = ({ pageData }) => {
   }, [contextKey, pageData.slug]);
 
   const toggleFavorite = (name) => {
-    setFavorites((prev) => {
-      const next = new Set(prev);
-      const key = String(name);
-      if (next.has(key)) {
-        next.delete(key);
-        trackEvent('REMOVE_FAVORITE', { pageSlug: pageData.slug, category, keyword, name: key });
-      } else {
-        next.add(key);
-        trackEvent('SAVE_FAVORITE', { pageSlug: pageData.slug, category, keyword, name: key });
-      }
-      return next;
-    });
+    if (!favoriteStore || favoriteStore.isLoading) return;
+    const saved = favoriteStore.isFavorite(name);
+    if (saved) favoriteStore.removeFavorite(name);
+    else favoriteStore.addFavorite(name, category, pageData.slug, 'Neutral', { sourcePath: path, keyword });
+    trackEvent(saved ? 'REMOVE_FAVORITE' : 'SAVE_FAVORITE', { pageSlug: pageData.slug, category, keyword, name });
   };
 
   const isLolKoreanLane = pageData.laneExperience === 'lol-korean';

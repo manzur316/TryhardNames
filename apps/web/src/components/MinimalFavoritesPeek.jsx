@@ -24,19 +24,20 @@ const SavedNamesPeek = () => {
   const favoritesContext = useContext(FavoritesContext);
   const rootRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const [items, setItems] = useState(() => readFavoritesArray());
+  const [localItems, setItems] = useState([]);
+  const items = favoritesContext ? favoritesContext.favorites.map(fav => fav.name) : localItems;
   const { key: copiedName, trigger: flashCopiedName } = useTransientKey({ durationMs: INTERACTION_TIMING.feedbackMs });
 
   const refresh = useCallback(() => {
+    if (favoritesContext) return;
     setItems([...new Set(readFavoritesArray())]);
-  }, []);
-
-  useEffect(() => subscribeFavorites(refresh), [refresh]);
+  }, [favoritesContext]);
 
   useEffect(() => {
-    if (!Array.isArray(favoritesContext?.favorites)) return;
-    setItems([...new Set(favoritesContext.favorites.map((fav) => fav?.name).filter(Boolean))]);
-  }, [favoritesContext?.favorites]);
+    if (favoritesContext) return;
+    refresh();
+    return subscribeFavorites(refresh);
+  }, [favoritesContext, refresh]);
 
   useEffect(() => {
     if (!open) return;

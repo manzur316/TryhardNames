@@ -23,7 +23,8 @@ function uniqStrings(arr) {
 
 function readLegacyRecords() {
   if (typeof window === 'undefined') return [];
-  const raw = localStorage.getItem(LEGACY_KEY);
+  let raw;
+  try { raw = localStorage.getItem(LEGACY_KEY); } catch { return []; }
   if (!raw) return [];
   const parsed = safeJsonParse(raw, []);
   if (!Array.isArray(parsed)) return [];
@@ -50,12 +51,16 @@ export function readUnifiedFavoriteNames() {
  */
 export function writeUnifiedFavoriteNames(names, { mirrorLegacy = true } = {}) {
   const next = uniqStrings(names);
+  // Notify observers only after both guest formats contain the new value.
+  if (mirrorLegacy && typeof window !== 'undefined') mirrorLegacyNames(next);
   persistFavoritesArray(next);
+}
 
-  if (!mirrorLegacy || typeof window === 'undefined') return;
+function mirrorLegacyNames(next) {
 
   // Mirror only if legacy key exists to avoid creating a new backend-like format.
-  const hasLegacy = localStorage.getItem(LEGACY_KEY) != null;
+  let hasLegacy;
+  try { hasLegacy = localStorage.getItem(LEGACY_KEY) != null; } catch { return; }
   if (!hasLegacy) return;
 
   const legacy = readLegacyRecords();

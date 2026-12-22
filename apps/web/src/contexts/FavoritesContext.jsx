@@ -1,282 +1,171 @@
-import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import pb from '@/lib/pocketbaseClient.js';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import {
-  deleteSavedName,
-  deleteSavedNameByName,
-  listSavedNames,
-  normalizeSavedNameKey,
-  syncLocalFavoriteNamesToAccount,
-  upsertSavedName,
+  deleteSavedName, deleteSavedNameByName, listSavedNames, normalizeSavedNameKey, upsertSavedName,
 } from '@/saved-names/data/savedNamesRepository.js';
+import { favoriteScope, pendingNames, storePendingNames, unsyncedNames } from '@/saved-names/data/favoriteScope.js';
 import { readUnifiedFavoriteNames, writeUnifiedFavoriteNames } from '@/utils/favoritesSoT.js';
 import { subscribeFavorites } from '@/utils/localFavoritesBridge.js';
 
 export const FavoritesContext = createContext();
 
+const legacyIdentity = () => pb?.authStore?.isValid ? pb.authStore.model?.id || '' : '';
+const watchLegacy = callback => pb?.authStore?.onChange?.(callback) || (() => {});
+const initialState = { favorites: [], isLoading: true, storageMode: 'local', syncError: '' };
+const pendingWarning = 'Some names are only available in this tab. Export them to keep a copy.';
+const useCommitEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
 export const FavoritesProvider = ({ children }) => {
   const auth = useAuth();
-  const [favorites, setFavorites] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [storageMode, setStorageMode] = useState('local');
-  const [syncError, setSyncError] = useState('');
-  const localSignatureRef = useRef('');
+  const ownerId = auth.session?.user?.id;
+  const legacyId = useSyncExternalStore(watchLegacy, legacyIdentity, () => '');
+  const scope = favoriteScope(auth.isLoading, ownerId, legacyId);
+  // A new identity gets a fresh state even on A → B → A. Never remount the
+  // page tree or expose the previous snapshot while the next load is pending.
+  const store = useMemo(() => ({ scope, active: false, revision: 0, state: initialState }), [scope]);
+  const [snapshot, setSnapshot] = useState(null);
+  const { favorites, isLoading, storageMode, syncError } = snapshot?.store === store ? snapshot.state : initialState;
+  const current = useCallback(() => store.active && !!scope &&
+    (Boolean(ownerId) || favoriteScope(false, null, legacyIdentity()) === scope), [store, scope, ownerId]);
+  const update = useCallback(patch => {
+    if (!current()) return;
+    store.state = { ...store.state, ...patch };
+    setSnapshot({ store, state: store.state });
+  }, [store, current]);
 
-  const persistNamesIfChanged = useCallback((names, options) => {
-    const nextNames = uniqNames(names);
-    const nextSignature = namesSignature(nextNames);
-    localSignatureRef.current = nextSignature;
-    if (namesSignature(readUnifiedFavoriteNames()) !== nextSignature) {
-      writeUnifiedFavoriteNames(nextNames, options);
-    }
-  }, []);
+  useCommitEffect(() => {
+    store.active = true;
+    return () => { store.active = false; store.revision++; };
+  }, [store]);
 
-  const loadLocalFavorites = useCallback(({ mode = 'local', error = '' } = {}) => {
-    const names = readUnifiedFavoriteNames();
-    localSignatureRef.current = namesSignature(names);
-    setFavorites(names.map((name) => makeFavoriteRecord({ name })));
-    setStorageMode(mode);
-    setSyncError(error);
-  }, []);
-
-  const loadPocketBaseFavorites = useCallback(async () => {
-    const records = await pb.collection('user_favorites').getFullList({
-      sort: '-created',
-      $autoCancel: false,
-    });
-    setFavorites(records);
-    persistNamesIfChanged(records.map((r) => r?.name).filter(Boolean));
-    setStorageMode('legacy-pocketbase');
-    setSyncError('');
-  }, [persistNamesIfChanged]);
-
-  const loadAccountFavorites = useCallback(async () => {
-    const { client } = await getSupabaseRuntime();
-    if (!client) throw new Error('Supabase Parent Auth client is not configured.');
-
-    const localNames = readUnifiedFavoriteNames();
-    const rows = await syncLocalFavoriteNamesToAccount(client, auth.session, localNames);
-    setFavorites(rows.map(makeFavoriteRecord));
-    persistNamesIfChanged(rows.map((row) => row.name));
-    setStorageMode('account');
-    setSyncError('');
-  }, [auth.session, persistNamesIfChanged]);
-
-  const loadFavorites = useCallback(async ({ quiet = false } = {}) => {
-    if (auth.isLoading) return;
-    if (!quiet) setIsLoading(true);
-
+  const loadFavorites = useCallback(async () => {
+    if (!current()) return;
+    const revision = ++store.revision;
+    const valid = () => current() && revision === store.revision;
+    update({ isLoading: true });
     try {
-      if (auth.session?.user?.id) {
-        await loadAccountFavorites();
+      if (scope === 'guest') {
+        const names = readUnifiedFavoriteNames();
+        update({ favorites: names.map(name => makeFavoriteRecord({ name })), storageMode: 'local', syncError: '' });
         return;
       }
-
-      if (pb.authStore.isValid) {
-        await loadPocketBaseFavorites();
-        return;
+      let records;
+      if (ownerId) {
+        const { client } = await getSupabaseRuntime();
+        if (!client || !valid()) throw new Error('Account unavailable');
+        const rows = await listSavedNames(client, auth.session);
+        records = rows.map(makeFavoriteRecord);
+      } else {
+        const rows = await pb.collection('user_favorites').getFullList({
+          filter: pb.filter('userId = {:id}', { id: legacyId }), sort: '-created', $autoCancel: false,
+        });
+        records = rows.filter(item => item.userId === legacyId);
       }
-
-      loadLocalFavorites();
+      if (!valid()) return;
+      const pending = unsyncedNames(scope, records);
+      storePendingNames(scope, pending);
+      update({
+        favorites: [...pending.map(name => makeFavoriteRecord({ name })), ...records],
+        storageMode: pending.length ? 'local-fallback' : ownerId ? 'account' : 'legacy-pocketbase',
+        syncError: pending.length ? pendingWarning : '',
+      });
     } catch {
-      loadLocalFavorites({
-        mode: 'local-fallback',
-        error: 'Saved names are stored locally on this device until account sync is available.',
+      if (valid()) update({
+        favorites: store.state.favorites.length ? store.state.favorites : pendingNames(scope).map(name => makeFavoriteRecord({ name })),
+        storageMode: 'local-fallback',
+        syncError: 'Could not load saved names. Refresh to retry. Changes may be limited to this tab.',
       });
     } finally {
-      if (!quiet) setIsLoading(false);
+      if (valid()) update({ isLoading: false });
     }
-  }, [auth.isLoading, auth.session, loadAccountFavorites, loadLocalFavorites, loadPocketBaseFavorites]);
+  }, [auth.session, current, legacyId, ownerId, scope, store, update]);
 
   useEffect(() => {
     loadFavorites();
-  }, [loadFavorites]);
-
-  useEffect(() => {
-    const unsubscribe = pb.authStore.onChange(() => {
-      if (!auth.session?.user?.id) loadFavorites();
+    if (scope !== 'guest') return;
+    return subscribeFavorites(() => {
+      if (current() && namesSignature(readUnifiedFavoriteNames()) !== namesSignature(store.state.favorites.map(fav => fav.name))) {
+        loadFavorites();
+      }
     });
-    return () => {
-      unsubscribe();
-    };
-  }, [auth.session, loadFavorites]);
+  }, [current, scope, store, loadFavorites]);
 
-  useEffect(() => subscribeFavorites(() => {
-    const names = readUnifiedFavoriteNames();
-    const nextSignature = namesSignature(names);
-    if (nextSignature === localSignatureRef.current) return;
-    localSignatureRef.current = nextSignature;
-
-    if (auth.session?.user?.id) {
-      loadFavorites({ quiet: true });
-    } else {
-      setFavorites(names.map((name) => makeFavoriteRecord({ name })));
-      setStorageMode('local');
-      setSyncError('');
-    }
-  }), [auth.session, loadFavorites]);
+  const replace = useCallback(records => {
+    if (!current()) return;
+    update({ favorites: records });
+    if (scope === 'guest') writeUnifiedFavoriteNames(records.map(fav => fav.name));
+  }, [current, scope, update]);
 
   const addFavorite = useCallback(async (
-    name,
-    category = 'General',
-    gameType = 'General',
-    gender = 'Neutral',
-    meta = {}
+    name, category = 'General', gameType = 'General', gender = 'Neutral', meta = {}
   ) => {
+    if (!current() || store.state.isLoading) return false;
     const cleanName = cleanString(name);
-    const nameKey = normalizeSavedNameKey(cleanName);
-    if (!cleanName || isFavoriteName(favorites, nameKey)) return;
-
-    const newFavorite = makeFavoriteRecord({
-      name: cleanName,
-      category,
-      gameType,
-      gender,
-      sourcePath: meta.sourcePath,
-      sourceLabel: meta.sourceLabel || gameType,
-      keyword: meta.keyword,
-    });
-
-    setFavorites((prev) => [newFavorite, ...prev.filter((fav) => favoriteRecordKey(fav) !== nameKey)]);
-    persistNamesIfChanged([cleanName, ...favorites.map((fav) => fav?.name).filter(Boolean)]);
-
-    if (auth.session?.user?.id) {
-      try {
-        const { client } = await getSupabaseRuntime();
-        if (!client) throw new Error('Supabase Parent Auth client is not configured.');
-        const row = await upsertSavedName(client, auth.session, {
-          name: cleanName,
-          sourcePath: meta.sourcePath,
-          sourceLabel: meta.sourceLabel || gameType,
-          category,
-          keyword: meta.keyword,
-        });
-        setFavorites((prev) => prev.map((fav) => favoriteRecordKey(fav) === nameKey ? makeFavoriteRecord(row) : fav));
-        setStorageMode('account');
-        setSyncError('');
-      } catch (error) {
-        console.error('Error saving favorite to Supabase:', error);
-        setStorageMode('local-fallback');
-        setSyncError('Saved locally on this device. Account sync will retry later.');
-      }
-      return;
-    }
-
-    if (pb.authStore.isValid) {
-      try {
-        const record = await pb.collection('user_favorites').create({
-          userId: pb.authStore.model.id,
-          nameId: newFavorite.nameId,
-          name: cleanName,
-          category,
-          gameType,
-          gender,
-          addedDate: newFavorite.addedDate,
-          copyCount: 0,
-          rating: 5,
-        }, { $autoCancel: false });
-        setFavorites((prev) => prev.map((fav) => favoriteRecordKey(fav) === nameKey ? record : fav));
-        setStorageMode('legacy-pocketbase');
-      } catch (error) {
-        console.error('Error saving favorite to legacy DB:', error);
-      }
-    }
-  }, [auth.session, favorites, persistNamesIfChanged]);
-
-  const removeFavorite = useCallback(async (nameId) => {
-    const targetKey = normalizeSavedNameKey(nameId);
-    const favToRemove = favorites.find((fav) => {
-      return fav?.id === nameId
-        || fav?.savedNameId === nameId
-        || fav?.nameId === nameId
-        || favoriteRecordKey(fav) === targetKey;
-    });
-    if (!favToRemove) return;
-
-    const removeKey = favoriteRecordKey(favToRemove);
-    const nextFavorites = favorites.filter((fav) => favoriteRecordKey(fav) !== removeKey);
-    setFavorites(nextFavorites);
-    persistNamesIfChanged(nextFavorites.map((fav) => fav?.name).filter(Boolean));
-
-    if (auth.session?.user?.id) {
-      try {
-        const { client } = await getSupabaseRuntime();
-        if (!client) throw new Error('Supabase Parent Auth client is not configured.');
-        if (favToRemove.savedNameId) {
-          await deleteSavedName(client, auth.session, favToRemove.savedNameId);
-        } else {
-          await deleteSavedNameByName(client, auth.session, favToRemove.name);
-        }
-        setStorageMode('account');
-        setSyncError('');
-      } catch (error) {
-        console.error('Error removing favorite from Supabase:', error);
-        setStorageMode('local-fallback');
-        setSyncError('Removed locally on this device. Account sync will retry later.');
-      }
-      return;
-    }
-
-    if (pb.authStore.isValid && favToRemove.id) {
-      try {
-        await pb.collection('user_favorites').delete(favToRemove.id, { $autoCancel: false });
-      } catch (error) {
-        console.error('Error removing favorite from legacy DB:', error);
-      }
-    }
-  }, [auth.session, favorites, persistNamesIfChanged]);
-
-  const isFavorite = useCallback((nameId) => {
-    const normalizedId = normalizeSavedNameKey(nameId);
-    return isFavoriteName(favorites, normalizedId);
-  }, [favorites]);
-
-  const getFavorites = useCallback(() => {
-    return favorites;
-  }, [favorites]);
-
-  const clearFavorites = useCallback(async () => {
-    const currentFavs = [...favorites];
-    setFavorites([]);
-    persistNamesIfChanged([]);
+    const key = normalizeSavedNameKey(cleanName);
+    if (!cleanName || isFavoriteName(store.state.favorites, key)) return false;
+    const input = { name: cleanName, category, gameType, gender, sourcePath: meta.sourcePath,
+      sourceLabel: meta.sourceLabel || gameType, keyword: meta.keyword };
+    const optimistic = makeFavoriteRecord(input);
+    replace([optimistic, ...store.state.favorites]);
+    if (scope === 'guest') return true;
     try {
-      localStorage.removeItem('tryhard_favorites');
-    } catch {
-      // ignore
-    }
-
-    if (auth.session?.user?.id) {
-      try {
+      let saved;
+      if (ownerId) {
         const { client } = await getSupabaseRuntime();
-        if (!client) throw new Error('Supabase Parent Auth client is not configured.');
-        await Promise.all(currentFavs.map((fav) => (
-          fav.savedNameId
-            ? deleteSavedName(client, auth.session, fav.savedNameId)
-            : deleteSavedNameByName(client, auth.session, fav.name)
-        )));
-        setStorageMode('account');
-        setSyncError('');
-      } catch (error) {
-        console.error('Error clearing favorites from Supabase:', error);
-        setStorageMode('local-fallback');
-        setSyncError('Cleared locally on this device. Account sync will retry later.');
+        if (!current()) return false;
+        saved = makeFavoriteRecord(await upsertSavedName(client, auth.session, input));
+      } else {
+        saved = await pb.collection('user_favorites').create({
+          userId: legacyId, nameId: optimistic.nameId, name: cleanName, category, gameType, gender,
+          addedDate: optimistic.addedDate, copyCount: 0, rating: 5,
+        }, { $autoCancel: false });
       }
-      return;
+      if (current()) replace(store.state.favorites.map(item => item === optimistic ? saved : item));
+    } catch {
+      if (!current() || !store.state.favorites.includes(optimistic)) return false;
+      storePendingNames(scope, [cleanName, ...pendingNames(scope)]);
+      update({ storageMode: 'local-fallback', syncError: pendingWarning });
     }
+    return current();
+  }, [auth.session, current, legacyId, ownerId, replace, scope, store, update]);
 
-    if (pb.authStore.isValid) {
-      try {
-        await Promise.all(currentFavs.filter((fav) => fav.id).map((fav) =>
-          pb.collection('user_favorites').delete(fav.id, { $autoCancel: false })
-        ));
-      } catch (error) {
-        console.error('Error clearing favorites from legacy DB:', error);
+  const remove = useCallback(async records => {
+    if (!current() || store.state.isLoading || !records.length) return;
+    const keys = new Set(records.map(favoriteRecordKey));
+    replace(store.state.favorites.filter(item => !keys.has(favoriteRecordKey(item))));
+    if (scope === 'guest') return;
+    storePendingNames(scope, pendingNames(scope).filter(name => !keys.has(normalizeSavedNameKey(name))));
+    try {
+      if (ownerId) {
+        const { client } = await getSupabaseRuntime();
+        if (!current()) return;
+        await Promise.all(records.map(fav => fav.savedNameId
+          ? deleteSavedName(client, auth.session, fav.savedNameId)
+          : deleteSavedNameByName(client, auth.session, fav.name)));
+      } else {
+        await Promise.all(records.filter(fav => fav.userId === legacyId && fav.id)
+          .map(fav => pb.collection('user_favorites').delete(fav.id, { $autoCancel: false })));
       }
+    } catch {
+      update({ storageMode: 'local-fallback', syncError: 'Could not confirm removal from your account. Refresh and try again.' });
     }
-  }, [auth.session, favorites, persistNamesIfChanged]);
+  }, [auth.session, current, legacyId, ownerId, replace, scope, store, update]);
+
+  const removeFavorite = useCallback(nameId => {
+    const key = normalizeSavedNameKey(nameId);
+    const records = store.state.favorites;
+    const item = records.find(fav => fav.id === nameId || fav.savedNameId === nameId || favoriteRecordKey(fav) === key)
+      || records.find(fav => fav.nameId === nameId);
+    if (item) return remove([item]);
+  }, [remove, store]);
+  const clearFavorites = useCallback(() => remove(store.state.favorites), [remove, store]);
+  const isFavorite = useCallback(nameId => isFavoriteName(favorites, normalizeSavedNameKey(nameId)), [favorites]);
+  const getFavorites = useCallback(() => favorites, [favorites]);
 
   const exportFavorites = useCallback(() => {
+    if (!current()) return;
     const dataStr = JSON.stringify(favorites, null, 2);
     const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
     const exportFileDefaultName = 'tryhard_favorites.json';
@@ -285,7 +174,7 @@ export const FavoritesProvider = ({ children }) => {
     linkElement.setAttribute('href', dataUri);
     linkElement.setAttribute('download', exportFileDefaultName);
     linkElement.click();
-  }, [favorites]);
+  }, [current, favorites]);
 
   const importFavorites = useCallback(async (jsonString) => {
     try {
@@ -294,17 +183,15 @@ export const FavoritesProvider = ({ children }) => {
 
       let addedCount = 0;
       for (const item of imported) {
-        if (item.name && !isFavorite(item.name)) {
-          await addFavorite(item.name, item.category, item.gameType, item.gender);
-          addedCount++;
-        }
+        if (!current()) return { success: false };
+        if (await addFavorite(item?.name, item?.category, item?.gameType, item?.gender)) addedCount++;
       }
       return { success: true, count: addedCount };
     } catch (error) {
       console.error('Error importing favorites:', error);
       return { success: false, error: error.message };
     }
-  }, [addFavorite, isFavorite]);
+  }, [addFavorite, current]);
 
   return (
     <FavoritesContext.Provider value={{

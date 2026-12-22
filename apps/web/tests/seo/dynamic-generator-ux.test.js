@@ -48,8 +48,10 @@ describe('dynamic generator UX priority pass', () => {
 
   it('uses the unified favorite star model instead of legacy Save buttons', () => {
     assert.match(seoTemplateSource, /import FavoriteStarButton/);
-    assert.match(seoTemplateSource, /readUnifiedFavoriteNames/);
-    assert.match(seoTemplateSource, /writeUnifiedFavoriteNames/);
+    assert.match(seoTemplateSource, /useContext\(FavoritesContext\)/);
+    assert.match(seoTemplateSource, /favoriteStore\.addFavorite/);
+    assert.match(seoTemplateSource, /favoriteStore\.removeFavorite/);
+    assert.doesNotMatch(seoTemplateSource, /readUnifiedFavoriteNames|writeUnifiedFavoriteNames/);
     assert.match(seoTemplateSource, /source="dynamic_name_card"/);
     assert.doesNotMatch(seoTemplateSource, /laneUi\.saveLabel/);
     assert.doesNotMatch(seoTemplateSource, />\s*Save\s*</);

@@ -29,17 +29,18 @@ export default function FavoriteStarButton({
 }) {
   const key = normalizeName(name);
   const favoritesContext = useContext(FavoritesContext);
-  const [saved, setSaved] = useState(() => isNameSaved(key));
+  const [localSaved, setSaved] = useState(false);
+  const saved = favoritesContext ? favoritesContext.isFavorite(key) : localSaved;
 
   const refresh = useCallback(() => {
-    const contextSaved = favoritesContext?.isFavorite?.(key);
-    setSaved(typeof contextSaved === 'boolean' ? contextSaved : isNameSaved(key));
-  }, [favoritesContext, key]);
+    setSaved(isNameSaved(key));
+  }, [key]);
 
   useEffect(() => {
+    if (favoritesContext) return;
     refresh();
     return subscribeFavorites(refresh);
-  }, [refresh]);
+  }, [favoritesContext, refresh]);
 
   const toggleFavorite = async () => {
     if (!key) return;
@@ -78,7 +79,7 @@ export default function FavoriteStarButton({
     <button
       type="button"
       onClick={toggleFavorite}
-      disabled={!key}
+      disabled={!key || favoritesContext?.isLoading}
       className={cn(
         'inline-flex shrink-0 items-center justify-center border font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         showLabel ? 'gap-2 rounded-lg px-3 text-xs' : 'rounded-lg',

@@ -91,13 +91,13 @@ export function validateSavedNameInput(input = {}) {
 export async function listSavedNames(client, session) {
   const ownerId = getSessionOwnerId(session);
   const { data, error } = await client
-    .from('saved_names')
+    .from('account_saved_names')
     .select(SAVED_NAMES_SELECT_COLUMNS)
     .eq('owner_id', ownerId)
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return (data || []).map(mapSavedNameRow).filter(Boolean);
+  return (data || []).filter(row => row?.owner_id === ownerId).map(mapSavedNameRow);
 }
 
 export async function upsertSavedName(client, session, input) {
@@ -118,7 +118,7 @@ export async function upsertSavedName(client, session, input) {
   };
 
   const { data, error } = await client
-    .from('saved_names')
+    .from('account_saved_names')
     .update(updatePayload)
     .eq('owner_id', ownerId)
     .eq('name_key', payload.name_key)
@@ -127,7 +127,7 @@ export async function upsertSavedName(client, session, input) {
 
   if (error) throw error;
   const row = mapSavedNameRow(data);
-  if (!row) throw new Error('Saved name upsert did not return a row.');
+  if (!row || row.ownerId !== ownerId) throw new Error('Saved name upsert did not return an owner row.');
   return row;
 }
 
@@ -137,7 +137,7 @@ export async function deleteSavedName(client, session, savedNameId) {
   if (!id) return false;
 
   const { error } = await client
-    .from('saved_names')
+    .from('account_saved_names')
     .delete()
     .eq('owner_id', ownerId)
     .eq('id', id);
@@ -152,7 +152,7 @@ export async function deleteSavedNameByName(client, session, name) {
   if (!nameKey) return false;
 
   const { error } = await client
-    .from('saved_names')
+    .from('account_saved_names')
     .delete()
     .eq('owner_id', ownerId)
     .eq('name_key', nameKey);
@@ -161,28 +161,20 @@ export async function deleteSavedNameByName(client, session, name) {
   return true;
 }
 
-export async function syncLocalFavoriteNamesToAccount(client, session, names = []) {
-  const uniqueNames = uniqNames(names);
-  for (const name of uniqueNames) {
-    await upsertSavedName(client, session, { name });
-  }
-  return listSavedNames(client, session);
-}
-
 export function normalizeSavedNameKey(value) {
   return cleanString(value).replace(/\s+/g, ' ').toLowerCase();
 }
 
 async function insertSavedName(client, payload) {
   const { data, error } = await client
-    .from('saved_names')
+    .from('account_saved_names')
     .insert(payload)
     .select(SAVED_NAMES_SELECT_COLUMNS)
     .maybeSingle();
 
   if (!error) {
     const row = mapSavedNameRow(data);
-    if (!row) throw new Error('Saved name insert did not return a row.');
+    if (!row || row.ownerId !== payload.owner_id) throw new Error('Saved name insert did not return an owner row.');
     return row;
   }
 
@@ -206,16 +198,6 @@ function normalizeCopyCount(value) {
   const count = Number(value || 0);
   if (!Number.isFinite(count)) return -1;
   return Math.trunc(count);
-}
-
-function uniqNames(names) {
-  const byKey = new Map();
-  for (const name of names || []) {
-    const clean = cleanString(name);
-    const key = normalizeSavedNameKey(clean);
-    if (clean && key && !byKey.has(key)) byKey.set(key, clean);
-  }
-  return [...byKey.values()];
 }
 
 function isUniqueNameConflict(error) {

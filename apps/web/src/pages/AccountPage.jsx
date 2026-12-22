@@ -128,8 +128,8 @@ function AccountWorkspace({ auth }) {
 
     <details className="gp-account-section gp-account-favorites tn-neon-card">
       <summary><Star size={19} /><span>Saved Names</span><span className="gp-account-count">{savedNames.length}</span></summary>
-      <p className="gp-account-meta">{storageMode === 'account' ? 'Synced to this account.' : 'Saved locally on this device.'}</p>
-      {favoritesContext?.syncError && <p className="gp-account-sync" role="status">Account sync unavailable. Your local names are still available.</p>}
+      {!favoritesContext?.syncError && !favoritesContext?.isLoading && <p className="gp-account-meta">{storageMode === 'account' ? 'Synced to this account.' : 'Saved locally on this device.'}</p>}
+      {favoritesContext?.syncError && <p className="gp-account-sync" role="status">{favoritesContext.syncError}</p>}
       {favoritesContext?.isLoading ? <p role="status">Loading saved names...</p> : savedNames.length === 0 ? <p className="gp-account-empty">No saved names yet.</p> : <ul className="gp-account-names">{savedNames.map((name) => <li key={name}>
         <span className="gp-account-name">{name}</span>
         <button className="gp-icon-button" onClick={() => copySavedName(name)} title={'Copy ' + name} aria-label={'Copy ' + name}>{copiedName === name ? <Check size={16} /> : <Copy size={16} />}</button>
