@@ -1,0 +1,82 @@
+/* Phase 0 reference. Apply data-th-design="dark" or "light" to a prototype wrapper.
+   No global reset, font downloads or overrides of production --gp-* properties. */
+[data-th-design] {
+  color-scheme: dark;
+  --th-bg: #0e1013;
+  --th-panel: #15181d;
+  --th-raised: #1b1f25;
+  --th-ink: #f1f2f5;
+  --th-muted: #a1a6b2;
+  --th-rule: #2c3039;
+  --th-control: #798393;
+  --th-cyan: #80dce7;
+  --th-violet: #b69aff;
+  --th-primary: #7250be;
+  --th-primary-hover: #7953c4;
+  --th-on-primary: #ffffff;
+  --th-focus: #a78bfa;
+  --th-verified: #8cdeb3;
+  --th-gold: #edc77c;
+  --th-danger: #ff999d;
+  --th-title: 'Orbitron', 'DM Sans', system-ui, sans-serif;
+  --th-body: 'Rajdhani', 'DM Sans', system-ui, sans-serif;
+  --th-passport: 'DM Sans', system-ui, sans-serif;
+  --th-size-label: 0.875rem;
+  --th-size-body: 1rem;
+  --th-size-section: 1.375rem;
+  --th-size-alias: clamp(1.5625rem, 3vw, 2rem);
+  --th-size-title: clamp(2rem, 4vw, 3rem);
+  --th-space-1: 4px;
+  --th-space-2: 8px;
+  --th-space-3: 12px;
+  --th-space-4: 16px;
+  --th-space-5: 20px;
+  --th-space-6: 24px;
+  --th-space-8: 32px;
+  --th-radius-control: 6px;
+  --th-radius-card: 8px;
+  --th-radius-feature: 12px;
+  --th-hit: 44px;
+  --th-page: 1440px;
+  --th-portrait: 190px;
+  --th-portrait-editor: 224px;
+  --th-badge-small: 24px;
+  --th-badge-list: 48px;
+  --th-badge-feature: 96px;
+  --th-motion-fast: 120ms;
+  --th-motion-panel: 200ms;
+  --th-motion-award: 480ms;
+  --th-ease: cubic-bezier(.2,.7,.2,1);
+}
+
+[data-th-design="light"] {
+  color-scheme: light;
+  --th-bg: #f4f5f7;
+  --th-panel: #ffffff;
+  --th-raised: #f8f9fa;
+  --th-ink: #22252b;
+  --th-muted: #565e6a;
+  --th-rule: #dce0e5;
+  --th-control: #737b88;
+  --th-cyan: #116777;
+  --th-violet: #6742af;
+  --th-focus: #6443a9;
+  --th-verified: #176744;
+  --th-gold: #805808;
+  --th-danger: #ad2440;
+}
+
+@media (max-width: 640px) {
+  [data-th-design] {
+    --th-portrait: 160px;
+    --th-portrait-editor: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-th-design] {
+    --th-motion-fast: 0ms;
+    --th-motion-panel: 0ms;
+    --th-motion-award: 0ms;
+  }
+}

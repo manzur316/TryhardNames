@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Tarjetas de perfil"
+  short_description: "Diseñar tarjetas públicas y vistas previas de Discord"
+  default_prompt: "Usa $tryhard-profile-cards. Verifica el PNG público y el estado sin consentimiento."

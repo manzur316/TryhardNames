@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es" data-th-design="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TryhardNames · Estudio visual</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--th-bg);color:var(--th-ink);font:16px/1.5 var(--th-passport)}
+main{width:min(1400px,94%);margin:auto;padding:22px 0 64px}
+header,nav,.bar,.scales{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.bar{justify-content:space-between}
+a{color:var(--th-cyan);text-underline-offset:5px}header strong{font:700 20px var(--th-title)}
+button,select{min-height:44px;background:var(--th-panel);color:var(--th-ink);border:1px solid var(--th-control);border-radius:6px;font:inherit;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--th-primary);color:white;border-color:transparent}
+:focus-visible{outline:3px solid var(--th-focus);outline-offset:3px}
+h1,h2{line-height:1.08;letter-spacing:-.035em;margin:12px 0 16px}h1{font-size:var(--th-size-title)}h2{font-size:clamp(24px,3vw,36px)}
+.intro{margin:48px 0 24px}p{color:var(--th-muted);max-width:74ch;margin:8px 0 20px}
+small{color:var(--th-cyan);font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0}
+figure{margin:0;background:var(--th-panel);border:1px solid var(--th-rule);border-radius:12px;overflow:hidden}
+figcaption{display:flex;justify-content:space-between;gap:10px;padding:12px 16px;align-items:center;font-weight:600}
+figure img{width:100%;height:auto;display:block;object-fit:contain;max-height:68vh}
+section{padding:28px 0;border-top:1px solid var(--th-rule);margin-top:32px}
+.scales{background:var(--th-panel);padding:22px;border-radius:12px;justify-content:space-around}
+.scales span{display:grid;justify-items:center;color:var(--th-muted);gap:8px;font-size:14px}.scales img{object-fit:contain;height:136px;max-width:100%}
+#board.single{grid-template-columns:1fr}#board.single figure:first-child{display:none}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.scales img{height:94px}.intro{margin-top:28px}nav{gap:15px}button,select{font-size:14px}}
+</style>
+<main>
+<header><strong>TryhardNames</strong><nav><a href="library/index.html">Biblioteca</a><a href="ART_DIRECTION.md">Guía de arte</a><a href="VISUAL_AUDIT.md">Auditoría</a><button id="theme">Tema claro</button></nav></header>
+<div class="intro"><small>Estudio visual · Fase 0</small><h1>Gaming Passport</h1>
+<p>Compara las capturas locales con los bocetos. Abre cada imagen para verla a tamaño completo. Las identidades, los niveles y los emblemas de los conceptos son ilustrativos.</p></div>
+<div class="bar">
+<nav aria-label="Vista"><button data-view="gaming-passport" aria-pressed="true">Passport</button><button data-view="players" aria-pressed="false">Jugadores</button><button data-view="leaderboards" aria-pressed="false">Ranking</button></nav>
+<label>Captura <select id="width"><option>1440</option><option>768</option><option>390</option></select> px</label>
+</div>
+<div class="grid" id="board">
+<figure><figcaption>Boceto de escritorio <small>Concepto</small></figcaption><a><img alt="Referencia artística"></a></figure>
+<figure><figcaption>Interfaz local <small>Prueba</small></figcaption><a><img alt="Captura con datos ficticios"></a></figure>
+</div>
+<p id="note" aria-live="polite"></p>
+<section>
+<small>Prueba de material · 01</small><h2>Diamond</h2>
+<p>Estudio de una insignia de cristal y titanio con transparencia. Alterna el tema para comprobar los bordes. En tamaños pequeños se necesita una silueta simplificada. <a href="concepts/diamond.png">Abrir original</a></p>
+<div class="scales"></div>
+</section>
+<section><small>De la referencia al producto</small><h2>Qué conservar</h2>
+<p>El paisaje enmarca al jugador y deja espacio para el alias. El metal distingue los premios. El escudo verde se reserva para cuentas verificadas. La navegación y los proveedores deben corresponder a funciones reales del sitio.</p>
+<p>Las capturas muestran registros ficticios y un borrador sin sesión. Antes de implementar, revisar en móvil el acceso a Alias, el botón flotante de favoritos y la primera fila del ranking.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const choices={
+ 'gaming-passport':['passport','El concepto representa un perfil público futuro. La captura muestra el editor de un borrador. Comparar composición y jerarquía, respetando las diferencias de permisos.'],
+ players:['discovery','Conservar la búsqueda y el filtro. Las plataformas de ejemplo del boceto no acreditan integraciones. El directorio solo debe exponer los datos permitidos.'],
+ leaderboards:[null,'Línea base del ranking por plataformas verificadas. Comprobar los empates y que el botón flotante deje libres la puntuación y el acceso a cada perfil.']
+};
+let view='gaming-passport';
+function render(){
+ const [concept,note]=choices[view];
+ $('#board').classList.toggle('single',!concept);
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+ const paths=[concept && 'concepts/'+concept+'.png','audit/'+view+'-'+$('#width').value+'.png'];
+ document.querySelectorAll('figure a').forEach((a,i)=>{if(paths[i]){a.href=paths[i];a.firstElementChild.src=paths[i];a.firstElementChild.alt=(i?'Captura local de ':'Concepto de ')+view}});
+ $('#note').textContent=note;
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;render()});
+$('#width').onchange=render;
+$('#theme').onclick=()=>{const root=document.documentElement;const dark=root.dataset.thDesign==='dark';root.dataset.thDesign=dark?'light':'dark';$('#theme').textContent=dark?'Tema oscuro':'Tema claro'};
+for(const width of [24,32,48,96,160,192]){
+ const sample=document.createElement('span'), img=new Image();
+ img.src='concepts/diamond.png';img.alt='';img.width=width;sample.append(img,width+' px');$('.scales').append(sample);
+}
+render();
+</script>
+</html>

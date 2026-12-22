@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Movimiento"
+  short_description: "Crear movimiento accesible para premios y controles"
+  default_prompt: "Usa $tryhard-animations. Diseña la entrada de una medalla con movimiento reducido."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Arte original"
+  short_description: "Crear fondos, avatares y recursos transparentes"
+  default_prompt: "Usa $tryhard-image-generation. Genera una portada original para Gaming Passport."

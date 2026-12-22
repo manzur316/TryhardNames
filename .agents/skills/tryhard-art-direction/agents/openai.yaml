@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Dirección de arte"
+  short_description: "Definir la identidad visual y la composición"
+  default_prompt: "Usa $tryhard-art-direction. Define la dirección visual de la próxima pantalla del Passport."

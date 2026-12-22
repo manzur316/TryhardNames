@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Biblioteca de Gaming Passport · TryhardNames</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1550px;padding:2.6rem 4vw;background:#090d17;color:#f2f4ff;font:1rem/1.45 system-ui,sans-serif;color-scheme:dark;--surface:#101626;--preview:#070b16;--size:175px}
+body.light{--preview:#f4f6fb}
+h1{font-size:clamp(1.7rem,4vw,3.6rem);letter-spacing:-.04em;line-height:1.12;margin:.5em 0}
+p{color:#b3bfd6;margin:.5rem 0}
+strong,output{color:#74f3dc}
+strong{font:700 .8rem monospace;letter-spacing:.14em}
+form{display:flex;align-items:end;flex-wrap:wrap;gap:.8rem;margin:2rem 0 1rem}
+label{display:grid;gap:.3rem;color:#c5cfe2;font-size:.84rem;flex:1 1 145px}
+label:first-child{flex:2 1 240px}
+input,select,button{color:inherit;background:var(--surface);font:inherit;border:1px solid #374667;border-radius:.6rem;padding:.65rem .8rem;min-width:0;min-height:44px}
+button,select{cursor:pointer}
+button:hover,a:hover{border-color:#74f3dc;color:#74f3dc}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #74f3dc;outline-offset:3px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:1rem;margin:1.2rem 0 2rem}
+article{border-radius:1rem;overflow:hidden;background:var(--surface);border:1px solid #27334e;min-width:0}
+a{display:block;background:var(--preview);height:210px;padding:.8rem;outline-offset:-4px!important}
+img{display:block;object-fit:contain;width:var(--size);height:var(--size);max-height:100%;max-width:100%;margin:auto}
+a{display:grid;place-items:center}
+section{padding:1rem}
+h2{font-size:1rem;margin:.35rem 0}
+small,code{font-size:.78rem;color:#b3bfd6;overflow-wrap:anywhere}
+code{display:block;margin-top:.6rem;color:#acbafb;user-select:all}
+mark{background:#4c3518;color:#ffd79a;border-radius:.3rem;padding:.1rem .4rem}
+</style>
+<header>
+  <strong>TRYHARDNAMES / GAMING PASSPORT</strong>
+  <h1>Biblioteca visual</h1>
+  <p>Abre una imagen para verla a tamaño original. Selecciona la ruta para copiarla.</p>
+  <form id="tools">
+    <label>Buscar<input id="query" type="search" placeholder="Nombre, colección o ruta"></label>
+    <label>Categoría<select id="group"><option value="">Todas</option></select></label>
+    <label>Revisión<select id="review"><option value="">Todos</option><option value="large">1 MiB o más</option><option value="alpha">Con canal alfa</option></select></label>
+    <label>Fondo de prueba<select id="surface"><option>Oscuro</option><option value="light">Claro</option></select></label>
+    <label>Lado máximo<select id="size"><option value="fit">Ajustar</option><option>24</option><option>48</option><option>96</option><option>160</option></select></label>
+    <button type="reset">Restablecer</button>
+  </form>
+  <output aria-live="polite"></output>
+</header>
+<main></main>
+<footer><p>Inventario local de arte del proyecto. Los emblemas de juego y adornos no acreditan rango ni verificación.</p></footer>
+<script>
+const assets = [
+  {
+    "src": "/passport/backgrounds/amethyst-citadel.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/amethyst-citadel.thumb.webp",
+    "label": "Amethyst Citadel",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 8870,
+    "digest": "4fc0b2b0985323e0"
+  },
+  {
+    "src": "/passport/backgrounds/amethyst-citadel.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/amethyst-citadel.webp",
+    "label": "Amethyst Citadel",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 179464,
+    "digest": "b69ed1902929ed6f"
+  },
+  {
+    "src": "/passport/backgrounds/astral-nexus.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/astral-nexus.thumb.webp",
+    "label": "Astral Nexus",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 9690,
+    "digest": "d2eb2f981ec9e19a"
+  },
+  {
+    "src": "/passport/backgrounds/astral-nexus.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/astral-nexus.webp",
+    "label": "Astral Nexus",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 187866,
+    "digest": "3b05d70daf22e2a2"
+  },
+  {
+    "src": "/passport/backgrounds/cyber-city.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/cyber-city.thumb.webp",
+    "label": "Cyber City",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 9856,
+    "digest": "538279da706630b7"
+  },
+  {
+    "src": "/passport/backgrounds/cyber-city.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/cyber-city.webp",
+    "label": "Cyber City",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 200794,
+    "digest": "f5151072053206ab"
+  },
+  {
+    "src": "/passport/backgrounds/luminous-grove.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/luminous-grove.thumb.webp",
+    "label": "Luminous Grove",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 12500,
+    "digest": "d768a0744d0d5cae"
+  },
+  {
+    "src": "/passport/backgrounds/luminous-grove.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/luminous-grove.webp",
+    "label": "Luminous Grove",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 269258,
+    "digest": "e6a090ee57a6a672"
+  },
+  {
+    "src": "/passport/backgrounds/lunar-falls.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/lunar-falls.thumb.webp",
+    "label": "Lunar Falls",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 13632,
+    "digest": "bb5f228bfe9a7280"
+  },
+  {
+    "src": "/passport/backgrounds/lunar-falls.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/lunar-falls.webp",
+    "label": "Lunar Falls",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 268536,
+    "digest": "b0257504481f6640"
+  },
+  {
+    "src": "/passport/backgrounds/neon-gateway.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/neon-gateway.thumb.webp",
+    "label": "Neon Gateway",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 9588,
+    "digest": "c1a55f876533db9c"
+  },
+  {
+    "src": "/passport/backgrounds/neon-gateway.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/neon-gateway.webp",
+    "label": "Neon Gateway",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 206154,
+    "digest": "b68f68cf8c29b0b1"
+  },
+  {
+    "src": "/passport/backgrounds/sakura-lake.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/sakura-lake.thumb.webp",
+    "label": "Sakura Lake",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 12310,
+    "digest": "40cf14bfc70c4adf"
+  },
+  {
+    "src": "/passport/backgrounds/sakura-lake.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/sakura-lake.webp",
+    "label": "Sakura Lake",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 240248,
+    "digest": "ca2599a5234bd227"
+  },
+  {
+    "src": "/passport/backgrounds/sky-islands.thumb.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/sky-islands.thumb.webp",
+    "label": "Sky Islands",
+    "category": "Miniaturas",
+    "width": 320,
+    "height": 180,
+    "hasAlpha": false,
+    "bytes": 14354,
+    "digest": "9207fef36188ba8f"
+  },
+  {
+    "src": "/passport/backgrounds/sky-islands.webp",
+    "href": "../../../apps/web/public/passport/backgrounds/sky-islands.webp",
+    "label": "Sky Islands",
+    "category": "Fondos",
+    "width": 1672,
+    "height": 941,
+    "hasAlpha": false,
+    "bytes": 289144,
+    "digest": "679769eefa74afd3"
+  },
+  {
+    "src": "/passport/frame-astral.webp",
+    "href": "../../../apps/web/public/passport/frame-astral.webp",
+    "label": "Astral",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 118986,
+    "digest": "3fed30f76ce4b2f2"
+  },
+  {
+    "src": "/passport/frame-christmas-frost.webp",
+    "href": "../../../apps/web/public/passport/frame-christmas-frost.webp",
+    "label": "Frost",
+    "category": "Marcos",
+    "collection": "christmas",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 191860,
+    "digest": "01815bbe43b56493"
+  },
+  {
+    "src": "/passport/frame-christmas-gingerbread.webp",
+    "href": "../../../apps/web/public/passport/frame-christmas-gingerbread.webp",
+    "label": "Gingerbread",
+    "category": "Marcos",
+    "collection": "christmas",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 156752,
+    "digest": "c1c5346de70b117e"
+  },
+  {
+    "src": "/passport/frame-christmas-noel.webp",
+    "href": "../../../apps/web/public/passport/frame-christmas-noel.webp",
+    "label": "Noel",
+    "category": "Marcos",
+    "collection": "christmas",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 172814,
+    "digest": "a4df2bf506df1741"
+  },
+  {
+    "src": "/passport/frame-christmas-woodland.webp",
+    "href": "../../../apps/web/public/passport/frame-christmas-woodland.webp",
+    "label": "Woodland",
+    "category": "Marcos",
+    "collection": "christmas",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 194760,
+    "digest": "f75832f1d6ad3f65"
+  },
+  {
+    "src": "/passport/frame-cyber.webp",
+    "href": "../../../apps/web/public/passport/frame-cyber.webp",
+    "label": "Cyber",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 89400,
+    "digest": "cebec9709b7b2105"
+  },
+  {
+    "src": "/passport/frame-glacier.webp",
+    "href": "../../../apps/web/public/passport/frame-glacier.webp",
+    "label": "Glacier",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 120722,
+    "digest": "609df232eabd6135"
+  },
+  {
+    "src": "/passport/frame-halloween-blood-moon.webp",
+    "href": "../../../apps/web/public/passport/frame-halloween-blood-moon.webp",
+    "label": "Blood Moon",
+    "category": "Marcos",
+    "collection": "halloween",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 181192,
+    "digest": "996e3f2d9b1ced7c"
+  },
+  {
+    "src": "/passport/frame-halloween-candy.webp",
+    "href": "../../../apps/web/public/passport/frame-halloween-candy.webp",
+    "label": "Candy",
+    "category": "Marcos",
+    "collection": "halloween",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 162342,
+    "digest": "c8cdce854bd59a9e"
+  },
+  {
+    "src": "/passport/frame-halloween-coven.webp",
+    "href": "../../../apps/web/public/passport/frame-halloween-coven.webp",
+    "label": "Coven",
+    "category": "Marcos",
+    "collection": "halloween",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 177712,
+    "digest": "5dce86c976031129"
+  },
+  {
+    "src": "/passport/frame-halloween-haunted.webp",
+    "href": "../../../apps/web/public/passport/frame-halloween-haunted.webp",
+    "label": "Haunted",
+    "category": "Marcos",
+    "collection": "halloween",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 176792,
+    "digest": "2f59c29c8573b0cb"
+  },
+  {
+    "src": "/passport/frame-halloween-midnight.webp",
+    "href": "../../../apps/web/public/passport/frame-halloween-midnight.webp",
+    "label": "Midnight",
+    "category": "Marcos",
+    "collection": "halloween",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 155972,
+    "digest": "25b7e50d80958726"
+  },
+  {
+    "src": "/passport/frame-inferno.webp",
+    "href": "../../../apps/web/public/passport/frame-inferno.webp",
+    "label": "Inferno",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 109476,
+    "digest": "8e738e32c56e2f95"
+  },
+  {
+    "src": "/passport/frame-verdant.webp",
+    "href": "../../../apps/web/public/passport/frame-verdant.webp",
+    "label": "Verdant",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 125408,
+    "digest": "70175eda2d79a51d"
+  },
+  {
+    "src": "/passport/frame-void.webp",
+    "href": "../../../apps/web/public/passport/frame-void.webp",
+    "label": "Void",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 152868,
+    "digest": "590c7173f74e89dd"
+  },
+  {
+    "src": "/passport/game-badges/apex-legends.webp",
+    "href": "../../../apps/web/public/passport/game-badges/apex-legends.webp",
+    "label": "Apex Legends",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 34348,
+    "digest": "f1e28275dba551e1"
+  },
+  {
+    "src": "/passport/game-badges/brawl-stars.webp",
+    "href": "../../../apps/web/public/passport/game-badges/brawl-stars.webp",
+    "label": "Brawl Stars",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 54984,
+    "digest": "1b837de4ed8e813a"
+  },
+  {
+    "src": "/passport/game-badges/bungie.png",
+    "href": "../../../apps/web/public/passport/game-badges/bungie.png",
+    "label": "Bungie",
+    "category": "Juegos",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": false,
+    "bytes": 2370348,
+    "digest": "9fbaf5c4dae12afb"
+  },
+  {
+    "src": "/passport/game-badges/clash-of-clans.webp",
+    "href": "../../../apps/web/public/passport/game-badges/clash-of-clans.webp",
+    "label": "Clash Of Clans",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 63142,
+    "digest": "ab8067a93967933d"
+  },
+  {
+    "src": "/passport/game-badges/counter-strike-2.webp",
+    "href": "../../../apps/web/public/passport/game-badges/counter-strike-2.webp",
+    "label": "Counter Strike 2",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 51336,
+    "digest": "d46c7da8e76e99f0"
+  },
+  {
+    "src": "/passport/game-badges/fortnite.webp",
+    "href": "../../../apps/web/public/passport/game-badges/fortnite.webp",
+    "label": "Fortnite",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 36612,
+    "digest": "910e4d6deec19e1a"
+  },
+  {
+    "src": "/passport/game-badges/league-of-legends.webp",
+    "href": "../../../apps/web/public/passport/game-badges/league-of-legends.webp",
+    "label": "League Of Legends",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 58434,
+    "digest": "10b93f123e8987d1"
+  },
+  {
+    "src": "/passport/game-badges/osu.webp",
+    "href": "../../../apps/web/public/passport/game-badges/osu.webp",
+    "label": "Osu",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 45644,
+    "digest": "a968761d41187a43"
+  },
+  {
+    "src": "/passport/game-badges/roblox.png",
+    "href": "../../../apps/web/public/passport/game-badges/roblox.png",
+    "label": "Roblox",
+    "category": "Juegos",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "bytes": 1716300,
+    "digest": "b81a818aa603c2a3"
+  },
+  {
+    "src": "/passport/game-badges/rocket-league.webp",
+    "href": "../../../apps/web/public/passport/game-badges/rocket-league.webp",
+    "label": "Rocket League",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 36852,
+    "digest": "2be00ccd5ceb3fb8"
+  },
+  {
+    "src": "/passport/game-badges/steam.png",
+    "href": "../../../apps/web/public/passport/game-badges/steam.png",
+    "label": "Steam",
+    "category": "Juegos",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": true,
+    "bytes": 2058890,
+    "digest": "3faf85ed3a7bf810"
+  },
+  {
+    "src": "/passport/game-badges/valorant.webp",
+    "href": "../../../apps/web/public/passport/game-badges/valorant.webp",
+    "label": "Valorant",
+    "category": "Juegos",
+    "width": 384,
+    "height": 384,
+    "hasAlpha": true,
+    "bytes": 50120,
+    "digest": "ecaaf3aee93186b8"
+  },
+  {
+    "src": "/passport/moonlit-avatar.webp",
+    "href": "../../../apps/web/public/passport/moonlit-avatar.webp",
+    "label": "Moonlit Avatar",
+    "category": "Avatares",
+    "width": 1254,
+    "height": 1254,
+    "hasAlpha": false,
+    "bytes": 186532,
+    "digest": "6989ff42bb69951c"
+  },
+  {
+    "src": "/passport/moonlit-cover.webp",
+    "href": "../../../apps/web/public/passport/moonlit-cover.webp",
+    "label": "Moonlit Cover",
+    "category": "Fondos",
+    "width": 2172,
+    "height": 724,
+    "hasAlpha": false,
+    "bytes": 148096,
+    "digest": "2f3d93001e5738d9"
+  },
+  {
+    "src": "/passport/osu-logo.png",
+    "href": "../../../apps/web/public/passport/osu-logo.png",
+    "label": "Osu Logo",
+    "category": "Juegos",
+    "width": 200,
+    "height": 200,
+    "hasAlpha": true,
+    "bytes": 17294,
+    "digest": "59b271ad8b7822d4"
+  },
+  {
+    "src": "/passport/osu-rhythm.webp",
+    "href": "../../../apps/web/public/passport/osu-rhythm.webp",
+    "label": "Osu Rhythm",
+    "category": "Fondos",
+    "width": 1280,
+    "height": 720,
+    "hasAlpha": false,
+    "bytes": 117482,
+    "digest": "ec619f59d72c763f"
+  },
+  {
+    "src": "/passport/passport-avatar-frame.webp",
+    "href": "../../../apps/web/public/passport/passport-avatar-frame.webp",
+    "label": "Obsidian",
+    "category": "Marcos",
+    "width": 640,
+    "height": 640,
+    "hasAlpha": true,
+    "bytes": 91224,
+    "digest": "06c54de4129f01ef"
+  },
+  {
+    "src": "/passport/passport-citadel-v2.webp",
+    "href": "../../../apps/web/public/passport/passport-citadel-v2.webp",
+    "label": "Original",
+    "category": "Fondos",
+    "width": 2160,
+    "height": 720,
+    "hasAlpha": false,
+    "bytes": 266884,
+    "digest": "536795106e077b7c"
+  },
+  {
+    "src": "/passport/passport-citadel.webp",
+    "href": "../../../apps/web/public/passport/passport-citadel.webp",
+    "label": "Passport Citadel",
+    "category": "Fondos",
+    "width": 2160,
+    "height": 720,
+    "hasAlpha": false,
+    "bytes": 204418,
+    "digest": "d1e8acf6c02124c1"
+  }
+];
+const form = document.querySelector('form');
+const grid = document.querySelector('main');
+const category = document.querySelector('#group');
+for (const value of [...new Set(assets.map(a=>a.category))].sort()) category.add(new Option(value,value));
+const large = a => a.bytes >= 1048576;
+const mb = bytes => (bytes / 1048576).toFixed(2) + ' MiB';
+const cards = assets.map(a=>{
+  const card = document.createElement('article');
+  card.innerHTML = '<a target="_blank" rel="noopener"><img loading="lazy" alt=""></a><section><strong></strong><h2></h2><small></small><code></code></section>';
+  const link = card.querySelector('a');
+  link.href = a.href;
+  link.setAttribute('aria-label','Abrir original · ' + a.src);
+  link.querySelector('img').src = a.href;
+  card.querySelector('strong').textContent = [a.category,a.collection].filter(Boolean).join(' / ').toUpperCase();
+  card.querySelector('h2').textContent = a.label;
+  const info = card.querySelector('small');
+  info.textContent = a.width + ' × ' + a.height + ' px' + (a.hasAlpha ? ' · Alfa' : '') + ' · ';
+  const weight = document.createElement(large(a) ? 'mark' : 'span');
+  weight.textContent = large(a) ? mb(a.bytes) : Math.ceil(a.bytes/1024) + ' KiB';
+  info.append(weight);
+  card.querySelector('code').textContent = a.src;
+  grid.append(card);
+  return card;
+});
+function refresh(){
+  const {query,group,review,surface,size} = form.elements;
+  document.body.classList.toggle('light',surface.value==='light');
+  document.body.style.setProperty('--size',size.value==='fit'?'100%':size.value+'px');
+  const term = query.value.trim().toLowerCase();
+  let count=0, bytes=0;
+  assets.forEach((a,index)=>{
+    const visible = (!group.value || group.value===a.category)
+      && (!review.value || (review.value==='large'?large(a):a.hasAlpha))
+      && [a.label,a.collection,a.src].join(' ').toLowerCase().includes(term);
+    cards[index].hidden = !visible;
+    if(visible){count++; bytes+=a.bytes;}
+  });
+  document.querySelector('output').textContent = count ? count+' de '+assets.length+' recursos · '+mb(bytes) : 'Sin resultados. Prueba con otro filtro.';
+}
+form.addEventListener('input',refresh);
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('reset',()=>requestAnimationFrame(refresh));
+refresh();
+</script>
+</html>

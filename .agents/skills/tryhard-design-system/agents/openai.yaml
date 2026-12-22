@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Sistema visual"
+  short_description: "Mantener colores, tipografía y estados accesibles"
+  default_prompt: "Usa $tryhard-design-system. Comprueba los tokens y el contraste de ambos temas."

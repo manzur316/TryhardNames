@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Revisión visual"
+  short_description: "Comparar la interfaz real con sus referencias"
+  default_prompt: "Usa $tryhard-visual-qa. Revisa el ranking en escritorio, tableta y móvil."

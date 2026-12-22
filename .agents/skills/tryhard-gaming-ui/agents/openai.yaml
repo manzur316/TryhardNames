@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Interfaz de juego"
+  short_description: "Convertir bocetos en componentes React adaptables"
+  default_prompt: "Usa $tryhard-gaming-ui. Implementa el directorio según el boceto y verifica el móvil."

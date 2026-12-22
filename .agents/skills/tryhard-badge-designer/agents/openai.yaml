@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tryhard · Insignias"
+  short_description: "Diseñar familias de medallas legibles a escala"
+  default_prompt: "Usa $tryhard-badge-designer. Crea la insignia Diamond y comprueba su silueta a 32 px."
