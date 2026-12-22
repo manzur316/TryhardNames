@@ -6,6 +6,11 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ### Registro de entrega
 
+**Verificado en producción el 22 de diciembre de 2026** · Rediseño y guía de Passport en [4d0d229](https://github.com/manzur316/TryhardNames/commit/4d0d229eef9559dd33b9c5c48aa001b30d0fa2fe), rama `feature/passport-community`. Vercel confirmó el destino `production` de `tryhard-names-web`, versión `dpl_853do7CSWrGvMAHTokFKi9dui699`, tanto para www como para el dominio raíz. La versión visual anterior recuperable es `dpl_ACuPzUu1SZBBjU7HyJzbWe6zhbNr`. No se ha fusionado main. No generar otros despliegues automáticos. [Capturas y comprobaciones](../design/production-4d0d229/).
+
+- Las 110 páginas del sitemap devolvieron 200, navegación nueva, canónica propia y HTML inicial. Chrome validó cinco rutas en 390, 768 y 1586 px. En el perfil público existente la lectura de Supabase respondió 200 y se mostraron las cuatro conexiones sin controles de edición ni desbordamientos en 390, 768 y 1440 px. No se usó una sesión autenticada.
+- La versión pública mantiene la lectura original de perfiles. Las fases 1 a 7 que requieren las nuevas RPC están bloqueadas por la conexión administrativa de Supabase. En una compilación sin red se activaron sus rutas, se probaron 29 peticiones de la API con respuestas RPC simuladas, las 110 canónicas, los 8.446 enlaces internos y las suites de build, web e indexabilidad. Después se restauró y recompiló la configuración publicada.
+
 - Entrega visual separada de las dependencias de Supabase. La base publicada `a212888` y `0c3936f` difieren solo en documentación. El paquete de esta entrega usa `communityEnabled = false`. Conserva la lectura pública anterior, el flujo de publicación actual, un solo punto de entrada de API, los dos trabajos programados y el centro de nombres en `/leaderboards` sin indexación. Las tarjetas del inicio muestran una selección editorial. No se anuncian tablas, sitemaps ni servicios que necesiten las migraciones.
 - Tras `c50c48e` la variante visual pasó 222 pruebas web, 109 de API, 123 de Passport, 89 de acceso, 181 de SEO, 9 de indexabilidad, lint, build y 5 comprobaciones del HTML. El grafo de 8.004 enlaces alcanzó las 110 canónicas. Chrome sin red comprobó 235 combinaciones sin incidencias, incluido el traslado opcional del alias desde Stylish Text. Las suites comparten pruebas.
 
@@ -16,8 +21,8 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 - Las fases 4 a 7 están integradas en el código. Ver [reglas y operación](PASSPORT_PROGRESS.md) y [barrido visual](../design/site-review/README.md).
 - En `39ebb7a` se verificaron los dos temas y la navegación por teclado. En `8bb4d21` se agregó historial privado por posición. Pasaron las pruebas de interfaz del historial y la revocación visual en 320, 390, 768 y 1440 px. El analizador de PostgreSQL aceptó 145 sentencias, 17 funciones SQL, 18 funciones PL/pgSQL y tres bloques de control. Los análisis no ejecutan la base.
 - Se revisaron los enlaces internos sobre el paquete completo con `node scripts/check-site-links.mjs`. Las 110 páginas del sitemap principal tienen HTML inicial, una canónica única y un recorrido desde el inicio. Se corrigieron cinco enlaces indirectos. La guía de Gaming Passport se renderiza sin el editor. Las pruebas del paquete en `node scripts/check-community-build.mjs` interceptan las RPC en memoria y comprueban HTML, metadatos, PNG, privacidad, sitemap dividido, estados HTTP y HEAD. No equivalen a comprobar la red ni las cabeceras finales de Vercel.
-- Se verificó el proyecto TryhardNames, rama principal de producción, mediante consultas de lectura en el panel. Hay 13 versiones registradas hasta `20261016071741`. El conector y la CLI no tienen acceso a esa organización. El navegador no permitió abrir el texto local de las migraciones. La base y el despliegue de producción siguen sin cambios.
-- Próxima acción concreta tras habilitar el acceso de Supabase es revisar la validación reversible del esquema, confirmar sus resultados, aplicar las ocho migraciones de diciembre y verificar permisos. Después publicar únicamente en `tryhard-names-web` y comprobar el dominio real, las preferencias voluntarias y Search Console. El último despliegue que se confirmó usaba `a212888`. Evitar la tarea de GitHub que levanta una base temporal.
+- Se verificó el proyecto TryhardNames, rama principal de producción, mediante consultas de lectura en el panel. Hay 13 versiones registradas hasta `20261016071741`. El conector y la CLI no tienen acceso a esa organización. El navegador no permitió abrir el texto local de las migraciones. La base de producción sigue sin cambios.
+- Próxima acción tras habilitar el acceso correcto en Supabase. Revisar el destino y la validación reversible del esquema, confirmar sus resultados, aplicar las ocho migraciones de diciembre y verificar permisos. Seguir el [procedimiento de activación](PASSPORT_PROGRESS.md), publicar únicamente en `tryhard-names-web` y comprobar el dominio real, las preferencias voluntarias y Search Console. Evitar la tarea de GitHub que levanta una base temporal.
 
 ## Inventario de las nueve mejoras
 
@@ -69,7 +74,7 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 ### Evidencia y salida a producción
 
-Última ejecución por suite, con pruebas compartidas entre suites. Web 221, API 109, Passport 123, autenticación 89, SEO 181 y renderizado de compilación 4. Pasaron lint web y build. El analizador PostgreSQL aceptó 142 sentencias y los cuerpos de 17 funciones SQL. Aún faltan validación semántica y ejecución de PL/pgSQL del paquete completo.
+Última ejecución por suite, con pruebas compartidas entre suites. Web 222, API 109, Passport 123, autenticación 89, SEO 181, indexabilidad 9 y renderizado de compilación 5. Pasaron lint web y build. Aún faltan validación semántica y ejecución del paquete SQL completo en el proyecto autorizado.
 
 | Bloque | Commit local | Estado comprobado |
 | --- | --- | --- |
@@ -78,6 +83,7 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 | Base | `fc80209` | Archivos revisados y sintaxis analizada. Sin aplicar en producción |
 | Progreso, temporadas, comunidad y Share Studio | `1114b3a` | Integrado y verificado con pruebas sin red. Falta sesión con base autorizada |
 | Generador, Explore, selección y web | `c8418dc` | 117 rutas en móvil y escritorio, 237 combinaciones sin desbordamientos de página |
+| Entrega visual y SEO estático | `4d0d229` | Verificado en producción. Los servicios de comunidad permanecen desactivados |
 
 Los registros anteriores con datos sintéticos son evidencia histórica. No ejecutar suites de fixtures en el destino real.
 
