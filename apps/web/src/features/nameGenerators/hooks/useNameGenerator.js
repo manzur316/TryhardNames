@@ -1,70 +1,35 @@
-import { useState, useCallback, useRef } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { generateRandomNames, generateRandomName } from '../services/nameGeneratorService.js';
 
-/**
- * Single source of truth: `generatedNames` + `error` are mutually exclusive for display
- * (error only when the latest generation returned zero names).
- * generationRef avoids stale setTimeout callbacks (Strict Mode / rapid clicks).
- */
-export const useNameGenerator = (type, category) => {
-  const [generatedNames, setGeneratedNames] = useState([]);
-  const [isGenerating, setIsGenerating] = useState(false);
+// Supply a reproducible set in the static HTML. The client can draw immediately
+// without waiting for a timer or fetching a set of results from the network.
+function initialDraw(type, category, count) {
+  if (typeof window !== 'undefined') return generateRandomNames(type, category, count);
+  let seed = 0;
+  for (const letter of type + '/' + category) seed = (Math.imul(seed, 31) + letter.charCodeAt(0)) >>> 0;
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  return generateRandomNames(type, category, count, [], random);
+}
+
+export const useNameGenerator = (type, category, initialCount = 0) => {
+  const [generatedNames, setGeneratedNames] = useState(() => initialDraw(type, category, initialCount));
+  const previous = useRef(generatedNames);
   const [error, setError] = useState(null);
-  const generationRef = useRef(0);
-  const previous = useRef([]);
 
-  const generateNames = useCallback(
-    (count = 10) => {
-      const runId = ++generationRef.current;
-      setIsGenerating(true);
-      setError(null);
-
-      const LATENCY_MS = 300;
-
-      setTimeout(() => {
-        if (runId !== generationRef.current) {
-          return;
-        }
-
-        try {
-          const names = generateRandomNames(type, category, count, previous.current);
-          previous.current = names;
-          if (!names || names.length === 0) {
-            setGeneratedNames([]);
-            setError('No names found for this category.');
-          } else {
-            setGeneratedNames(names);
-            setError(null);
-          }
-        } catch (err) {
-          setGeneratedNames([]);
-            setError('Could not load names. Please try again.');
-          console.error(err);
-        } finally {
-          if (runId === generationRef.current) {
-            setIsGenerating(false);
-          }
-        }
-      }, LATENCY_MS);
-    },
-    [type, category]
-  );
-
-  const generateSingleName = useCallback(() => {
-    return generateRandomName(type, category);
+  const generateNames = useCallback((count = 10) => {
+    const next = generateRandomNames(type, category, count, previous.current);
+    previous.current = next;
+    setGeneratedNames(next);
+    setError(next.length ? null : 'No names found for this category.');
+    return next;
   }, [type, category]);
 
+  const generateSingleName = useCallback(() => generateRandomName(type, category), [type, category]);
   const clearNames = useCallback(() => {
+    previous.current = [];
     setGeneratedNames([]);
     setError(null);
   }, []);
 
-  return {
-    generatedNames,
-    isGenerating,
-    error,
-    generateNames,
-    generateSingleName,
-    clearNames
-  };
+  return { generatedNames, isGenerating: false, error, generateNames, generateSingleName, clearNames };
 };

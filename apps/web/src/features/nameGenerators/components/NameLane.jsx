@@ -1,10 +1,11 @@
-import React, { useEffect } from 'react';
+import React, { useContext } from 'react';
+import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Gamepad2, Type } from 'lucide-react';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
 import { NamesGrid, TrendingNames } from '@/core/components/index.js';
-import { getCategoriesForType, getNamesByCategory } from '../services/nameGeneratorService.js';
+import { getCategoriesForType, getHubPicks, getNamesByCategory } from '../services/nameGeneratorService.js';
 import { useNameGenerator } from '../hooks/useNameGenerator.js';
 import { NameGeneratorWidget } from './NameGeneratorWidget.jsx';
 import './nameLane.css';
@@ -15,18 +16,23 @@ const toneFor = category => {
   return 'cyan';
 };
 
-export function NameLane({
+export function NameLane(props) {
+  return <Lane key={props.type + '/' + props.category} {...props}/>;
+}
+
+function Lane({
   type, category, title, description, seoTitle, seoDescription, faqs, categories,
-  trendingNames, trendingTitle, exampleNames, exampleTitle, children,
+  featuredTitle, exampleTitle, children,
 }) {
   const { pathname } = useLocation();
-  const { generatedNames, isGenerating, error, generateNames } = useNameGenerator(type, category);
+  const { syncError } = useContext(FavoritesContext);
+  const count = 12;
+  const { generatedNames, error, generateNames } = useNameGenerator(type, category, count);
+  const picks = getHubPicks(type, category);
   const links = [{ id: 'all', title: 'All Names' }, ...getCategoriesForType(type)];
   const styles = links.slice(1).map(style => ({ ...style, names: getNamesByCategory(type, style.id) }));
   const base = '/' + type + '-names';
   const isRoblox = type === 'roblox';
-  const count = 12;
-  useEffect(() => { generateNames(count); }, [generateNames]);
   const getStyle = name => {
     const style = styles.find(item => category === 'all' ? item.names.includes(name) : item.id === category);
     return { label: style?.title || (isRoblox ? 'Roblox' : 'Gamer'), tone: toneFor(style?.id), path: pathname };
@@ -45,10 +51,11 @@ export function NameLane({
           ))}
         </nav>
       </header>
+      {syncError && <p role="status" className="tn-save-notice">{syncError}</p>}
       <NameGeneratorWidget key={category} type={type} category={category} generatedNames={generatedNames}
-        isGenerating={isGenerating} onGenerate={generateNames} defaultCount={count} error={error} getStyle={getStyle} />
-      <TrendingNames title={trendingTitle} names={trendingNames} maxItems={6} />
-      <NamesGrid title={exampleTitle} names={exampleNames} getStyle={getStyle} />
+        onGenerate={generateNames} defaultCount={count} error={error} getStyle={getStyle} />
+      <TrendingNames title={featuredTitle} names={picks.slice(0, 6)} pageSlug={pathname} />
+      <NamesGrid title={exampleTitle} names={picks.slice(6)} getStyle={getStyle} />
 
       {categories && <section>
         <h2>Browse Categories</h2>

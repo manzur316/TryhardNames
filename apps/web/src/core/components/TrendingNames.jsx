@@ -3,7 +3,7 @@ import { CopyButton } from './CopyButton.jsx';
 import { TrendingUp } from 'lucide-react';
 import FavoriteStarButton from '@/components/FavoriteStarButton.jsx';
 
-export const TrendingNames = ({ title = "Trending Now", names = [], startIndex = 0, maxItems = 6 }) => {
+export const TrendingNames = ({ title = "Featured names", names = [], startIndex = 0, maxItems = 6, pageSlug }) => {
   const validNames = [...new Set((names || []).filter(n => n && n.trim() !== ''))];
   const displayNames = validNames.slice(startIndex, startIndex + maxItems);
   
@@ -40,6 +40,7 @@ export const TrendingNames = ({ title = "Trending Now", names = [], startIndex =
               <FavoriteStarButton
                 name={name}
                 source="feature_trending_card"
+                pageSlug={pageSlug}
                 compact
                 className="shadow-[0_10px_24px_-18px_rgba(245,158,11,0.45)]"
               />

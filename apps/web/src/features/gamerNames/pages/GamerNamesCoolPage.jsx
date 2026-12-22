@@ -2,12 +2,6 @@ import React from 'react';
 import { GamerNamesLayout } from '../components/GamerNamesLayout.jsx';
 
 export const GamerNamesCoolPage = () => {
-  const trendingNames = ['NeonPulse', 'CyberGhost', 'AstralKnight', 'VenomStrike', 'ZeroKelvin', 'QuantumRogue'];
-  const exampleNames = [
-    'FrostBite', 'ShadowWeaver', 'DarkVortex', 'NeonBlade',
-    'IceWolf', 'ThunderFury', 'SilentHunter', 'VoidKnight'
-  ];
-
   const faqs = [
     { q: 'Will a cool gamer name help me get more followers on Twitch?', a: 'Yes, branding is crucial for content creation. A cool, memorable name makes it easier for viewers to find you, remember your channel, and recommend you to others. It acts as the foundation of your streaming brand.' },
     { q: 'How do cool gamer names differ from cool Roblox names?', a: 'Gamer names tend to be more universal and mature, designed to fit into any genre from tactical shooters to grand strategy games. Roblox names often lean slightly more toward specific platform trends and younger aesthetics.' },
@@ -22,9 +16,7 @@ export const GamerNamesCoolPage = () => {
       seoDescription="Cool gamertag styles that work on Xbox, PlayStation, Steam and Discord: memorable wording, clean spelling, and naming habits recruiters notice."
       faqs={faqs}
       category="cool"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Cool Gamer Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Cool Gamer Names"
       exampleTitle="Cool Gamer Name Examples"
     >
       <h2>Cool Gamer Names - Stylish Gaming Usernames</h2>

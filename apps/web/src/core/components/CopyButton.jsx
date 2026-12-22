@@ -1,12 +1,15 @@
 import React from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { cn } from '@/lib/utils.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
-import { INTERACTION_TIMING, useAsyncLock, useTransientFlag } from '@/utils/interactionState.js';
+import { INTERACTION_TIMING, useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
 
 export const CopyButton = ({ text, className, variant = "ghost", size = "icon", showText = false, label }) => {
-  const { value: copied, setOn: flashCopied } = useTransientFlag({ durationMs: INTERACTION_TIMING.feedbackMs });
+  const { key: feedback, trigger } = useTransientKey();
+  const copied = feedback === 'Copied';
+  const failed = feedback === 'Retry';
+  const Icon = copied ? Check : failed ? AlertCircle : Copy;
   const { locked: busy, run } = useAsyncLock();
   const isDisabled = !text || text.trim() === '';
   const isCard = variant === 'card';
@@ -20,8 +23,7 @@ export const CopyButton = ({ text, className, variant = "ghost", size = "icon", 
     if (isDisabled || busy) return;
     await run(async () => {
       const res = await copyTextToClipboard(text, { preventRepeatMs: INTERACTION_TIMING.preventRepeatCopyMs, vibrateMs: 10 });
-      if (!res.ok) return;
-      flashCopied();
+      trigger(res.ok ? 'Copied' : 'Retry');
     });
   };
   
@@ -31,6 +33,9 @@ export const CopyButton = ({ text, className, variant = "ghost", size = "icon", 
       size={shouldShowText ? "default" : size}
       onClick={handleCopy} 
       disabled={isDisabled || busy}
+      aria-live="polite"
+      aria-label={(feedback || (isCard ? 'Copy Name' : 'Copy')) + ': ' + text}
+      title={failed ? 'Copy failed. Select and copy the text manually or try again.' : copyLabel}
       className={cn(
         "transition-all duration-200 active:scale-95",
         isCard
@@ -42,11 +47,9 @@ export const CopyButton = ({ text, className, variant = "ghost", size = "icon", 
         isDisabled && "opacity-50 cursor-not-allowed",
         className
       )} 
-      aria-label={isCard ? `Copy Name: ${text}` : 'Copy to clipboard'}
-      title={isCard ? `Copy Name: ${text}` : 'Copy to clipboard'}
     >
-      {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-      {shouldShowText && <span className="ml-1.5 font-bold">{copied ? 'Copied' : copyLabel}</span>}
+      <Icon className="w-4 h-4" aria-hidden="true" />
+      {shouldShowText && <span className="ml-1.5 font-bold">{feedback || copyLabel}</span>}
     </Button>
   );
 };

@@ -2,12 +2,6 @@ import React from 'react';
 import { GamerNamesLayout } from '../components/GamerNamesLayout.jsx';
 
 export const GamerNamesPage = () => {
-  const trendingNames = ['ShadowAssassin', 'PhantomStrike', 'NeonBlade', 'VortexMaster', 'IceWolf', 'ThunderFury'];
-  const exampleNames = [
-    'SilentHunter', 'VoidKnight', 'CrimsonWraith', 'SoulEater',
-    'DarkVortex', 'PhantomLord', 'BloodMoon', 'ZeroKelvin'
-  ];
-
   const categories = [
     { title: 'Cool', desc: 'Sleek, memorable, and awesome gamertags for any platform.', link: '/gamer-names/cool' },
     { title: 'Funny', desc: 'Hilarious gamertags that will get a laugh in every lobby.', link: '/gamer-names/funny' },
@@ -24,16 +18,14 @@ export const GamerNamesPage = () => {
   return (
     <GamerNamesLayout
       title="Gamer Names Generator"
-      description="Find the ultimate gamertag for Xbox, PlayStation, or PC gaming. Choose a category to get started."
+      description="Pick a style and try 12 gamertags for console or PC."
       seoTitle="Gamer Names Generator – Gamertags for PC, Xbox & PlayStation | TryhardNames"
       seoDescription="Cross-platform gamer name ideas: cool, funny, pro and edgy styles. Build a consistent alias for Discord, Steam, consoles and social profiles."
       faqs={faqs}
       category="all"
       categories={categories}
-      trendingNames={trendingNames}
-      trendingTitle="Trending Gamer Names"
-      exampleNames={exampleNames}
-      exampleTitle="Popular Gamer Name Examples"
+      featuredTitle="Featured Gamer Names"
+      exampleTitle="Gamer Name Examples"
     >
       <h2>Gamer Name Generator - Create Unique Gaming Usernames</h2>
       <p>Build a consistent and recognizable identity across the entire gaming landscape. Whether you are chatting on Discord, streaming on Twitch, or climbing the ranks on Steam, a strong gamer name is your universal identifier. Our generator helps you craft a gamertag that translates perfectly across all platforms and communities.</p>

@@ -2,12 +2,6 @@ import React from 'react';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesTryhardPage = () => {
-  const trendingNames = ['TTV_AimGod', 'NotFlick', 'LethalStrike', 'SweatyWraith', 'ToxicBlade', 'ClutchKing'];
-  const exampleNames = [
-    'ProSniper', 'ApexFrag', 'TryhardTimmy', 'SweatLord',
-    'NoScopeNinja', 'FlickShot', 'HeadshotHero', 'ToxicTroll'
-  ];
-
   const faqs = [
     { q: 'Will a tryhard name make me a target in games?', a: 'Yes, it often will. When you use a highly competitive name, other players expect you to be skilled and may focus their efforts on defeating you. It is a badge of honor that invites a challenge.' },
     { q: 'How do I choose a tryhard name that matches my actual skill level?', a: 'If you are still improving, avoid names that claim absolute dominance (like "AimGod"). Instead, opt for sharp, aggressive names that sound intimidating without making specific claims about your rank or accuracy.' },
@@ -22,9 +16,7 @@ export const RobloxNamesTryhardPage = () => {
       seoDescription="Tryhard Roblox username ideas built for competitive servers: aggressive tone, clean formatting, and naming patterns that read serious on profiles."
       faqs={faqs}
       category="tryhard"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Tryhard Roblox Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Tryhard Roblox Names"
       exampleTitle="Tryhard Roblox Name Examples"
     >
       <h2>Tryhard Roblox Names - Competitive & Serious Usernames</h2>

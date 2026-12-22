@@ -123,10 +123,17 @@
   .tn-lane-related a { width:100% }
 }
 @media(max-width:520px) {
+  .tn-lane { padding-top:20px;gap:30px }
+  .tn-lane-intro p { margin:8px auto 16px }
   .tn-lane-categories { grid-template-columns:minmax(0,1fr) }
   .tn-lane-intro nav { display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) }
   .tn-lane-intro a { grid-column:span 2;padding-inline:2px }
   .tn-lane-intro a:nth-last-child(-n+2) { grid-column:span 3 }
+}
+@media(max-width:370px) {
+  .tn-lane .tn-lane-intro h1 { font-size:30px }
+  .tn-lane-hero { gap:8px }
+  .tn-site .tn-lane-controls button { gap:4px;padding-inline:6px }
 }
 @media(prefers-reduced-motion:reduce) {
   .tn-site .tn-lane :is(button,svg,.th-feature-name-title,.th-feature-name-card) { transition:none;animation:none }

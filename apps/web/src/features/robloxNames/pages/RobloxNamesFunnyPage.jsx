@@ -2,12 +2,6 @@ import React from 'react';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesFunnyPage = () => {
-  const trendingNames = ['SirDerpsALot', 'TacticalPotato', 'CouchCommando', 'BreadPitt', 'Error404Skill', 'WalkingTarget'];
-  const exampleNames = [
-    'CerealKiller', 'ObiWanCannoli', 'NoobMaster99', 'LaggingLegend',
-    'SaltySpitoon', 'ChunkyMonkey', 'WaffleStomper', 'NoodleArms'
-  ];
-
   const faqs = [
     { q: 'Will a funny name hurt my reputation in competitive games?', a: 'Not necessarily. Many highly skilled players use funny names as a form of psychological warfare. Dominating a server while named "TacticalPotato" often frustrates opponents more than a serious name would.' },
     { q: 'How do I balance humor with professionalism in my username?', a: 'If you want a name that is funny but not overly ridiculous, rely on clever wordplay or mild self-deprecation rather than random internet humor. Puns based on common gaming terms work exceptionally well.' },
@@ -22,9 +16,7 @@ export const RobloxNamesFunnyPage = () => {
       seoDescription="Funny Roblox username ideas for players who want humor without breaking username rules. Clever wordplay, clean jokes, and memorable tags."
       faqs={faqs}
       category="funny"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Funny Roblox Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Funny Roblox Names"
       exampleTitle="Funny Roblox Name Examples"
     >
       <h2>Funny Roblox Names - Humorous & Entertaining Usernames</h2>

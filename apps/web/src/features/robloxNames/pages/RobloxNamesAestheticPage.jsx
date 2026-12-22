@@ -2,12 +2,6 @@ import React from 'react';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesAestheticPage = () => {
-  const trendingNames = ['stxrrynight', 'velvetclouds', 'lxvender', 'oceanbreeze', 'mxcha', 'peachysky'];
-  const exampleNames = [
-    'cxsmic', 'sxftie', 'moonlxght', 'angxl',
-    'blxssom', 'crystxl', 'dxisy', 'ethxr'
-  ];
-
   const faqs = [
     { q: 'What makes a name aesthetically pleasing?', a: 'Aesthetic names rely on visual harmony and phonetic flow. They avoid harsh consonants and numbers, favoring soft sounds, lowercase letters, and themes related to nature, space, or gentle emotions.' },
     { q: 'Do aesthetic names work well in competitive gaming?', a: 'While they are most popular in social and roleplay games, using an aesthetic name in a competitive shooter can create a fun contrast. It shows you are relaxed and confident in your abilities.' },
@@ -22,9 +16,7 @@ export const RobloxNamesAestheticPage = () => {
       seoDescription="Aesthetic Roblox name styles: lowercase vibes, soft themes, and clean spelling swaps that still fit Roblox username rules."
       faqs={faqs}
       category="aesthetic"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Aesthetic Roblox Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Aesthetic Roblox Names"
       exampleTitle="Aesthetic Roblox Name Examples"
     >
       <h2>Aesthetic Roblox Names - Beautiful & Artistic Usernames</h2>

@@ -5,7 +5,8 @@ import { firstPick, drawPicks, formatPick } from '../src/components/identity/gen
 import { collectionBases, games, styles, namePool } from '../src/utils/nameCatalog.js';
 import { sampleNames } from '../src/utils/nameGenerator.js';
 import { getAllProgrammaticSlugs, getProgrammaticPageBySlug } from '../src/seo/programmatic/pages.js';
-import { generateRandomNames } from '../src/features/nameGenerators/services/nameGeneratorService.js';
+import { generateRandomNames, getNamesByCategory, getHubPicks } from '../src/features/nameGenerators/services/nameGeneratorService.js';
+import { hubPicks } from '../src/utils/hubPicks.js';
 
 test('the HTML fallback is stable and switches are reversible', () => {
   assert.equal(formatPick(firstPick, false, true), '✨VenomFatal✨');
@@ -103,5 +104,30 @@ test('Roblox and gamer generators use the catalogue and skip the previous draw',
     const first = generateRandomNames(type, category, 12);
     const second = generateRandomNames(type, category, 12, first);
     assert.equal(new Set([...first, ...second]).size, 24);
+  }
+});
+
+test('hub picks are distinct across styles and never repeated by the interactive draw', () => {
+  const used = new Set();
+  for (const slug of getAllProgrammaticSlugs()) {
+    for (const name of getProgrammaticPageBySlug(slug).names) used.add(name.toLowerCase());
+    if (slug !== 'league-of-legends/korean') {
+      for (const name of collectionBases(slug, true)) used.add(name.toLowerCase());
+    }
+  }
+  assert.equal(Object.keys(hubPicks).length, 10);
+  for (const [slug, picks] of Object.entries(hubPicks)) {
+    const [root, category = 'all'] = slug.split('/');
+    const type = root.split('-')[0];
+    assert.deepEqual(getHubPicks(type, category), picks);
+    assert.equal(picks.length, 14);
+    const pool = getNamesByCategory(type, category);
+    for (const name of picks) {
+      assert.ok(pool.includes(name), slug + ' has an off-topic pick ' + name);
+      assert.ok(!used.has(name.toLowerCase()), slug + ' repeats ' + name);
+      used.add(name.toLowerCase());
+    }
+    const fresh = generateRandomNames(type, category, 12, [], () => pool.indexOf(picks[0]) / pool.length);
+    assert.equal(new Set([...picks, ...fresh]).size, 26);
   }
 });

@@ -1,5 +1,13 @@
 import { namePool } from '../../../utils/nameCatalog.js';
 import { sampleNames } from '../../../utils/nameGenerator.js';
+import { hubPicks } from '../../../utils/hubPicks.js';
+
+const editorial = Object.values(hubPicks).flat();
+
+export function getHubPicks(type, category) {
+  const slug = type + '-names' + (category === 'all' ? '' : '/' + category);
+  return hubPicks[slug] || [];
+}
 
 const categoryMetadata = {
   roblox: {
@@ -42,9 +50,9 @@ export const getCategoryInfo = (type, category) => {
   return categoryMetadata[type][category];
 };
 
-export const generateRandomNames = (type, category, count = 10, exclude = []) => {
+export const generateRandomNames = (type, category, count = 10, exclude = [], random = Math.random) => {
   const options = optionsFor(type, category);
-  return options ? sampleNames(count, { ...options, exclude }) : [];
+  return options ? sampleNames(count, { ...options, exclude: [...editorial, ...exclude], random }) : [];
 };
 
 export const generateRandomName = (type, category) => generateRandomNames(type, category, 1)[0] || '';

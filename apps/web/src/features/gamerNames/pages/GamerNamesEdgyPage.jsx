@@ -2,12 +2,6 @@ import React from 'react';
 import { GamerNamesLayout } from '../components/GamerNamesLayout.jsx';
 
 export const GamerNamesEdgyPage = () => {
-  const trendingNames = ['VoidReaper', 'ShadowDemon', 'AbyssalKnight', 'CrimsonWraith', 'SoulEater', 'DarkVortex'];
-  const exampleNames = [
-    'PhantomLord', 'BloodMoon', 'DarkKnight', 'ShadowKing',
-    'FrostBite', 'CyberNinja', 'NeonPulse', 'VoidWalker'
-  ];
-
   const faqs = [
     { q: 'Are edgy names considered "tryhard"?', a: 'They can be! Edgy names often overlap with tryhard names because both aim to project skill and dominance. However, edgy names focus more on dark aesthetics rather than pure competitive branding.' },
     { q: 'Can an edgy name be too offensive?', a: 'Yes. While you want to sound dangerous, avoid crossing the line into terms that violate a game\'s Terms of Service (like hate speech or extreme violence). Stick to fantasy and sci-fi darkness.' },
@@ -22,9 +16,7 @@ export const GamerNamesEdgyPage = () => {
       seoDescription="Edgy gamertag ideas with dark-fantasy energy—still safe for platform rules. Best fits for FPS, BR and ranked grind accounts."
       faqs={faqs}
       category="edgy"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Edgy Gamer Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Edgy Gamer Names"
       exampleTitle="Edgy Gamer Name Examples"
     >
       <h2>Edgy Gamer Names - Bold Gaming Usernames</h2>

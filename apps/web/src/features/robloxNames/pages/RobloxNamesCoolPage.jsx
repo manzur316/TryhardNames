@@ -2,12 +2,6 @@ import React from 'react';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesCoolPage = () => {
-  const trendingNames = ['FrostBite', 'CyberNinja', 'NeonPulse', 'VoidWalker', 'CrimsonStrike', 'ShadowWeaver'];
-  const exampleNames = [
-    'AstralKnight', 'VenomFang', 'DarkVortex', 'NeonBlade',
-    'IceWolf', 'ThunderFury', 'SilentHunter', 'VoidKnight'
-  ];
-
   const faqs = [
     { q: 'Are cool names more likely to be taken?', a: 'Yes, because they rely on popular, strong vocabulary, many single-word cool names are already claimed. You will often need to combine two words or use creative spelling to secure your desired username.' },
     { q: 'Can I use special characters in cool names?', a: 'Roblox only allows letters, numbers, and a single underscore. You cannot use spaces or special symbols like asterisks or brackets. To keep a name looking cool, we recommend using CamelCase (capitalizing the first letter of each word) instead of underscores.' },
@@ -22,9 +16,7 @@ export const RobloxNamesCoolPage = () => {
       seoDescription="Generate cool Roblox display-name ideas: sleek, edgy styles that read clean on profiles and friend lists. Tips for availability and username rules included."
       faqs={faqs}
       category="cool"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Cool Roblox Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Cool Roblox Names"
       exampleTitle="Cool Roblox Name Examples"
     >
       <h2>Cool Roblox Names - Stylish & Impressive Usernames</h2>

@@ -19,12 +19,13 @@ function safeJsonParse(s, fallback) {
 }
 
 function isBrowser() {
-  return typeof window !== 'undefined' && typeof localStorage !== 'undefined';
+  return typeof window !== 'undefined' && window.navigator?.doNotTrack !== '1' && !window.navigator?.globalPrivacyControl;
 }
 
 function readStore() {
   if (!isBrowser()) return null;
-  const raw = localStorage.getItem(STORAGE_KEY);
+  let raw;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch { return null; }
   if (!raw) {
     return {
       v: 1,
@@ -45,7 +46,7 @@ function readStore() {
 
 function writeStore(store) {
   if (!isBrowser()) return;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch { /* Storage is optional. */ }
 }
 
 function inc(map, key, by = 1) {
@@ -147,7 +148,7 @@ export function getAnalyticsSnapshot(opts = {}) {
 }
 
 export function clearAnalytics() {
-  if (!isBrowser()) return;
-  localStorage.removeItem(STORAGE_KEY);
+  if (typeof window === 'undefined') return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage is unavailable. */ }
 }
 

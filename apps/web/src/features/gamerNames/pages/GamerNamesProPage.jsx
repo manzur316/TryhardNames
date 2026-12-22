@@ -2,12 +2,6 @@ import React from 'react';
 import { GamerNamesLayout } from '../components/GamerNamesLayout.jsx';
 
 export const GamerNamesProPage = () => {
-  const trendingNames = ['Faker', 'TenZ', 'Scump', 'S1mple', 'Caps', 'Bugha'];
-  const exampleNames = [
-    'Shroud', 'ImperialHal', 'Rookie', 'ShowMaker',
-    'Chovy', 'Ruler', 'Deft', 'Viper'
-  ];
-
   const faqs = [
     { q: 'How important is a pro gamer name for esports success?', a: 'Incredibly important. A clean, professional name aids in brand recognition, makes it easier for shoutcasters to talk about you during broadcasts, and signals to esports organizations that you take your career seriously.' },
     { q: 'Should I change my name if I turn professional?', a: 'If your current name is overly long, contains inappropriate jokes, or is hard to pronounce, yes. Many players rebrand when entering the pro scene to ensure their identity is marketable and broadcast-friendly.' },
@@ -22,9 +16,7 @@ export const GamerNamesProPage = () => {
       seoDescription="Pro-style gamertags: short, broadcast-friendly aliases that read serious on leaderboards and are easier to reuse across brands."
       faqs={faqs}
       category="pro"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Pro Gamer Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Pro Gamer Names"
       exampleTitle="Pro Gamer Name Examples"
     >
       <h2>Pro Gamer Names - Professional Gaming Usernames</h2>

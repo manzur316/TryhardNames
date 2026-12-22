@@ -2,12 +2,6 @@ import React from 'react';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesPage = () => {
-  const trendingNames = ['ShadowNinja', 'NeonGhost', 'FrostBite', 'CyberNinja', 'VoidWalker', 'CrimsonStrike'];
-  const exampleNames = [
-    'ShadowNinja', 'PhantomKing', 'VortexStrike', 'NeonGhost',
-    'CrimsonBlade', 'SilentHunter', 'ThunderStorm', 'IceWizard'
-  ];
-
   const categories = [
     { title: 'Cool', desc: 'Edgy and awesome names that stand out in any server.', link: '/roblox-names/cool' },
     { title: 'Funny', desc: 'Hilarious names guaranteed to make other players laugh.', link: '/roblox-names/funny' },
@@ -24,16 +18,14 @@ export const RobloxNamesPage = () => {
   return (
     <RobloxNamesLayout
       title="Roblox Names Generator"
-      description="Discover the perfect Roblox username. Browse through our curated categories to find a name that matches your gaming style."
+      description="Pick a style and try 12 Roblox usernames."
       seoTitle="Roblox Names Generator – Unique Usernames, Styles & Ideas | TryhardNames"
       seoDescription="Roblox username ideas for competitive and aesthetic styles. Browse cool, funny, tryhard and aesthetic lanes — free, fast, copy-ready tags."
       faqs={faqs}
       category="all"
       categories={categories}
-      trendingNames={trendingNames}
-      trendingTitle="Trending Roblox Names"
-      exampleNames={exampleNames}
-      exampleTitle="Popular Roblox Name Examples"
+      featuredTitle="Featured Roblox Names"
+      exampleTitle="Roblox Name Examples"
     >
       <h2>Roblox Name Generator - Create Unique Usernames</h2>
       <p>Navigate the massive ecosystem of Roblox with a username that captures your unique style. Because Roblox hosts millions of active players across thousands of distinct experiences, securing a memorable and available name requires creativity. Our generator is optimized specifically for Roblox's platform culture, helping you bypass the frustration of "username already taken" errors.</p>

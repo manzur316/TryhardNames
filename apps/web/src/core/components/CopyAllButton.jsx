@@ -1,12 +1,15 @@
 import React from 'react';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { cn } from '@/lib/utils.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
-import { INTERACTION_TIMING, useAsyncLock, useTransientFlag } from '@/utils/interactionState.js';
+import { INTERACTION_TIMING, useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
 
 export const CopyAllButton = ({ texts, className, variant = "default" }) => {
-  const { value: copied, setOn: flashCopied } = useTransientFlag({ durationMs: INTERACTION_TIMING.feedbackMs });
+  const { key: feedback, trigger } = useTransientKey();
+  const copied = feedback === 'Copied';
+  const failed = feedback === 'Retry';
+  const Icon = copied ? Check : failed ? AlertCircle : Copy;
   const { locked: busy, run } = useAsyncLock();
   
   const validTexts = [...new Set((texts || []).filter(t => t && t.trim() !== ''))];
@@ -18,8 +21,7 @@ export const CopyAllButton = ({ texts, className, variant = "default" }) => {
     if (isDisabled || busy) return;
     await run(async () => {
       const res = await copyTextToClipboard(validTexts.join('\n'), { preventRepeatMs: INTERACTION_TIMING.preventRepeatShareMs, vibrateMs: 12 });
-      if (!res.ok) return;
-      flashCopied();
+      trigger(res.ok ? 'Copied' : 'Retry');
     });
   };
   
@@ -28,6 +30,9 @@ export const CopyAllButton = ({ texts, className, variant = "default" }) => {
       variant={variant} 
       onClick={handleCopyAll} 
       disabled={isDisabled || busy}
+      aria-live="polite"
+      aria-label={feedback || 'Copy All'}
+      title={failed ? 'Copy failed. Select and copy the text manually or try again.' : 'Copy All'}
       className={cn(
         "min-h-[44px] transition-all duration-200 active:scale-95 font-medium", 
         !copied && "bg-blue-600 dark:bg-blue-700 hover:bg-blue-700 dark:hover:bg-blue-600 text-white",
@@ -36,8 +41,8 @@ export const CopyAllButton = ({ texts, className, variant = "default" }) => {
         className
       )}
     >
-      {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
-      <span>{copied ? 'Copied' : 'Copy All'}</span>
+      <Icon className="w-4 h-4 mr-2" aria-hidden="true" />
+      <span>{feedback || 'Copy All'}</span>
     </Button>
   );
 };

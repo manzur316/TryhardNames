@@ -28,13 +28,13 @@ export const NameGeneratorWidget = ({
               ? <strong style={{ '--letters': featured.length }}>{featured}</strong>
               : isGenerating ? 'Generating…' : error || 'Generate names to get started.'}
           </div>
-          {featured && <CopyButton variant="card" text={featured} label="Copy" />}
+          {featured && <CopyButton key={featured} variant="card" text={featured} label="Copy" />}
         </div>
         <div className="tn-lane-controls">
           <GenerateButton onClick={handleGenerate} isGenerating={isGenerating}
             label={buttonLabel || (isGenerating ? 'Generating…' : 'Generate again')}
             icon={<RefreshCw aria-hidden="true" size={20} />} />
-          {featured && <CopyAllButton texts={validGenerated} />}
+          {featured && <CopyAllButton key={featured} texts={validGenerated} />}
           {featured && <span>{validGenerated.length} names</span>}
         </div>
       </div>

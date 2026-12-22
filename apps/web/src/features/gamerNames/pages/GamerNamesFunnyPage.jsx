@@ -2,12 +2,6 @@ import React from 'react';
 import { GamerNamesLayout } from '../components/GamerNamesLayout.jsx';
 
 export const GamerNamesFunnyPage = () => {
-  const trendingNames = ['CtrlAltDefeat', 'CerealKiller', 'ObiWanCannoli', 'Error404Aim', 'TacticalToaster', 'MorganFreekill'];
-  const exampleNames = [
-    'BreadPitt', 'CouchCommando', 'NoobMaster99', 'LaggingLegend',
-    'SaltySpitoon', 'ChunkyMonkey', 'WaffleStomper', 'NoodleArms'
-  ];
-
   const faqs = [
     { q: 'Are funny names good for streaming and content creation?', a: 'Absolutely. A funny name immediately signals to viewers that your content is entertaining and lighthearted. It increases audience engagement and makes your channel highly memorable in a crowded market.' },
     { q: 'How do I ensure my funny name doesn\'t become outdated?', a: 'Avoid basing your name on temporary internet trends or fleeting memes. Instead, rely on timeless humor like clever puns, self-deprecation, or universally understood gaming jokes that will still be funny years from now.' },
@@ -22,9 +16,7 @@ export const GamerNamesFunnyPage = () => {
       seoDescription="Funny gamertag ideas for streams and casual play: clean jokes, clever wordplay, and memorable punchlines without risky wording."
       faqs={faqs}
       category="funny"
-      trendingNames={trendingNames}
-      trendingTitle="Trending Funny Gamer Names"
-      exampleNames={exampleNames}
+      featuredTitle="Featured Funny Gamer Names"
       exampleTitle="Funny Gamer Name Examples"
     >
       <h2>Funny Gamer Names - Humorous Gaming Usernames</h2>
