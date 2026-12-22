@@ -10,7 +10,7 @@
   "functions": {
     "api/index.mjs": {
       "maxDuration": 300,
-      "includeFiles": "apps/api/src/integrations/{steam/openidWorker.js,roblox/supabase-root-2021.crt}"
+      "includeFiles": "{apps/api/src/integrations/steam/openidWorker.js,apps/api/src/integrations/roblox/supabase-root-2021.crt,apps/web/dist/_app.html,node_modules/@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff}"
     }
   },
   "trailingSlash": false,
@@ -28,6 +28,22 @@
     {
       "source": "/api/:path*",
       "destination": "/api/index.mjs?apiPath=:path*"
+    },
+    {
+      "source": "/passport-preview/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9]).png",
+      "destination": "/api/index.mjs?view=card&slug=:slug"
+    },
+    {
+      "source": "/passport-sitemap.xml",
+      "destination": "/api/index.mjs?view=sitemap"
+    },
+    {
+      "source": "/players",
+      "destination": "/api/index.mjs?view=recent"
+    },
+    {
+      "source": "/leaderboards",
+      "destination": "/api/index.mjs?view=rank"
     },
     {
       "source": "/about",
@@ -252,10 +268,6 @@
     {
       "source": "/gta-rp/street",
       "destination": "/gta-rp/street.html"
-    },
-    {
-      "source": "/leaderboards",
-      "destination": "/_app.html"
     },
     {
       "source": "/league-of-legends",
@@ -490,8 +502,8 @@
       "destination": "/valorant/vct.html"
     },
     {
-      "source": "/id/:slug([a-z0-9][a-z0-9-]{0,30}[a-z0-9])",
-      "destination": "/_app.html"
+      "source": "/id/:slug([A-Za-z0-9][A-Za-z0-9-]{0,30}[A-Za-z0-9])",
+      "destination": "/api/index.mjs?view=profile&slug=:slug"
     }
   ],
   "redirects": [
@@ -1185,15 +1197,6 @@
     },
     {
       "source": "/favorites",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/leaderboards",
       "headers": [
         {
           "key": "X-Robots-Tag",
