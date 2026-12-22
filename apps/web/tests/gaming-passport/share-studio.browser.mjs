@@ -2,13 +2,14 @@
 import { build } from 'esbuild';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { readFile,writeFile } from 'node:fs/promises';
+import { mkdir,readFile,writeFile } from 'node:fs/promises';
 import {join} from 'node:path';
 import {formats} from '../../src/community/shareCard.js';
 
 const { chromium }=await import(process.argv[2]||'playwright-core');
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const out=join(root,'../../docs/design/share-review');
+const out=join(root,'../../node_modules/tn-share-review');
+await mkdir(out,{recursive:true});
 const bundle=await build({
   stdin:{ resolveDir:root, loader:'jsx',contents:`
     import React from 'react';
@@ -18,7 +19,7 @@ const bundle=await build({
     const root = createRoot(document.querySelector('main'));
     window.events=[];
     window.draw=(props={})=>root.render(<Studio alias="Aster" slug="aster" platforms={3}
-      progress={{rank:'diamond',xp:2500,level:7,badges:['collector'],archive:[{id:'2026-11',rank:3,xp:700}]}}
+      progress={{rank:'diamond',xp:2500,level:7,badges:['collector','early_adopter','founder','season_2026-11'],archive:[{id:'2026-11',rank:3,xp:700}]}}
       position={5} onShare={kind=>events.push(kind)} {...props}/>);
     window.draw();` },
   define:{'process.env.NODE_ENV':'"production"'},
@@ -31,11 +32,17 @@ async function verify(){
   page.on('pageerror',err=>{console.error(err);errors.push(err.message);});
   page.setDefaultTimeout(20000);
   await page.setContent('<style>*{box-sizing:border-box}body{margin:0;background:#0e1013}</style><body class="dark"><main class="gp-workspace"></main></body>');
-  const art=await readFile(join(root,'public/passport/ranks/diamond.webp'),'base64');
+  const art={};
+  for(const name of ['ranks/diamond','badges/collector','badges/early_adopter','badges/founder','badges/season']){
+    const path='/passport/'+name+'.webp';
+    art[path]=await readFile(join(root,'public',path),'base64');
+  }
   await page.evaluate(art=>{
+    window.artLoaded=[];
     const original=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
     Object.defineProperty(HTMLImageElement.prototype,'src',{...original,set(src){
-      original.set.call(this,src==='/passport/ranks/diamond.webp'?'data:image/webp;base64,'+art:src);
+      if(art[src]) window.artLoaded.push(src);
+      original.set.call(this,art[src]?'data:image/webp;base64,'+art[src]:src);
     }});
     Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text;}}});
     navigator.canShare=()=>true;
@@ -67,7 +74,7 @@ async function verify(){
     assert.deepEqual(errors,[]);
     return;
   }
-  const cases=['profile','position','badge-collector','level','season-2026-11'];
+  const cases=['profile','position','badge-collector','badge-early_adopter','badge-founder','badge-season_2026-11','level','season-2026-11'];
   for(const kind of cases){
     await page.locator('select').selectOption(kind);
     for(const [format,dimensions] of Object.entries(formats)){
@@ -77,12 +84,12 @@ async function verify(){
       assert.deepEqual(await img.evaluate(x=>[x.naturalWidth,x.naturalHeight]),dimensions);
       assert.ok(await download.isDisabled());
       await consent.check();
-      if((kind==='profile'&&format==='Wide')||(kind==='level'&&format==='Post')||(kind==='season-2026-11'&&format==='Story')){
+      if((kind==='profile'&&format==='Wide')||(kind==='level'&&format==='Post')||(kind==='season-2026-11'&&format==='Story')||(kind.startsWith('badge-')&&format==='Wide')){
         const [file]=await Promise.all([page.waitForEvent('download'),download.click()]);
         const bytes=await readFile(await file.path());
         assert.equal(bytes.toString('ascii',1,4),'PNG');
         assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],dimensions);
-        await writeFile(join(out,'sample-'+format+'.png'),bytes);
+        await writeFile(join(out,kind+'-'+format+'.png'),bytes);
       }
     }
   }
@@ -93,7 +100,8 @@ async function verify(){
   await page.evaluate(()=>{window.cancelled=true;});
   await page.getByText('Share card').click();
   await page.getByText('Sharing canceled.').waitFor();
-  assert.deepEqual(await page.evaluate(()=>window.events),['download','download','download','copy','share']);
+  assert.deepEqual(await page.evaluate(()=>window.events),[...Array(7).fill('download'),'copy','share']);
+  assert.deepEqual(await page.evaluate(()=>window.artLoaded.sort()),Object.keys(art).sort());
   await page.evaluate(()=>{document.body.className=''; window.draw({alias:'<✨>'.repeat(24),progress:null,platforms:0,position:null});});
   await page.locator('select option:only-child').waitFor({state:'attached'});
   await ready();
@@ -101,7 +109,7 @@ async function verify(){
   await page.evaluate(()=>window.draw({slug:null}));
   await page.locator('summary').waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
-  console.log('PASS · 15 combinations, 3 sizes, 3 PNGs, consent, mocked shares, unavailable progress and unpublished state');
+  console.log('PASS · 24 combinations, 3 sizes, 7 PNGs, consent, mocked shares, unavailable progress and unpublished state');
 }
 try{
   await verify();

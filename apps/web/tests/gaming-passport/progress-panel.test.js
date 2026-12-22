@@ -65,6 +65,8 @@ test('omit owner controls and unrecognized event, badge or reward identifiers', 
   const visitor = render(data);
   assert.doesNotMatch(visitor,/unknown_id|<button|Missions|Rewards|Scout/);
   assert.match(visitor,/Founder/);
+  assert.match(visitor,/\/passport\/badges\/founder\.small\.webp/);
+  assert.match(visitor,/\/passport\/badges\/season\.small\.webp/);
   assert.match(visitor,/Season 2026-12/);
   assert.match(visitor,/#24/);
   assert.doesNotMatch(visitor,/Verify Steam/);
@@ -80,6 +82,12 @@ test('omit owner controls and unrecognized event, badge or reward identifiers', 
 
 test('all rank icons and reward art exist at their production sizes', async () => {
   const art = name => sharp(fileURLToPath(new URL('../../public/passport/'+name+'.webp',import.meta.url)));
+  for (const id of ['founder','early_adopter','collector','season']) {
+    for (const [ext,size] of [['',384],['.small',96]]) {
+      const item = await art('badges/'+id+ext).metadata();
+      assert.deepEqual([item.width,item.height,item.hasAlpha],[size,size,true]);
+    }
+  }
   for (const id of ['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal']) {
     for (const [ext,size] of [['',384],['.small',96]]) {
       const item = await art('ranks/'+id+ext).metadata();

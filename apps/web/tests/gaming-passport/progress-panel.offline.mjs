@@ -26,7 +26,7 @@ const {outputFiles} = buildSync({
       ],
       shared:true, rank:'silver', level:Math.floor(xp / 100)+1, xp, minXp:250, nextXp:500, nextRank:'gold',
       season:{ id:'2026-12',xp:50,endsAt:'2027-01-01T00:00:00Z' },
-      badges:['collector','season_2026-11'],weekDays:2,seasonDays:5,
+      badges:['collector','early_adopter','founder','season_2026-11'],weekDays:2,seasonDays:5,
       history:[{key:'create',xp:10,at:'2026-12-01T00:00:00Z'}],
       archive:[{id:'2026-11',rank:3,xp:30}],
       missions:[{key:'check_in',period:'day',xp:10,done:xp>=400},{key:'weekly',period:'week',xp:30,done:false},{key:'season',period:'month',xp:75,done:false}],
@@ -41,7 +41,7 @@ try {
   page.setDefaultTimeout(5000);
   await page.route('**/*',route=>{
     const path = new URL(route.request().url()).pathname;
-    if (!/^\/passport\/(?:(?:ranks|rewards)\/)?[a-z_.-]+\.webp$/.test(path)) return route.abort();
+    if (!/^\/passport\/(?:(?:ranks|badges|rewards)\/)?[a-z_.-]+\.webp$/.test(path)) return route.abort();
     return route.fulfill({ body: readFileSync(root+'public'+path), contentType:'image/webp' });
   });
   await page.setContent('<!doctype html><base href="https://offline.invalid/"><style>*{box-sizing:border-box}body{margin:0;background:#030611}</style><div id="panel"></div>');
@@ -61,6 +61,7 @@ try {
     if (process.argv[3]) await page.screenshot({path:process.argv[3]+'-'+width+'.png',fullPage:true});
   }
   await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())));
+  assert.equal(await page.locator('.pp-pins img').count(),4);
   assert.equal(await page.getByText('Level up!',{exact:false}).count(),0);
   await page.getByRole('button',{name:'Check in'}).click();
   await page.getByText('Level up! Level 5').waitFor();

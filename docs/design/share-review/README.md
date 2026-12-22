@@ -2,7 +2,7 @@
 
 [Boceto original](studio.png) · [Paisaje original](backdrop.png) · [Móvil](studio-390.png) · [Tableta](studio-768.png) · [Escritorio](studio-1440.png)
 
-La composición del boceto se conserva en una sección desplegable del editor. Los controles de ventana y los logotipos imaginarios del boceto se descartan. El pie muestra el número de plataformas públicas proporcionado por el editor. La rosa de los vientos se dibuja en Canvas y enmarca el rango confirmado en las tarjetas de perfil y nivel. En los demás casos aparece una estrella neutral. El fondo original generado con ImageGen ocupa 142 262 bytes en WebP.
+La composición del boceto se conserva en una sección desplegable del editor. El pie muestra el número de plataformas públicas proporcionado por el editor. La rosa de los vientos se dibuja en Canvas y enmarca el rango confirmado en las tarjetas de perfil y nivel. Cada tarjeta de logro lleva la [insignia seleccionada](../achievements/README.md). Las tarjetas de puesto y cierre mensual conservan la estrella neutral. El fondo original generado con ImageGen ocupa 142 262 bytes en WebP.
 
 ## Muestras locales con datos ficticios
 
@@ -25,4 +25,4 @@ node --test apps/web/tests/gaming-passport/share-studio.test.js apps/api/tests/c
 node apps/web/tests/gaming-passport/share-studio.browser.mjs ([uri](Resolve-Path node_modules/passport-review/node_modules/playwright-core/index.mjs).Path).AbsoluteUri
 ```
 
-El script acepta como primer argumento la URL local del módulo Playwright Core disponible. Carga el componente directamente en una pestaña vacía sin servidor ni conectividad. Verifica las 15 combinaciones, dimensiones PNG, bloqueo de acciones, navegación de teclado, cambios de permiso, ausencia de progreso, alias largo, descarga real de los tres archivos, copia y envío simulados, cancelación y retirada del perfil. Las capturas de 390, 768 y 1440 px documentan el componente aislado. No comprueba la sesión conectada, el menú de compartir de un dispositivo físico ni la entrega a Discord o redes sociales.
+El script acepta como primer argumento la URL local del módulo Playwright Core disponible. Carga el componente directamente en una pestaña vacía sin servidor ni conectividad. Verifica 24 combinaciones, dimensiones PNG, consentimiento, teclado, ausencia de progreso, alias largo, descarga de siete archivos, copia y envío simulados, cancelación y retirada del perfil. Los archivos de cada ejecución se guardan en `node_modules/tn-share-review` para proteger las capturas de referencia. Los anchos de 390, 768 y 1440 px documentan el componente aislado. Quedan por comprobar la sesión conectada, el menú de compartir de un dispositivo físico y las vistas previas externas.

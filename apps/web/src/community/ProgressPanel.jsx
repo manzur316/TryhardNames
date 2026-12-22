@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Award, Check, ChevronDown, Crown, Flag, Gem, History, LockKeyhole, Orbit, Target, Trophy } from 'lucide-react';
+import { Award, Check, ChevronDown, Flag, History, LockKeyhole, Target, Trophy } from 'lucide-react';
+import { achievement } from './achievements.js';
 import './progress-panel.css';
 
 const ranks = ['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal'];
@@ -7,9 +8,6 @@ const actions = new Map([
   ['create', 'Create a Passport'], ['complete', 'Add an alias and bio'], ['publish', 'Publish your Passport'],
   ['verify_steam', 'Verify Steam'], ['verify_osu', 'Verify osu!'], ['verify_roblox', 'Verify Roblox'],
   ['verify_bungie', 'Verify Bungie'], ['check_in', 'Daily check-in'], ['weekly', 'Check in on 3 days this week'], ['season', 'Check in on 8 days this month'],
-]);
-const badges = new Map([
-  ['founder', ['Founder', Crown]], ['early_adopter', ['Early adopter', Orbit]], ['collector', ['Collector', Gem]],
 ]);
 const rewards = new Map([
   ['title_scout','title'], ['title_veteran','title'], ['frame_aurora','frame'], ['background_eclipse','background'],
@@ -43,20 +41,14 @@ function RankTrack({ data }) {
   </div>;
 }
 
-function badgeFor(id) {
-  if (badges.has(id)) return badges.get(id);
-  if (typeof id === 'string' && id.startsWith('season_') && seasonId(id.slice(7))) return ['Season ' + id.slice(7), Trophy];
-  return null;
-}
-
 function Collection({ data }) {
-  const pins = [...new Set(list(data.badges))].filter(badgeFor);
+  const pins = [...new Set(list(data.badges))].map(achievement).filter(Boolean);
   return <>
     {pins.length > 0 && <ul aria-label="Awarded badges" className="pp-pins">
-      {pins.map(id => {
-        const [name, Icon] = badgeFor(id);
-        return <li key={id}><Icon size={18} aria-hidden="true" />{name}</li>;
-      })}
+      {pins.map(({label,icon}) => <li key={label}>
+        <img src={icon} loading="lazy" width="36" height="36" alt="" onError={event => { event.currentTarget.hidden = true; }}/>
+        {label}
+      </li>)}
     </ul>}
     <details className="pp-ladder">
       <summary>Passport rank guide <ChevronDown aria-hidden="true" size={15}/></summary>

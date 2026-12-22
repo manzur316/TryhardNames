@@ -6,6 +6,7 @@ Abrir [Estudio visual](index.html) en el navegador desde la copia local. Funcion
 
 - [Dirección artística](ART_DIRECTION.md) y [tokens para prototipos](tokens.css). El producto conserva su CSS actual.
 - [Biblioteca de recursos](library/index.html) e [instrucciones del catálogo](library/README.md).
+- [Diez rangos](ranks/index.html) y [cuatro insignias de logros](achievements/README.md). El catálogo permite comparar siluetas y tamaños.
 - [Passport](concepts/passport.png), [directorio](concepts/discovery.png) e [insignia Diamond](concepts/diamond.png). Originales generados con ImageGen el 22 de diciembre de 2026 para explorar una identidad de metal y cristal. La insignia deriva del boceto del Passport. El archivo transparente es un estudio horizontal para la zona de progreso.
 - Los rangos, el nivel, el historial y las marcas de los bocetos son ficticios. Conservar el logotipo real. Ofrecer solo los proveedores realmente admitidos y mostrar verificación únicamente si corresponde a una cuenta con evidencia. No reutilizar el boceto entero como interfaz.
 

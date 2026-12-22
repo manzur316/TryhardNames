@@ -1,5 +1,6 @@
 import { SITE_ORIGIN } from '../seo/constants.js';
 import { isCanonicalPublicSlug } from '../gaming-passport/domain/contracts.js';
+import { achievement } from './achievements.js';
 
 export const formats = {
   Wide: [1200,630],
@@ -8,7 +9,6 @@ export const formats = {
 };
 
 const ranks = new Set(['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal']);
-const badges = new Map([['early_adopter','Early adopter'],['founder','Founder'],['collector','Collector']]);
 const seasonId = id => typeof id==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(id);
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const number = n => n.toLocaleString('en-US');
@@ -32,8 +32,7 @@ export function shareCards({ alias, slug, platforms, position, progress }) {
   }
   if (Array.isArray(progress?.badges)) {
     for (const badge of new Set(progress.badges)) {
-      const label = typeof badge==='string' && badge.startsWith('season_') && seasonId(badge.slice(7))
-        ? 'Season '+badge.slice(7) : badges.get(badge);
+      const label = achievement(badge)?.label;
       if(!label) continue;
       cards.push({ id:'badge-'+badge, name:'Achievement · '+label, title:'Achievement', hero:label, detail:'Passport badge' });
     }
@@ -118,9 +117,10 @@ export async function renderShareCard(card, format, backdrop) {
   canvas.width=w;
   canvas.height=h;
   const ctx=canvas.getContext('2d');
+  const award = card.id.startsWith('badge-') ? achievement(card.id.slice(6)) : null;
   const [landscape,badge] = await Promise.all([
     loadLocal(backdrop),
-    ranks.has(card.rank) ? loadLocal('/passport/ranks/'+card.rank+'.webp') : null,
+    award ? loadLocal(award.art) : ranks.has(card.rank) ? loadLocal('/passport/ranks/'+card.rank+'.webp') : null,
     document.fonts?.load('700 48px ShareRajdhani').catch(()=>null),
   ]);
   ctx.fillStyle='#080e25';

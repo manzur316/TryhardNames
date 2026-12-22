@@ -3,9 +3,11 @@ import { fileURLToPath } from 'node:url';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
-const here = name => fileURLToPath(new URL(name, import.meta.url));
-const base = '../../../apps/web/public/passport/ranks/';
-const ranks = ['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal'];
+const awards = process.argv.includes('--achievements');
+const here = name => fileURLToPath(new URL((awards ? '../achievements/' : '') + name, import.meta.url));
+const base = '../../../apps/web/public/passport/' + (awards ? 'badges/' : 'ranks/');
+const ranks = awards ? ['founder','early_adopter','collector','season']
+  : ['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal'];
 const sizes = [24,32,48,96,160,192];
 const noWrite = process.argv.includes('--check');
 const transparent = { r:0, g:0, b:0, alpha:0 };
@@ -51,4 +53,4 @@ for (const id of ranks) {
 }
 console.table(summary);
 const manifest = JSON.stringify({ sizes, summary },null,2);
-await produce('inventory.js',Buffer.from('const ranks = ' + manifest + ';\n'));
+await produce('inventory.js',Buffer.from((awards ? 'const achievements = ' : 'const ranks = ') + manifest + ';\n'));

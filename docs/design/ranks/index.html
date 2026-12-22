@@ -34,6 +34,7 @@ section a{font-size:13px;margin-right:12px}
 <h1>Diez rangos de Passport</h1>
 <p>Serie original a partir del <a href="../concepts/diamond.png">estudio Diamond</a>. Cambia el fondo y el tamaño para comparar contornos. Las tres escalas menores usan la versión compacta.</p>
 <nav aria-label="Controles de comparación">
+<a id="series" href="?series=achievements">Ver insignias de logros</a>
 <label>Escala <select id="size"></select></label>
 <label>Fondo <select id="surface"><option value="default">Passport</option><option value="blanco">Blanco</option><option value="negro">Negro</option><option value="paisaje">Paisaje</option></select></label>
 <label><input type="checkbox" id="mask">Solo siluetas</label>
@@ -42,18 +43,30 @@ section a{font-size:13px;margin-right:12px}
 </header>
 <main></main>
 <script src="inventory.js"></script>
+<script src="../achievements/inventory.js"></script>
 <script>
 const main=document.querySelector('main');
 const size=document.querySelector('#size');
 const surface=document.querySelector('#surface');
 const mask=document.querySelector('#mask');
-const base='../../../apps/web/public/passport/ranks/';
-for (const side of ranks.sizes) size.add(new Option(side+' px',side));
+const awards=new URLSearchParams(location.search).get('series')==='achievements';
+const inventory=awards ? achievements : ranks;
+if(awards) {
+  document.title='TryhardNames · Logros de Passport';
+  document.querySelector('h1').textContent='Insignias de logros';
+  document.querySelector('header p').textContent='Premios de Gaming Passport. Comprueba los contornos en seis escalas y cuatro fondos. La concesión depende del servidor.';
+  const series=document.querySelector('#series');
+  series.href='index.html';
+  series.textContent='Ver rangos de Passport';
+}
+const base='../../../apps/web/public/passport/'+(awards?'badges/':'ranks/');
+const source=awards?'../achievements/source/':'source/';
+for (const side of inventory.sizes) size.add(new Option(side+' px',side));
 size.value='160';
-const images=ranks.summary.map(({id},i)=>{
+const images=inventory.summary.map(({id},i)=>{
   const card=document.createElement('article');
-  const label=id[0].toUpperCase()+id.slice(1);
-  card.innerHTML='<figure><img alt=""></figure><section><h2><span>'+String(i+1).padStart(2,'0')+'</span>'+label+'</h2><small></small><a href="source/'+id+'.png">Original</a><a href="'+base+id+'.small.webp">96 px</a><a href="'+base+id+'.webp">384 px</a></section>';
+  const label=id[0].toUpperCase()+id.slice(1).replace('_',' ');
+  card.innerHTML='<figure><img alt=""></figure><section><h2><span>'+String(i+1).padStart(2,'0')+'</span>'+label+'</h2><small></small><a href="'+source+id+'.png">Original</a><a href="'+base+id+'.small.webp">96 px</a><a href="'+base+id+'.webp">384 px</a></section>';
   main.append(card);
   return card.querySelector('img');
 });
@@ -64,14 +77,14 @@ function render(){
   const small=side<=48;
   let total=0;
   images.forEach((img,i)=>{
-    const item=ranks.summary[i];
+    const item=inventory.summary[i];
     const bytes=small?item.small:item.full;
     total+=bytes;
     img.width=img.height=side;
     img.src=base+item.id+(small?'.small.webp':'.webp');
     img.closest('article').querySelector('small').textContent=(small?'Compacta':'Detallada')+' · '+(bytes/1024).toFixed(1)+' KiB';
   });
-  document.querySelector('output').textContent='10 WebP · '+(total/1024).toFixed(1)+' KiB';
+  document.querySelector('output').textContent=images.length+' WebP · '+(total/1024).toFixed(1)+' KiB';
 }
 document.querySelector('nav').addEventListener('input',render);
 render();

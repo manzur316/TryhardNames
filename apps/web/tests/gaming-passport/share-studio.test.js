@@ -1,6 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formats, shareCards, shareTarget } from '../../src/community/shareCard.js';
+import { achievement } from '../../src/community/achievements.js';
+
+test('only explicit known grants resolve to local art, never paths from player data',()=>{
+  for(const id of ['season','season_2026-13','season_2026-02/../founder','toString',null,{},'../collector','Founder']){
+    assert.equal(achievement(id),null);
+  }
+  assert.deepEqual(achievement('season_2026-12'),{label:'Season 2026-12',icon:'/passport/badges/season.small.webp',art:'/passport/badges/season.webp'});
+  const cards=shareCards({slug:'aster',alias:'Founder',progress:{xp:8000,rank:'immortal',archive:[{id:'2026-12',rank:1,xp:500}]}});
+  assert.ok(cards.every(card=>!card.id.startsWith('badge-')));
+});
 
 test('invalid handles and incomplete owner data never produce invented ranks',()=>{
   for(const slug of [null,'','../other','a?ref=test','CAPS','hello/world']){

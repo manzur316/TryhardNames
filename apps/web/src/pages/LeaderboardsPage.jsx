@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, BadgeCheck, ChevronLeft, ChevronRight, Crown, Gamepad2, Gem, Medal, Orbit, Search, Trophy, Users, Sparkles } from 'lucide-react';
+import { ArrowUpRight, BadgeCheck, ChevronLeft, ChevronRight, Crown, Gamepad2, Medal, Search, Trophy, Users, Sparkles } from 'lucide-react';
+import { achievement } from '../community/achievements.js';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { PUBLIC_PROVIDER_NAMES as platforms } from '@/gaming-passport/data/publicPassportV2.js';
@@ -80,7 +81,6 @@ function PlatformList({ player }) {
   </span>;
 }
 
-const badgeArt = { founder: [Crown,'Founder'], early_adopter: [Orbit,'Early adopter'], collector: [Gem,'Collector'] };
 function Identity({ player }) {
   const { rank, badges } = distinctions(player);
   return <span className="dc-name">
@@ -91,10 +91,8 @@ function Identity({ player }) {
         <img src={'/passport/ranks/' + rank + '.small.webp'} width="24" height="24" loading="lazy" alt=""/>
         <span className="sr-only">Passport rank </span>{rank}
       </span>}
-      {badges.map(id => {
-        const [Icon, label] = badgeArt[id];
-        return <span key={id} title={label}><Icon size={16} aria-hidden="true"/><span className="sr-only">{label}</span></span>;
-      })}
+      {badges.map(achievement).filter(Boolean).map(({icon,label}) =>
+        <span key={label} title={label}><img src={icon} width="24" height="24" loading="lazy" alt={label}/></span>)}
     </span>}
   </span>;
 }

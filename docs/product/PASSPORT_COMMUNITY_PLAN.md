@@ -10,6 +10,7 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 - Las 110 páginas del sitemap devolvieron 200, navegación nueva, canónica propia y HTML inicial. Chrome validó cinco rutas en 390, 768 y 1586 px. En el perfil público existente la lectura de Supabase respondió 200 y se mostraron las cuatro conexiones sin controles de edición ni desbordamientos en 390, 768 y 1440 px. No se usó una sesión autenticada.
 - La versión pública mantiene la lectura original de perfiles. Las fases 1 a 7 que requieren las nuevas RPC están bloqueadas por la conexión administrativa de Supabase. En una compilación sin red se activaron sus rutas, se probaron 29 peticiones de la API con respuestas RPC simuladas, las 110 canónicas, los 8.446 enlaces internos y las suites de build, web e indexabilidad. Después se restauró y recompiló la configuración publicada.
+- Tras registrar la evidencia de producción en `b3f8434`, se integraron las cuatro [insignias originales de logros](../design/achievements/README.md). Se validaron localmente 36 combinaciones del catálogo, el panel móvil, 24 combinaciones de tarjetas y siete descargas PNG sin enviar contenido a terceros. La biblioteca contiene ahora 104 archivos. Las insignias se publicarán con las funciones de comunidad, después de validar las reglas en Supabase. No se asignó Founder ni se modificaron perfiles.
 
 - Entrega visual separada de las dependencias de Supabase. La base publicada `a212888` y `0c3936f` difieren solo en documentación. El paquete de esta entrega usa `communityEnabled = false`. Conserva la lectura pública anterior, el flujo de publicación actual, un solo punto de entrada de API, los dos trabajos programados y el centro de nombres en `/leaderboards` sin indexación. Las tarjetas del inicio muestran una selección editorial. No se anuncian tablas, sitemaps ni servicios que necesiten las migraciones.
 - Tras `c50c48e` la variante visual pasó 222 pruebas web, 109 de API, 123 de Passport, 89 de acceso, 181 de SEO, 9 de indexabilidad, lint, build y 5 comprobaciones del HTML. El grafo de 8.004 enlaces alcanzó las 110 canónicas. Chrome sin red comprobó 235 combinaciones sin incidencias, incluido el traslado opcional del alias desde Stylish Text. Las suites comparten pruebas.
@@ -74,7 +75,7 @@ Con ambos permisos desactivados el enlace público sigue funcionando. Las págin
 
 ### Evidencia y salida a producción
 
-Última ejecución por suite, con pruebas compartidas entre suites. Web 222, API 109, Passport 123, autenticación 89, SEO 181, indexabilidad 9 y renderizado de compilación 5. Pasaron lint web y build. Aún faltan validación semántica y ejecución del paquete SQL completo en el proyecto autorizado.
+Última ejecución por suite, con pruebas compartidas entre suites. Web 223, API 109, Passport 123, autenticación 89, SEO 181, indexabilidad 9 y renderizado de compilación 5. Pasaron lint web y build. Aún faltan validación semántica y ejecución del paquete SQL completo en el proyecto autorizado.
 
 | Bloque | Commit local | Estado comprobado |
 | --- | --- | --- |
