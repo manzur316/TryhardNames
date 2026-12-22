@@ -57,6 +57,13 @@ try {
   }
   assert.equal(await page.locator('.tn-pass-browse').getAttribute('href'),'/players');
   assert.equal(await page.locator('.tn-pass-platforms img').evaluateAll(nodes=>nodes.length===4&&nodes.every(n=>n.naturalWidth>0)),true);
+  for(const [width,height] of [[320,740],[375,760],[390,844],[1280,720],[1366,768],[1440,900],[1536,864],[1920,1080]]) {
+    await page.setViewportSize({width,height});
+    await settle();
+    const bottom = await page.locator('.tn-pass-actions').evaluate(el=>Math.ceil(el.getBoundingClientRect().bottom));
+    assert.ok(bottom<=height, width+' x '+height+' CTA bottom '+bottom);
+    if (width===1366 || width===320) await shot('compact-'+width);
+  }
   await page.setViewportSize({width:390,height:844});
   await page.locator('.tn-pass-spot').scrollIntoViewIfNeeded();
   for(const [selector,target] of [['.tn-pass-card','/gaming-passport'],['.tn-pass-browse','/players']]) {

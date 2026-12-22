@@ -244,6 +244,23 @@
   .tn-generator-shortcuts a { font-size: .875rem; }
   .tn-generator-shortcuts svg:last-child { display: none; }
 }
+/* Keep the first Passport action in view on shorter laptops and phones. */
+@media (min-width:931px) and (max-height:870px) {
+  .tn-generator-hero { padding-top: clamp(24px,3.6vh,32px); }
+  .tn-generator-intro h1 { font-size: clamp(2.3rem,min(4.47vw,7vh),4.5rem); }
+  .tn-generator-intro p { margin-top: 9px; }
+  .tn-generator-panel { margin-top: 25px; padding-block: 12px 22px; }
+  .tn-generator-controls { padding-top: 18px; }
+  .tn-result { min-height: clamp(90px,13vh,114px); }
+  .tn-output-name { font-size: clamp(1rem,var(--tn-fit),10vh); }
+}
+@media (max-width:640px) and (max-height:780px) {
+  .tn-generator-hero { padding-top: 18px; }
+  .tn-generator-panel { margin-top: 18px; }
+  .tn-result { margin-bottom: 12px; gap: 6px; }
+  .tn-output { min-height: 54px; }
+  .tn-generator-controls { padding-top: 12px; gap: 6px; }
+}
 @media (prefers-reduced-motion:no-preference) {
   .tn-generator-hero .tn-action:active { transform: scale(.98); }
   .tn-output-name { animation: tn-reveal 180ms ease-out; }

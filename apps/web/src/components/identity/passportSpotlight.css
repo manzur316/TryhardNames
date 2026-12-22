@@ -177,6 +177,10 @@
   .tn-pass-open { padding-inline: .75em; }
   .tn-pass-browse svg { display: none; }
 }
+@media (max-width:354px) {
+  .tn-pass-actions { gap: 8px; font-size: 13px; }
+  .tn-pass-open { padding-inline: 9px; }
+}
 @media (forced-colors: active) {
   .tn-pass-spot, .tn-pass-open, .tn-pass-card { border: 1px solid CanvasText; }
 }
