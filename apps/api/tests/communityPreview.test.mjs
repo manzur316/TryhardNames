@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
-import handler, { renderCommunity } from '../../../api/community.mjs';
+import handler, { renderCommunity } from '../src/services/communityPage.mjs';
 
 test('social image is gated on every request, including a previously shared URL', async t => {
   const original = { ...process.env };

@@ -6,6 +6,9 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ### Registro de entrega
 
+- Entrega visual separada de las dependencias de Supabase. La base publicada `a212888` y `0c3936f` difieren solo en documentación. El paquete de esta entrega usa `communityEnabled = false`. Conserva la lectura pública anterior, el flujo de publicación actual, un solo punto de entrada de API, los dos trabajos programados y el centro de nombres en `/leaderboards` sin indexación. Las tarjetas del inicio muestran una selección editorial. No se anuncian tablas, sitemaps ni servicios que necesiten las migraciones.
+- Tras `c50c48e` la variante visual pasó 222 pruebas web, 109 de API, 123 de Passport, 89 de acceso, 181 de SEO, 9 de indexabilidad, lint, build y 5 comprobaciones del HTML. El grafo de 8.004 enlaces alcanzó las 110 canónicas. Chrome sin red comprobó 235 combinaciones sin incidencias, incluido el traslado opcional del alias desde Stylish Text. Las suites comparten pruebas.
+
 - Rama local `feature/passport-community` desde `0c3936f`. Dirección de arte y ocho skills en `ebfed15`. Directorio, SEO y clasificaciones iniciales en `a5edafd`.
 - Fases 1 a 3 implementadas localmente. La comprobación SQL previa a la decisión de entorno único cubrió permisos, visibilidad, empate, revocación y sitemap con más de 1000 perfiles en una transacción revertida. Sin datos de prueba en el servicio. Nueva dirección visual en [Discovery](../design/discovery-review/), [Passport](../design/passport-review/) y [rangos](../design/ranks/).
 - Se revisaron los cinco motivos de exclusión en Search Console y las consultas y páginas principales a 90 días. Los dos hosts de clan-name-generator terminaban en 404. Se preparó una redirección a gamer-names. El 404 de un archivo JS con línea y columna no corresponde a una página. No publicar aquí consultas privadas ni identificadores de cuenta.
@@ -41,7 +44,7 @@ Revisión del 22 de diciembre de 2026 sobre la copia local basada en `0c3936f`. 
 
 ### 2. Passport SEO
 
-- [x] HTML, canonical, metadatos, datos estructurados y sitemap en [la función de comunidad](../../api/community.mjs).
+- [x] HTML, canonical, metadatos, datos estructurados y sitemap en [la función de comunidad](../../apps/api/src/services/communityPage.mjs), mediante el punto de entrada existente de la API.
 - [x] Dos permisos independientes en Gaming Passport → Public profile → Discovery. Ambos empiezan desactivados, incluso para perfiles ya publicados.
 - [ ] Probar esta matriz como propietario y visitante anónimo con un perfil publicado elegible.
 

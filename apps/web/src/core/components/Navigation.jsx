@@ -5,6 +5,7 @@ import { useTheme } from '@/core/context/ThemeContext.jsx';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getAccountNavigationState } from '@/core/routing/accountNavigation.js';
 import { SiteBrand, nameGroups } from './SiteBrand.jsx';
+import { communityEnabled } from '../../config/communityRelease.js';
 
 export const Navigation = () => {
   const [open, setOpen] = useState(false);
@@ -66,8 +67,8 @@ export const Navigation = () => {
                 {account && <Link to={account.href}><UserCircle aria-hidden="true" />{account.label}</Link>}
               </div>
               <NavLink to="/gaming-passport"><Contact aria-hidden="true" />Gaming Passport</NavLink>
-              <NavLink to="/players"><Users aria-hidden="true" />Discover Players</NavLink>
-              <NavLink to="/leaderboards"><Trophy aria-hidden="true" />Leaderboards</NavLink>
+              {communityEnabled && <NavLink to="/players"><Users aria-hidden="true" />Discover Players</NavLink>}
+              {communityEnabled && <NavLink to="/leaderboards"><Trophy aria-hidden="true" />Leaderboards</NavLink>}
               <div className="tn-heading">More tools</div>
               <NavLink to="/gamer-bio-generator">Gamer Bio Generator</NavLink>
               {nameGroups.map(([label, links]) => (

@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
+import { communityEnabled } from '../../apps/web/src/config/communityRelease.js';
 const { chromium } = await import(process.argv[2] || 'playwright-core');
 const dist = resolve('apps/web/dist');
 const out = resolve(process.argv.includes('--review-only') ? 'node_modules/tn-site-review' : 'docs/design/site-review');
@@ -14,7 +15,7 @@ const web = await chromium.launch({channel:'chrome',headless:true});
 const failures = [];
 const stats = [];
 const paths = [...new Set([...Array.from((await readFile(resolve(dist,'sitemap.xml'),'utf8')).matchAll(/<loc>([^<]+)<\/loc>/g),m=>new URL(m[1]).pathname),
-  '/players','/leaderboards','/gaming-passport','/sign-in','/sign-up','/favorites','/account','/about','/contact','/terms-of-service','/privacy-policy','/404'])];
+  ...(communityEnabled?['/players']:[]),'/leaderboards','/gaming-passport','/sign-in','/sign-up','/favorites','/account','/about','/contact','/terms-of-service','/privacy-policy','/404'])];
 const full = process.argv.includes('--all');
 const onlyMenu = process.argv.includes('--menu');
 const samples = new Set(['/','/players','/gaming-passport','/nickname-symbols','/stylish-text-generator','/roblox-names','/gamer-names','/valorant/sweaty','/favorites','/sign-in']);
@@ -101,7 +102,8 @@ try {
             await page.locator('html.dark').waitFor();
             const menu=page.getByRole('button',{name:'Community and more'});
             await menu.click();
-            await page.locator('#tn-explore a[href="/players"]').waitFor();
+            await page.locator('#tn-explore a[href="/gaming-passport"]').waitFor();
+            assert.equal(await page.locator('#tn-explore a[href="/players"]').count(),communityEnabled?1:0);
             await page.keyboard.press('Escape');
             await page.locator('#tn-explore').waitFor({state:'hidden'});
             await page.locator('.ex-identity').click();

@@ -4,10 +4,11 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { orderPicks } from './identity/namePicks.js';
+import { communityEnabled } from '../config/communityRelease.js';
 import './identity/trending.css';
 
 async function recordPick(id) {
-  if(navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  if(!communityEnabled || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   try {
     const key = 'tn-copied-' + id;
     if (Date.now() - Number(sessionStorage.getItem(key)) < 3600000) return;
@@ -36,6 +37,7 @@ function CopyPick({item, featured}) {
 export default function TrendingNamesSection() {
   const [{items,live},setPicks] = useState(() => orderPicks(null));
   useEffect(() => {
+    if (!communityEnabled) return;
     let current=true;
     async function load() {
       try {

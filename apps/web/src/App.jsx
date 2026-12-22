@@ -1,5 +1,7 @@
 
 import React, { Suspense, lazy } from 'react';
+import { communityEnabled } from './config/communityRelease.js';
+import NameHighlightsPage from './pages/NameHighlightsPage.jsx';
 import { Route, Routes, BrowserRouter as Router } from 'react-router-dom';
 import { ErrorBoundary } from '@/components/ErrorBoundary.jsx';
 import ScrollToTop from '@/components/ScrollToTop.jsx';
@@ -96,8 +98,8 @@ function App({ router: AppRouter = Router, location }) {
                             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
                             <Route path="/gamer-bio-generator" element={<GamerBioGeneratorPage />} />
                             <Route path="/favorites" element={<FavoritesPage />} />
-                            <Route path="/players" element={<LeaderboardsPage directory />} />
-                            <Route path="/leaderboards" element={<LeaderboardsPage />} />
+                            {communityEnabled && <Route path="/players" element={<LeaderboardsPage directory />} />}
+                            <Route path="/leaderboards" element={communityEnabled ? <LeaderboardsPage /> : <NameHighlightsPage />} />
                             <Route path="/404" element={<NotFoundPage />} />
 
                             {/* Topic Hubs (semantic intent hubs) */}

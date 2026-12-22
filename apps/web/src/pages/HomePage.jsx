@@ -9,6 +9,7 @@ import { ArrowUpRight, Contact, Trophy, Users } from 'lucide-react';
 import PopularToolsSection from '@/components/PopularToolsSection.jsx';
 import { Link } from 'react-router-dom';
 import HeroIdentitySection from '@/components/identity/HeroIdentitySection.jsx';
+import { communityEnabled } from '../config/communityRelease.js';
 
 const HomePage = () => {
   const examples = [
@@ -62,7 +63,11 @@ const HomePage = () => {
 
       <section className="container mx-auto max-w-6xl px-4">
         <section className="tn-community-links" aria-label="Gaming community">
-          {[[Users,'Discover players','/players'],[Trophy,'Leaderboards','/leaderboards'],[Contact,'Gamer bio generator','/gamer-bio-generator']].map(([Icon,label,path]) =>
+          {[
+            ...(communityEnabled ? [[Users,'Discover players','/players'],[Trophy,'Leaderboards','/leaderboards']]
+              : [[Users,'Gaming Passport','/gaming-passport'],[Trophy,'Competitive names','/competitive-gamer-names']]),
+            [Contact,'Gamer bio generator','/gamer-bio-generator']
+          ].map(([Icon,label,path]) =>
             <Link key={path} to={path}><Icon aria-hidden="true"/>{label}<ArrowUpRight aria-hidden="true"/></Link>)}
         </section>
       </section>

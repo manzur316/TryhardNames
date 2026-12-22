@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { communityMeta, profileSchema } from '../apps/web/src/seo/community.js';
-import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../apps/web/src/seo/constants.js';
+import { communityMeta, profileSchema } from '../../../web/src/seo/community.js';
+import { DEFAULT_OG_IMAGE, SITE_ORIGIN } from '../../../web/src/seo/constants.js';
 
 const slugPattern = /^[a-z0-9][a-z0-9-]{0,30}[a-z0-9]$/;
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -94,7 +94,7 @@ export default async function handler(req, res) {
     if (card) {
       res.setHeader('X-Robots-Tag', 'noindex');
       if (data?.indexable !== true || data.slug !== slug) return res.status(404).end();
-      const { passportCard } = await import('../apps/api/src/services/passportCard.mjs');
+      const { passportCard } = await import('./passportCard.mjs');
       const png = await passportCard(data);
       res.setHeader('Content-Type', 'image/png');
       return res.end(headOnly ? undefined : png);

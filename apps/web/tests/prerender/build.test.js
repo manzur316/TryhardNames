@@ -5,6 +5,7 @@ import { parse } from 'parse5';
 import { getPrerenderPaths, prerenderDestination } from '../../src/seo/prerender.js';
 import { absoluteUrl } from '../../src/seo/paths.js';
 import { getSeoRouting } from '../../src/seo/routing.js';
+import { communityEnabled } from '../../src/config/communityRelease.js';
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
@@ -43,14 +44,16 @@ test('private and live profile routes never receive a public content snapshot', 
     assert.equal(routing.rewrites.find(rule => rule.source === source)?.destination, '/_app.html');
     assert.ok(!existsSync(new URL('../../dist' + source + '.html', import.meta.url)), source);
   }
-  assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination, '/api/community.mjs?view=profile&slug=:slug');
+  assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination,
+    communityEnabled ? '/api/index.mjs?view=profile&slug=:slug' : '/_app.html');
+  assert.equal(read('robots.txt').includes('/passport-sitemap.xml'),communityEnabled);
 });
 
 test('Gaming Passport initially contains a public guide, with no workspace or account controls', () => {
   const html = read('gaming-passport.html');
   assert.match(html, /How Gaming Passport works/);
-  assert.match(html, /href="\/players"/);
-  assert.match(html, /href="\/leaderboards"/);
+  assert.equal(html.includes('href="/players"'),communityEnabled);
+  assert.equal(html.includes('href="/leaderboards"'),communityEnabled);
   assert.doesNotMatch(html, /gp-workspace|gp-inspector|Private preview|gp-bio|Save Passport|passport_progress_action/);
 });
 
@@ -65,7 +68,7 @@ test('HTML aliases permanently redirect to their clean canonical URL', () => {
 });
 
 test('community pages serve consent-aware HTML before React loads', async () => {
-  const { renderCommunity, sitemap } = await import('../../../../api/community.mjs');
+  const { renderCommunity, sitemap } = await import('../../../api/src/services/communityPage.mjs');
   const shell = read('_app.html');
   const profile = { alias: 'Example </script><img src=x>', slug: 'test-player', bio: 'Public $& <example>' };
   const hidden = renderCommunity(shell, 'profile', { ...profile, indexable: false });

@@ -11,6 +11,7 @@ import { getPublicPassportBySlug } from '@/gaming-passport/data/publicPassportRe
 import { normalizePublicSlug } from '@/gaming-passport/domain/contracts.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { communityMeta, profileSchema } from '@/seo/community.js';
+import { communityEnabled } from '../config/communityRelease.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 
 const CommunityPanel = React.lazy(() => import('@/community/CommunityPanel.jsx'));
@@ -45,14 +46,14 @@ export default function PublicGamingPassportPage() {
 
         const [passport, visibility] = await Promise.all([
           getPublicPassportBySlug(client, slug),
-          client.rpc('discover_players', { mode: 'profile', term: slug }),
+          communityEnabled ? client.rpc('discover_players', { mode: 'profile', term: slug }) : null,
         ]);
         if (cancelled || current !== revision) return;
         if (!passport) {
           setState({ status: 'not-found', passport: null, error: '' });
           return;
         }
-        setState({ status: 'ready', passport, progress: visibility.data?.progress, indexable: visibility.data?.indexable === true, error: '' });
+        setState({ status: 'ready', passport, progress: visibility?.data?.progress, indexable: visibility?.data?.indexable === true, error: '' });
       } catch {
         if (!cancelled && current === revision) {
           setState({
@@ -110,7 +111,10 @@ export default function PublicGamingPassportPage() {
 }
 
 function PublicPassportLoaded({ passport, indexable, progress }) {
-  const meta = indexable ? communityMeta('profile', passport) : {
+  const meta = !communityEnabled ? {
+    title: (passport.alias || passport.slug) + ' | TryhardNames Gaming Passport',
+    description: 'View a public TryhardNames Gaming Passport.', path: '/id/' + passport.slug, ogType: 'profile',
+  } : indexable ? communityMeta('profile', passport) : {
     title: 'Gaming Passport | TryhardNames', description: 'Gaming Passport', path: '/id/' + passport.slug,
   };
 
@@ -118,12 +122,12 @@ function PublicPassportLoaded({ passport, indexable, progress }) {
     <>
       <SeoHead
         {...meta}
-        noIndex={!indexable}
+        noIndex={communityEnabled && !indexable}
         jsonLd={indexable ? [profileSchema(passport)] : []}
       />
       <main className="gp-public bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
         {passport.schemaVersion === 2 ? <><PublicPassportProfile passport={passport} progress={progress} community={
-          <React.Suspense fallback={null}><CommunityPanel key={passport.slug} passport={passport} progress={progress}/></React.Suspense>
+          communityEnabled && <React.Suspense fallback={null}><CommunityPanel key={passport.slug} passport={passport} progress={progress}/></React.Suspense>
         }/><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard passport={passport} />}
 
         {passport.schemaVersion !== 2 && <section className="gp-public-content">

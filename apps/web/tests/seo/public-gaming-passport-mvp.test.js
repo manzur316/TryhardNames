@@ -87,8 +87,10 @@ describe('Public Gaming Passport MVP', () => {
     assert.match(pageSource, /Gaming Passport unavailable/);
     assert.match(pageSource, /Private draft state is never exposed here/);
     assert.match(readWeb('src/seo/community.js'), /View a public TryhardNames Gaming Passport/);
-    assert.match(pageSource, /noIndex=\{!indexable\}/);
-    assert.match(pageSource, /noIndex/);
+    assert.match(pageSource, /noIndex=\{communityEnabled && !indexable\}/);
+    assert.match(pageSource, /indexable: visibility\?\.data\?\.indexable === true/);
+    assert.match(pageSource, /communityEnabled \? client\.rpc\('discover_players'/);
+    assert.match(pageSource, /jsonLd=\{indexable \? \[profileSchema\(passport\)\] : \[\]\}/);
     assert.match(pageSource, /skipCanonical/);
     assert.doesNotMatch(pageSource, /Edit draft|Save private draft|Run publish command|Unpublish/);
   });

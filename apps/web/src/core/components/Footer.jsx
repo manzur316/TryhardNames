@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SiteBrand, nameGroups } from './SiteBrand.jsx';
+import { communityEnabled } from '../../config/communityRelease.js';
 
 export const Footer = () => (
   <footer className="tn-footer">
@@ -9,8 +10,8 @@ export const Footer = () => (
         <SiteBrand />
         <p>Build a gaming identity and share your verified accounts in one Passport.</p>
         <Link to="/gaming-passport">Gaming Passport</Link>
-        <Link to="/players">Discover Players</Link>
-        <Link to="/leaderboards">Leaderboards</Link>
+        {communityEnabled && <Link to="/players">Discover Players</Link>}
+        {communityEnabled && <Link to="/leaderboards">Leaderboards</Link>}
       </div>
       {nameGroups.map(([label, links]) => (
         <nav key={label} aria-label={label}>

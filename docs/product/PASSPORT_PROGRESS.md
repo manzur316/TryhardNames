@@ -40,6 +40,8 @@ Los contadores son por día y acción. No guardan términos de búsqueda ni alia
 
 ## Operación y retorno
 
+La entrega visual previa a la migración se publica con `communityEnabled = false` en `apps/web/src/config/communityRelease.js`. Para activar las rutas después de verificar la transacción definitiva en TryhardNames, ajustar el valor a `true` y ejecutar `node apps/web/scripts/generate-seo-routing.js`. Revisar en conjunto las reglas de Vercel, el sitemap anunciado en robots y la inclusión de la fuente y el shell en la función existente. Ejecutar build, pruebas, `node scripts/check-site-links.mjs` y `node scripts/check-community-build.mjs` antes de publicar el commit verificado en el mismo destino. Una vez habilitados los controles de consentimiento, mantenerlos en cualquier reversión. No volver a los metadatos históricos si ello supone ignorar revocaciones.
+
 Usar únicamente los servicios de producción existentes de TryhardNames. No ejecutar reset, datos de ejemplo ni variables de otros negocios. El historial del panel termina en `20261016071741` y contiene 13 filas. No reproducir migraciones históricas. Las ocho migraciones de diciembre se ordenan por versión, sin inventar la 00400.
 
 `node scripts/prepare-community-sql.mjs` prepara una transacción con ROLLBACK, validaciones de permisos y comprobaciones sin participantes ficticios. No se conecta a la base. Solo después de verificar el resultado, preparar la variante `--commit` con el mismo contenido. Verificar el destino antes de usar el editor. Si se usan herramientas que registran versiones automáticamente, aplicar los archivos originales sin duplicar los registros del historial. La corrección de privilegios limita la ejecución de la actualización a sus roles operativos.

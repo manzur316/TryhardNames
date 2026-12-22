@@ -3,19 +3,35 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parse } from 'parse5';
-import handler from '../api/community.mjs';
+import handler from '../api/index.mjs';
+import { communityEnabled } from '../apps/web/src/config/communityRelease.js';
 
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 const dist = config.outputDirectory;
 const origin = 'https://www.tryhardnames.com';
-const include = config.functions['api/community.mjs'].includeFiles;
+if (!communityEnabled) {
+  const robots = await readFile(join(dist,'robots.txt'), 'utf8');
+  assert.doesNotMatch(robots,/passport-sitemap/);
+  assert.equal(config.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination,'/_app.html');
+  assert.equal(config.rewrites.find(rule => rule.source==='/leaderboards').destination,'/_app.html');
+  assert.ok(!config.rewrites.some(rule => rule.destination.includes('?view=') || rule.source==='/players'));
+  assert.equal(Object.keys(config.functions).length,1);
+  const home = await readFile(join(dist,'index.html'),'utf8');
+  const guide = await readFile(join(dist,'gaming-passport.html'),'utf8');
+  assert.doesNotMatch(home + guide,/href="\/(?:players|leaderboards)"|Most copied from these picks/);
+  assert.match(home,/Featured Tryhard Names/);
+  assert.match(guide,/How Gaming Passport works/);
+  console.log('PASS · existing profile route, no pending community endpoints or listings');
+  process.exit(0);
+}
+const include = config.functions['api/index.mjs'].includeFiles;
 assert.ok(include.includes(dist + '/_app.html'));
 assert.ok(include.includes('rajdhani-latin-700-normal.woff'));
 await access(join(dist, '_app.html'));
 assert.match(await readFile(join(dist, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/www\.tryhardnames\.com\/passport-sitemap\.xml/i);
 
 // Follow only this function's rewrite patterns, including the slug constraints.
-const routes = config.rewrites.filter(rule => rule.destination.startsWith('/api/community.mjs?'));
+const routes = config.rewrites.filter(rule => rule.destination.startsWith('/api/index.mjs?view='));
 function queryFor(path) {
   const { pathname, searchParams } = new URL(path, origin);
   for (const {source, destination} of routes) {

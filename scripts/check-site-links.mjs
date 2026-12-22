@@ -9,6 +9,7 @@ import { TOPIC_HUB_ROUTES } from '../apps/web/src/seo/programmatic/topicHubRoute
 import { getPrerenderPaths, prerenderDestination } from '../apps/web/src/seo/prerender.js';
 import { getAllValidSlugs } from '../apps/web/src/utils/pageLoader.js';
 import { NOINDEX_PATHS } from '../apps/web/src/seo/routing.js';
+import { communityEnabled } from '../apps/web/src/config/communityRelease.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = path => readFileSync(root + path,'utf8');
@@ -41,6 +42,12 @@ const noIndexHeaders = new Set(config.headers.filter(rule=>rule.headers.some(hea
 unique(config.redirects.map(r=>r.source),'redirect');
 unique(config.rewrites.map(r=>r.source),'rewrite');
 const patterns = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map(m=>m[1]);
+if (!communityEnabled) {
+  for (const route of ['/players']) {
+    if (!app.includes('communityEnabled && <Route path="'+route+'"') || rewrites.has(route)) note('Unexpected route '+route,'App.jsx');
+    if (patterns.includes(route)) patterns.splice(patterns.indexOf(route),1);
+  }
+}
 for (const dynamic of ['/:category/:keyword','/id/:slug']) if (!patterns.includes(dynamic)) note('Missing route '+dynamic,'App.jsx');
 const routes = unique([...patterns.filter(s=>s.startsWith('/')&&!s.includes(':')),
   ...(app.includes('TOPIC_HUB_ROUTES.map')?TOPIC_HUB_ROUTES.map(r=>r.path):[])],'React route');
