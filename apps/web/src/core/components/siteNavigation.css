@@ -35,7 +35,7 @@
 .tn-brand svg { width: 1.08em; height: auto; }
 .tn-tabs {
   display: flex;
-  gap: clamp(26px, 3.65vw, 64px);
+  gap: clamp(22px, 2.65vw, 52px);
   height: 100%;
   font-size: clamp(16px, 1.34vw, 19px);
 }
@@ -48,6 +48,9 @@
 }
 .tn-tabs a:hover, .tn-tabs a[aria-current] { color: white; }
 .tn-tabs a[aria-current] { border-bottom-color: var(--tn-accent); font-weight: 700; }
+.tn-tabs .tn-passport-tab { color: var(--tn-accent); font-weight: 700; }
+.tn-passport-tab svg { margin-right: 7px; width: 1.2em; height: 1.2em; }
+.tn-tabs .tn-passport-tab:hover { color: white; }
 .tn-header-actions, .tn-icon, #tn-explore a, #tn-explore summary, .tn-heading {
   display: flex;
   align-items: center;
@@ -126,6 +129,9 @@
 .tn-footer a:not(.tn-brand):hover { color: var(--tn-accent); text-decoration: underline; }
 .tn-legal { flex-wrap: wrap; gap: 0 22px; margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--tn-border); }
 .tn-legal span { margin-right: auto; }
+@media (max-width: 1199px) {
+  .tn-tabs { gap: 2vw; }
+}
 @media (max-width: 1099px) {
   .tn-toggle span { display: none; }
   .tn-toggle { gap: 3px; padding-inline: 6px; }
@@ -133,17 +139,27 @@
   .tn-directory > div { grid-column: 1/-1; display: flex; align-items: center; gap: 24px; }
   .tn-directory p { display: none; }
 }
+@media (min-width: 800px) and (max-width: 979px) {
+  .tn-bar { grid-template-columns: auto 1fr auto; }
+  .tn-tabs { justify-content: center; font-size: 15px; }
+  .tn-passport-tab span { display: none; }
+}
 @media (max-width: 799px) {
   .tn-bar { height: auto; grid-template-columns: 1fr auto; grid-template-rows: 54px 44px; }
-  .tn-tabs { grid-row: 2; grid-column: 1/-1; justify-content: center; gap: 7vw; font-size: 15px; }
+  .tn-tabs { grid-row: 2; grid-column: 1/-1; justify-content: center; gap: 4vw; font-size: 15px; }
   .tn-header-actions { gap: 0; }
   .tn-directory { grid-template-columns: 1fr 1fr; gap: 16px; }
   .tn-directory > div { display: block; }
   .tn-footer a:not(.tn-brand) { min-height: 44px; }
   .tn-legal span { width: 100%; }
 }
+@media (max-width: 529px) {
+  .tn-tabs { justify-content: space-between; gap: 0; font-size: clamp(13px,3.73vw,15px); }
+  .tn-passport-tab span { display: none; }
+  .tn-passport-tab svg { margin-right: 4px; }
+}
 @media (max-width: 380px) {
   .tn-brand { font-size: 17px; gap: .3em; }
   .tn-toggle svg:last-child { display: none; }
-  .tn-tabs { font-size: 14px; gap: 5vw; }
+  .tn-passport-tab svg { display: none; }
 }

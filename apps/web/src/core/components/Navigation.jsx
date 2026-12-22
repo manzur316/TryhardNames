@@ -42,10 +42,13 @@ export const Navigation = () => {
     <header className="th-nav-shell tn-header">
       <div className="tn-bar">
         <SiteBrand />
-        <nav className="tn-tabs" aria-label="Name tools">
+        <nav className="tn-tabs" aria-label="Main navigation">
           <NavLink to="/" end>Generator</NavLink>
           <NavLink to="/nickname-symbols">Symbols</NavLink>
           <NavLink to="/stylish-text-generator">Stylish Text</NavLink>
+          <NavLink to="/gaming-passport" className="tn-passport-tab" aria-label="Gaming Passport">
+            <Contact aria-hidden="true"/><span>Gaming&nbsp;</span>Passport
+          </NavLink>
         </nav>
         <div className="tn-header-actions">
           <NavLink className="tn-icon" to="/favorites" aria-label="Saved picks" title="Saved picks">

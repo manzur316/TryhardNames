@@ -5,6 +5,7 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { useAsyncLock, useTransientKey } from '@/utils/interactionState.js';
 import { trackEvent } from '@/utils/analytics.js';
 import HomeExploreAside from '@/components/HomeExploreAside.jsx';
+import PassportSpotlight from './PassportSpotlight.jsx';
 import { drawPicks, firstPick, formatPick } from './generatorModel.js';
 import './generator.css';
 
@@ -96,6 +97,7 @@ export default function HeroIdentitySection() {
         </li>)}</ul>
       </div>}
     </div>
+    <PassportSpotlight name={name}/>
     <HomeExploreAside/>
   </section>;
 }
