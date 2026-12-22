@@ -18,7 +18,7 @@ const number = new Intl.NumberFormat('en');
 const rankName = id => id[0].toUpperCase() + id.slice(1);
 const validNumber = value => Number.isSafeInteger(value) && value >= 0;
 const validDate = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
-const seasonId = value => typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+const seasonId = value => typeof value === 'string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(value);
 const list = value => Array.isArray(value) ? value : [];
 
 function rankArt(id, size) {
@@ -83,13 +83,14 @@ function Rewards({ data, send, disabled }) {
 
 function Missions({ items, data, send, disabled }) {
   const counts = { weekly: data.weekDays, season: data.seasonDays };
+  const goals = { weekly: 3, season: 8 };
   return <>
     <p className="pp-guide">One level every 100 XP. Check in once per UTC day. Weeks start on Monday and seasons begin on the first of each month.</p>
     {data.eligible === false && <p className="pp-guide">Connect a verified game account to check in.</p>}
     <ul className="pp-missions">{items.map(({ key, period, xp, done }) =>
     <li key={key}>
       <span><small>{key === 'season' ? 'Season' : period === 'week' ? 'Weekly' : period === 'day' ? 'Daily' : 'Milestone'}
-        {validNumber(counts[key]) && ' · ' + counts[key] + ' / ' + (key === 'weekly' ? 3 : 8)}
+        {validNumber(counts[key]) && ' · ' + Math.min(counts[key], goals[key]) + ' / ' + goals[key]}
       </small>{actions.get(key)}</span>
       <strong>+{number.format(xp)} XP</strong>
       {done === true ? <span className="pp-done"><Check size={16} aria-hidden="true"/>Done</span>
@@ -200,7 +201,12 @@ function Experience({ data, owner, onAction }) {
     {archive.length > 0 && <details>
       <summary><Flag size={17} aria-hidden="true"/>Season archive <ChevronDown aria-hidden="true" size={16}/></summary>
       <ol>{archive.map(({id,xp,rank}) => <li key={id}>
-        <span>Season {id}</span>{validNumber(rank) && rank > 0 && <span>#{number.format(rank)}</span>}<strong>{number.format(xp)} XP</strong>
+        {validNumber(rank) && rank > 0 ? <>
+          <span><a className="pp-archive-link" href={`/leaderboards?board=archive&season=${id}`}
+            aria-label={`View standings for season ${id}`}>Season {id} <span aria-hidden="true">→</span></a></span>
+          <span>#{number.format(rank)}</span>
+        </> : <span>Season {id}</span>}
+        <strong>{number.format(xp)} XP</strong>
       </li>)}</ol>
     </details>}
   </section>;

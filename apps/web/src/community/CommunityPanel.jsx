@@ -4,6 +4,7 @@ import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import ProgressPanel from './ProgressPanel.jsx';
 import SocialPanel from './SocialPanel.jsx';
 import { recordEvent } from './metrics.js';
+import { watchProgressDay } from './progressDay.js';
 import './community.css';
 
 const ShareStudio = lazy(() => import('./ShareStudio.jsx'));
@@ -13,10 +14,12 @@ function OwnerPanel({ passport, onProgress }) {
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const revision = useRef(0);
+  const pending = useRef(false);
   const published = passport.status === 'published' && Boolean(passport.slug);
   const { id, updatedAt } = passport;
-  const act = useCallback(async (action = 'sync', value = '') => {
+  const act = useCallback(async (action = 'sync', value = '', rollover = false) => {
     const version = ++revision.current;
+    pending.current = true;
     setBusy(true);
     try {
       const { client } = await getSupabaseRuntime();
@@ -33,7 +36,7 @@ function OwnerPanel({ passport, onProgress }) {
       setError(false);
       setProgress(data);
       onProgress(data);
-      if (action === 'sync') recordEvent('editor_open');
+      if (action === 'sync' && !rollover) recordEvent('editor_open');
     } catch (failure) {
       if (version === revision.current) {
         setError(true);
@@ -41,22 +44,34 @@ function OwnerPanel({ passport, onProgress }) {
       }
       throw failure;
     } finally {
-      if (revision.current === version) setBusy(false);
+      if (revision.current === version) {
+        pending.current = false;
+        setBusy(false);
+      }
     }
   }, [id, onProgress]);
 
   useEffect(() => {
+    const requests = revision;
     const sync = () => { act().catch(() => {}); };
     sync();
+    // act handles failures via the existing Retry alert. Never auto-check in.
+    const stopWatching = watchProgressDay(() => {
+      act('sync', '', true).catch(() => {});
+    }, () => pending.current);
     window.addEventListener('passport-discovery-saved',sync);
-    return () => { revision.current++; window.removeEventListener('passport-discovery-saved',sync); };
+    return () => {
+      stopWatching();
+      requests.current++;
+      window.removeEventListener('passport-discovery-saved',sync);
+    };
   }, [act,updatedAt,published]);
 
   return <div className="tn-community">
     {error && <p role="alert">Could not confirm your progress. <button type="button" disabled={busy} onClick={() => act().catch(()=>{})}>Retry</button></p>}
     {!progress && busy && <p role="status">Loading your progress…</p>}
     {progress && <>
-      <ProgressPanel data={progress} owner onAction={act}/>
+      <ProgressPanel data={progress} owner onAction={busy ? undefined : act}/>
       <div className="tn-sharing">
         <label><input type="checkbox" disabled={busy || (!progress.shared && (!progress.listed || !published))}
           checked={published && progress.shared === true}

@@ -64,6 +64,9 @@
 .pp-track progress::-moz-progress-bar { background: linear-gradient(90deg,#218cf5,#53f4fa); }
 .pp-season { flex: none; }
 .pp-season strong { color: #cfbcff; }
+.pp-progress .pp-archive-link { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; color: var(--pp-light); text-decoration: underline; text-underline-offset: 4px; }
+.pp-progress .pp-archive-link:hover { color: white; }
+.pp-progress .pp-archive-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .pp-progress .pp-pins, .pp-progress details, .pp-notice:not(:empty) { border-top: 1px solid var(--pp-line); padding-inline: clamp(16px,3cqw,40px); }
 .pp-progress .pp-pins { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 14px; }
 .pp-progress .pp-pins li { flex: none; display: inline-flex; gap: 8px; border: 1px solid #836943; border-radius: 4px 12px; background: linear-gradient(135deg,#362514,#201c22); padding: 8px 12px; color: #feda8c; font-size: 14px; }

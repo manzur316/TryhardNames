@@ -53,6 +53,10 @@ try {
   await page.getByText('Passport rank guide',{exact:true}).click();
   await page.getByText('XP history',{exact:true}).click();
   await page.getByText('Season archive',{exact:true}).click();
+  const archiveLink = page.getByRole('link',{name:'View standings for season 2026-11'});
+  await archiveLink.focus();
+  assert.equal(await archiveLink.getAttribute('href'),'/leaderboards?board=archive&season=2026-11');
+  assert(await archiveLink.evaluate(el=>el===document.activeElement && el.getBoundingClientRect().height>=44));
   await page.locator('.pp-positions summary').click();
   await page.getByText('Up 2 places since Dec 18, 2026').waitFor();
   for (const width of [320,390,768,1440]) {

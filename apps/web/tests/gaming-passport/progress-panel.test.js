@@ -69,6 +69,11 @@ test('omit owner controls and unrecognized event, badge or reward identifiers', 
   assert.match(visitor,/\/passport\/badges\/season\.small\.webp/);
   assert.match(visitor,/Season 2026-12/);
   assert.match(visitor,/#24/);
+  assert.match(visitor,/href="\/leaderboards\?board=archive&amp;season=2026-11"/);
+  const privateMonth = { ...rank, archive:[{id:'2026-10', xp:40, rank:null}, {id:'0000-12', xp:1, rank:1}] };
+  assert.match(render(privateMonth,true),/Season 2026-10/);
+  assert.doesNotMatch(render(privateMonth,true),/board=archive|0000-12/);
+  assert.doesNotMatch(render(privateMonth),/Season archive|2026-10/);
   assert.doesNotMatch(visitor,/Verify Steam/);
   const owner = render(data,true);
   assert.match(owner,/Verify Steam/);
