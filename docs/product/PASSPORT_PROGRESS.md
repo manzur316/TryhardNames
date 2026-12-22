@@ -56,7 +56,13 @@ Para repetir las pruebas aisladas, ejecutar `node apps/web/tests/gaming-passport
 
 ## Operación y retorno
 
-**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. El cambio de archivo de temporadas `20261223000200_community_season_archive.sql` se registró como `20261222053711`. Son 16 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+**Historial de producción** · El conector de Supabase registró `20261222050558` para los archivos 00000 a 00800 de comunidad y `20261222050852` para los dos archivos de favoritos y claves. El cambio de archivo de temporadas `20261223000200_community_season_archive.sql` se registró como `20261222053711`. El archivo local `20261222140905_independent_discovery_preferences.sql` se registró como `20261222141716`. Son 17 versiones totales. No repetir los archivos ni ejecutar db push sobre el historial divergente. El cambio de favoritos se ensayó con `scripts/prepare-saved-names-sql.mjs` y comprobó las cuatro políticas, los permisos por columna y la ausencia de registros. Un invitado conserva los favoritos del navegador. Una cuenta lee sus propios nombres y guarda solo los que elige de forma explícita. La pestaña conserva los intentos fallidos por propietario mientras siga abierta.
+
+### Permisos independientes · 22 de diciembre de 2026
+
+El editor llama a `discovery_preferences` con el identificador y únicamente la opción modificada. Una llamada con solo el identificador lee las preferencias. La función bloquea la fila del Passport antes de consultar la otra preferencia y conserva el último valor cuando falta una clave. Una edición exclusiva de buscadores no escribe en la columna del directorio. Siguen siendo compatibles las llamadas que envían ambos campos. Recargar las pestañas abiertas antes del despliegue para que usen el nuevo formato.
+
+El ensayo de `scripts/prepare-discovery-privacy-sql.mjs` exigió las 16 versiones anteriores y se revirtió de forma deliberada con Z0002. Se comprobó el resumen SHA-256 `95050dad3fcc3ee51ee7d122d21c8429c92334016dc593ab45af875f3f4958c1` antes de publicar el mismo cuerpo. Pasaron las 81 combinaciones de la función de selección, seis rechazos sin sesión, RLS y permisos de ejecución. No se cambiaron preferencias de usuarios. Conservar la función pública y los datos al corregir mediante migraciones incrementales.
 
 ### Comprobación posterior
 
