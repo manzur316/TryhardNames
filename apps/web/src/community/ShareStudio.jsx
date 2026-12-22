@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useState } from 'react';
-import { ChevronDown, Copy, Download, Image as Picture, Share2 } from 'lucide-react';
-import { formats, renderShareCard, shareCards, shareTarget } from './shareCard.js';
+import { ChevronDown, Copy, Download, Image as Picture, QrCode, Share2 } from 'lucide-react';
+import { formats, knownRank, renderShareCard, shareCards, shareTarget } from './shareCard.js';
 import backdrop from './horizon.webp';
 import './shareStudio.css';
 
@@ -9,16 +9,20 @@ export default function ShareStudio(props) {
   if (!shareTarget(props.slug)) return null;
   return <details className="gp-share" onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><Picture size={19}/> Share studio <ChevronDown size={18}/></summary>
-    {open && <Composer key={props.slug} {...props}/>}
+    {open && <Composer key={JSON.stringify([props.slug,props.progress?.shared,props.progress?.rank])} {...props}/>}
   </details>;
 }
 
 function Composer(props) {
   const [selection,select]=useState('profile');
   const [format,resize]=useState('Wide');
-  const cards=shareCards(props);
+  const [withCode,setCode]=useState(false);
+  const [includePrivateRank,setRank]=useState(false);
+  const cards=shareCards({...props,includePrivateRank});
   const card=cards.find(c=>c.id===selection) || cards[0];
-  const key=JSON.stringify([card,format]);
+  const key=JSON.stringify([card,format,withCode]);
+  const canIncludeRank=card.id==='profile' && props.progress?.shared!==true
+    && knownRank(props.progress?.rank);
   return <div className="gp-share-layout">
     <div className="gp-share-choices">
       <label>Card
@@ -32,12 +36,20 @@ function Composer(props) {
           <span style={{aspectRatio:w/h}} aria-hidden="true"/>{id}<small>{w} × {h}</small>
         </button>)}
       </div>
+      <label className="gp-share-option">
+        <input type="checkbox" checked={withCode} onChange={e=>setCode(e.target.checked)}/>
+        <span><QrCode size={16} aria-hidden="true"/> Add profile QR code</span>
+      </label>
+      {canIncludeRank && <label className="gp-share-option">
+        <input type="checkbox" checked={includePrivateRank} onChange={e=>setRank(e.target.checked)}/>
+        Include my private rank on this image
+      </label>}
     </div>
-    <Preview key={key} card={card} format={format} onShare={props.onShare}/>
+    <Preview key={key} card={card} format={format} withCode={withCode} onShare={props.onShare}/>
   </div>;
 }
 
-function Preview({ card,format,onShare }) {
+function Preview({ card,format,withCode,onShare }) {
   const id=useId();
   const [allowed,confirm]=useState(false);
   const [image,setImage]=useState(null);
@@ -52,14 +64,14 @@ function Preview({ card,format,onShare }) {
     let active=true;
     let href;
     fail(false);
-    renderShareCard(source,format,backdrop).then(blob=>{
+    renderShareCard(source,format,backdrop,withCode).then(blob=>{
       if (!active) return;
       href=URL.createObjectURL(blob);
-      const file=new File([blob],source.slug+'-'+format.toLowerCase()+'.png',{type:'image/png'});
+      const file=new File([blob],[source.slug,source.id,format.toLowerCase()].join('-')+(withCode?'-qr':'')+'.png',{type:'image/png'});
       setImage({href,file});
     }).catch(()=>{ if(active) fail(true); });
     return ()=>{ active=false; if(href) URL.revokeObjectURL(href); };
-  },[source,format,retry]);
+  },[source,format,withCode,retry]);
 
   async function send(kind){
     if (!allowed || !image || busy) return;
@@ -88,7 +100,7 @@ function Preview({ card,format,onShare }) {
     Promise.resolve().then(()=>onShare?.(kind)).catch(()=>{});
   }
 
-  const description=[source.title,source.hero,source.identity,'@'+source.slug,source.detail,source.rank].filter(Boolean);
+  const description=[source.title,source.hero,source.identity,'@'+source.slug,source.detail,source.rank,withCode && 'QR code to '+url].filter(Boolean);
   const disabled=!allowed || !image || busy;
   return <>
     <div className="gp-share-preview">
@@ -97,6 +109,7 @@ function Preview({ card,format,onShare }) {
           : <span role="status">Rendering on this device…</span>}
     </div>
     <div className="gp-share-actions">
+      {withCode && <p className="gp-share-destination">Anyone who scans this code can open your public Passport at <bdi>{url}</bdi></p>}
       <label><input type="checkbox" checked={allowed} disabled={!image || busy} onChange={e=>confirm(e.target.checked)}/>
         I’m comfortable sharing the public link and all details shown on this card.</label>
       <p id={id}>This local preview can include progress hidden on your public page. Copies can outlive it. Your visibility settings won’t change.</p>

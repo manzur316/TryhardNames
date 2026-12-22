@@ -8,7 +8,7 @@ import {formats} from '../../src/community/shareCard.js';
 
 const { chromium }=await import(process.argv[2]||'playwright-core');
 const root=fileURLToPath(new URL('../../',import.meta.url));
-const out=join(root,'../../node_modules/tn-share-review');
+const out=join(root,'../../node_modules/tn-share-qr-review');
 await mkdir(out,{recursive:true});
 const bundle=await build({
   stdin:{ resolveDir:root, loader:'jsx',contents:`
@@ -57,7 +57,9 @@ async function verify(){
   }
   await page.locator('summary').press('Enter');
   const img=page.locator('.gp-share-preview img');
-  const consent=page.getByRole('checkbox');
+  const consent=page.getByRole('checkbox',{name:/comfortable sharing/});
+  const qr=page.getByRole('checkbox',{name:'Add profile QR code'});
+  const privateRank=page.getByRole('checkbox',{name:/private rank/});
   const download=page.getByText('Download PNG');
   const ready=async()=>{
     try{await img.waitFor(); await img.evaluate(el=>el.decode());}
@@ -74,6 +76,17 @@ async function verify(){
     assert.deepEqual(errors,[]);
     return;
   }
+  assert(!await qr.isChecked());
+  assert(!await privateRank.isChecked());
+  assert.doesNotMatch(await img.getAttribute('alt'),/diamond|QR code/);
+  await consent.check();
+  await privateRank.check();
+  await ready();
+  assert.match(await img.getAttribute('alt'),/diamond/);
+  assert(await download.isDisabled());
+  await privateRank.uncheck();
+  await ready();
+  assert.doesNotMatch(await img.getAttribute('alt'),/diamond/);
   const cases=['profile','position','badge-collector','badge-early_adopter','badge-founder','badge-season_2026-11','level','season-2026-11'];
   for(const kind of cases){
     await page.locator('select').selectOption(kind);
@@ -102,6 +115,46 @@ async function verify(){
   await page.getByText('Sharing canceled.').waitFor();
   assert.deepEqual(await page.evaluate(()=>window.events),[...Array(7).fill('download'),'copy','share']);
   assert.deepEqual(await page.evaluate(()=>window.artLoaded.sort()),Object.keys(art).sort());
+  await qr.focus();
+  await qr.press('Space');
+  await ready();
+  assert(!await consent.isChecked());
+  assert(await download.isDisabled());
+  assert.match(await img.getAttribute('alt'),/QR code to https:\/\/www.tryhardnames.com\/id\/aster\?ref=passport/);
+  for(const kind of cases){
+    await page.locator('select').selectOption(kind);
+    for(const [format,dimensions] of Object.entries(formats)){
+      await page.locator('button[aria-pressed]').filter({hasText:format}).click();
+      await ready();
+      assert(await download.isDisabled());
+      assert.deepEqual(await img.evaluate(x=>[x.naturalWidth,x.naturalHeight]),dimensions);
+      if(['profile','position','season-2026-11'].includes(kind)){
+        await consent.check();
+        const [file]=await Promise.all([page.waitForEvent('download'),download.click()]);
+        assert.equal(file.suggestedFilename(),'aster-'+kind+'-'+format.toLowerCase()+'-qr.png');
+        await writeFile(join(out,kind+'-'+format+'-qr.png'),await readFile(await file.path()));
+      }
+    }
+  }
+  await page.evaluate(()=>window.draw({slug:'w'.repeat(32),alias:'A'.repeat(64)}));
+  await ready();
+  assert(!await qr.isChecked());
+  assert(!await privateRank.isChecked());
+  assert(!await consent.isChecked());
+  await qr.check();
+  for (const format of Object.keys(formats)){
+    await page.locator('button[aria-pressed]').filter({hasText:format}).click();
+    await ready();
+    await consent.check();
+    const [file]=await Promise.all([page.waitForEvent('download'),download.click()]);
+    await writeFile(join(out,'long-'+format+'-qr.png'),await readFile(await file.path()));
+  }
+  for(const width of [320,390,768,1440]){
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.screenshot({path:join(out,'qr-studio-'+width+'.png'),fullPage:true});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
   await page.evaluate(()=>{document.body.className=''; window.draw({alias:'<✨>'.repeat(24),progress:null,platforms:0,position:null});});
   await page.locator('select option:only-child').waitFor({state:'attached'});
   await ready();
@@ -109,7 +162,7 @@ async function verify(){
   await page.evaluate(()=>window.draw({slug:null}));
   await page.locator('summary').waitFor({state:'detached'});
   assert.deepEqual(errors,[]);
-  console.log('PASS · 24 combinations, 3 sizes, 7 PNGs, consent, mocked shares, unavailable progress and unpublished state');
+  console.log('PASS · 48 combinations, 4 widths, 19 PNGs, consent, mocked shares, unavailable progress and unpublished state');
 }
 try{
   await verify();

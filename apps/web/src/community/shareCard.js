@@ -9,7 +9,8 @@ export const formats = {
 };
 
 const ranks = new Set(['rookie','bronze','silver','gold','platinum','diamond','master','grandmaster','legend','immortal']);
-const seasonId = id => typeof id==='string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(id);
+export const knownRank = value => ranks.has(value);
+const seasonId = id => typeof id==='string' && /^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(id);
 const integer = n => Number.isSafeInteger(n) && n >= 0;
 const number = n => n.toLocaleString('en-US');
 const clean = value => typeof value === 'string'
@@ -21,10 +22,10 @@ export function shareTarget(slug) {
 
 // Keep exports deliberately smaller than the editor data model. No history, account
 // identifiers, avatar URLs or unselected achievements are passed to the renderer.
-export function shareCards({ alias, slug, platforms, position, progress }) {
+export function shareCards({ alias, slug, platforms, position, progress, includePrivateRank = false }) {
   if (!shareTarget(slug)) return [];
   const identity = clean(alias) || slug;
-  const rank = ranks.has(progress?.rank) ? progress.rank : null;
+  const rank = knownRank(progress?.rank) ? progress.rank : null;
   const count = integer(platforms) ? number(platforms) + ' public platform' + (platforms===1?'':'s') : 'Player profile';
   const cards = [{ id:'profile', name:'Profile', title:'Gaming Passport', hero:identity, detail:count }];
   if (integer(position) && position>0 && platforms>0 && integer(platforms)) {
@@ -48,7 +49,10 @@ export function shareCards({ alias, slug, platforms, position, progress }) {
       cards.push({ id:'season-'+id, name:'Season recap · '+id, title:'Season '+id, hero, detail:number(season.xp)+' season XP' });
     }
   }
-  return cards.map(card => ({ ...card, slug, identity, rank: card.id==='profile'||card.id==='level' ? rank : null }));
+  const profileRank = progress?.shared === true || includePrivateRank === true ? rank : null;
+  return cards.map(card => ({ ...card, slug, identity,
+    rank: card.id==='profile' ? profileRank : card.id==='level' ? rank : null,
+  }));
 }
 
 const images = new Map();
@@ -108,7 +112,25 @@ function compass(ctx, x, y, radius, badge) {
   ctx.restore();
 }
 
-export async function renderShareCard(card, format, backdrop) {
+// Keep the QR generator out of the initial page and ordinary card downloads.
+// Only encode the canonical Passport link, never custom text or account data.
+export async function profileCode(slug) {
+  const link=shareTarget(slug);
+  if (!link) throw new Error('Missing public link');
+  const { encode }=await import('uqr');
+  return encode(link,{ecc:'M',border:4});
+}
+
+function drawCode(ctx, code, x, y, scale) {
+  ctx.fillStyle='#fff';
+  ctx.fillRect(x,y,code.size*scale,code.size*scale);
+  ctx.fillStyle='#050a1e';
+  code.data.forEach((row,r)=>row.forEach((on,c)=>{
+    if (on) ctx.fillRect(x+c*scale,y+r*scale,scale,scale);
+  }));
+}
+
+export async function renderShareCard(card, format, backdrop, withCode = false) {
   const [w,h]=formats[format];
   const wide=format==='Wide';
   const story=format==='Story';
@@ -118,9 +140,10 @@ export async function renderShareCard(card, format, backdrop) {
   canvas.height=h;
   const ctx=canvas.getContext('2d');
   const award = card.id.startsWith('badge-') ? achievement(card.id.slice(6)) : null;
-  const [landscape,badge] = await Promise.all([
+  const [landscape,badge,code] = await Promise.all([
     loadLocal(backdrop),
     award ? loadLocal(award.art) : ranks.has(card.rank) ? loadLocal('/passport/ranks/'+card.rank+'.webp') : null,
+    withCode === true ? profileCode(card.slug) : null,
     document.fonts?.load('700 48px ShareRajdhani').catch(()=>null),
   ]);
   ctx.fillStyle='#080e25';
@@ -137,7 +160,7 @@ export async function renderShareCard(card, format, backdrop) {
   ctx.fillStyle=shade;
   ctx.fillRect(0,0,w,h);
   const edge=wide?68:84;
-  const footer=h-(story?260:96);
+  const footer=code ? h-(wide?228:story?480:260) : h-(story?260:96);
   ctx.fillStyle='#050a1ebd';
   ctx.fillRect(0,footer,w,h-footer);
   ctx.fillStyle='#85e9f8';
@@ -145,8 +168,12 @@ export async function renderShareCard(card, format, backdrop) {
   ctx.strokeStyle='#ffd486cb';
   ctx.lineWidth=2;
   ctx.strokeRect(14,14,w-28,h-28);
-  const radius=wide?177:story?318:213;
-  compass(ctx,wide?908:w/2,wide?275:story?605:276,radius,badge);
+  // Keep the bottom point of the compass clear of the heading, including
+  // square cards with a taller footer.
+  const [centerY,radius]=story ? [605,318] : wide
+    ? (code ? [208,142] : [275,177])
+    : (code ? [218,154] : [276,213]);
+  compass(ctx,wide?908:w/2,centerY,radius,badge);
   function text(value,x,y,size,maxWidth,color='#fff',align='left'){
     ctx.textAlign=align;
     ctx.fillStyle=color;
@@ -163,20 +190,36 @@ export async function renderShareCard(card, format, backdrop) {
   const origin=wide?edge:w/2;
   const align=wide?'left':'center';
   const measure=wide?610:w-2*edge;
-  const middle=wide?297:story?1290:740;
+  const middle=code ? (wide?241:story?1195:625) : (wide?297:story?1290:740);
   text(card.title.toUpperCase(),origin,middle-(wide?154:165),wide?39:52,measure,'#8df3f8',align);
   text(card.hero,origin,middle,wide?142:158,measure,'#fff',align);
   const sub=card.id==='profile'?'@'+card.slug:card.identity;
   text(sub,origin,middle+(wide?74:85),wide?58:68,measure,'#dac4ff',align);
   if(card.id!=='profile') text('@'+card.slug,origin,middle+(wide?135:144),42,measure,'#d8dfef',align);
-  const left=wide?edge:origin-64;
-  ctx.fillStyle='#ffd783';
-  for (const [dx,width] of [[0,84],[92,14],[114,14]]) {
-    ctx.fillRect(left+dx,middle+(wide?176:185),width,8);
-  }
   const details=card.detail+(card.rank?' · '+card.rank[0].toUpperCase()+card.rank.slice(1):'');
-  text(details,edge,footer+62,39,w*.49);
-  text('TryhardNames.com',w-edge,footer+62,39,w*.34,'#bcecf9','right');
+  if (code) {
+    const scale=wide?4:5;
+    const size=scale*code.size;
+    const left=w-edge-size;
+    const width=left-edge-32;
+    const center=footer+(wide?109:story?155:126);
+    drawCode(ctx,code,left,center-Math.floor(size/2),scale);
+    text(details,edge,center-45,wide?45:43,width,'#ffd783');
+    text('TryhardNames.com/id/',edge,center+18,wide?40:38,width,'#8df3f8');
+    // Do not truncate a long address or substitute an ellipsis in the handle.
+    ctx.font='700 50px ShareRajdhani, system-ui, sans-serif';
+    ctx.fillStyle='#fff';
+    ctx.textAlign='left';
+    ctx.fillText(card.slug,edge,center+72,width);
+  } else {
+    const left=wide?edge:origin-64;
+    ctx.fillStyle='#ffd783';
+    for (const [dx,width] of [[0,84],[92,14],[114,14]]) {
+      ctx.fillRect(left+dx,middle+(wide?176:185),width,8);
+    }
+    text(details,edge,footer+62,39,w*.49);
+    text('TryhardNames.com',w-edge,footer+62,39,w*.34,'#bcecf9','right');
+  }
   if(canvas.convertToBlob) return canvas.convertToBlob({type:'image/png'});
   return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG unavailable')),'image/png'));
 }

@@ -30,6 +30,14 @@
 .gp-share-preview img { width:100%; max-height:560px; height:auto; object-fit:contain; }
 .gp-share label { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
 .gp-share-choices label { display:grid; grid-template-columns:minmax(0,1fr); font-weight:600; }
+.gp-share-choices .gp-share-option {
+  display:flex; align-items:center; min-height:44px; padding:8px 10px; gap:10px; font-weight:500;
+  border:1px solid var(--gp-line); border-radius:6px;
+}
+.gp-share-choices .gp-share-option:has(input:checked) { border-color:var(--gp-cyan); }
+.gp-share-choices .gp-share-option span { display:inline-flex; align-items:center; gap:6px; }
+.gp-share-choices .gp-share-option input[type=checkbox] { margin:0; }
+.gp-share-destination bdi { display:block; overflow-wrap:anywhere; color:var(--gp-cyan); }
 .gp-share :is(button,select,input[readonly]) {
   min-width:0; min-height:44px; width:100%; font:inherit; background:var(--gp-input); border:1px solid #798393;
   color:var(--gp-text); padding:8px; border-radius:6px;
@@ -39,7 +47,7 @@
 .gp-share button { display:flex; justify-content:center; gap:6px; align-items:center; font-weight:600; }
 .gp-share-choices > div,.gp-share-actions > div { display:flex; gap:8px; }
 .gp-share-choices button { flex-direction:column; line-height:1.2; padding:10px 1px; }
-.gp-share-choices span { height:16px; border:2px solid; border-radius:3px; }
+.gp-share-choices button span { height:16px; border:2px solid; border-radius:3px; }
 .gp-share small { font-size:clamp(10px,3.4cqi,12px); font-weight:400; }
 .gp-share button[aria-pressed="true"] { color:var(--gp-cyan); border-color:currentColor; box-shadow:inset 0 0 0 1px currentColor; }
 .gp-share input[type=checkbox] { margin:3px 0 0; width:18px; height:18px; flex-shrink:0; accent-color:#7250be; }

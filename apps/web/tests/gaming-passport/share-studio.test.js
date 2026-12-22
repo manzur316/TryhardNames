@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formats, shareCards, shareTarget } from '../../src/community/shareCard.js';
+import { formats, profileCode, shareCards, shareTarget } from '../../src/community/shareCard.js';
 import { achievement } from '../../src/community/achievements.js';
 
 test('only explicit known grants resolve to local art, never paths from player data',()=>{
@@ -10,6 +10,31 @@ test('only explicit known grants resolve to local art, never paths from player d
   assert.deepEqual(achievement('season_2026-12'),{label:'Season 2026-12',icon:'/passport/badges/season.small.webp',art:'/passport/badges/season.webp'});
   const cards=shareCards({slug:'aster',alias:'Founder',progress:{xp:8000,rank:'immortal',archive:[{id:'2026-12',rank:1,xp:500}]}});
   assert.ok(cards.every(card=>!card.id.startsWith('badge-')));
+});
+
+test('profile rank requires explicit public sharing or a deliberate choice for this image',()=>{
+  const input={slug:'player-name',progress:{rank:'silver',level:4,xp:300,shared:false}};
+  assert.equal(shareCards(input)[0].rank,null);
+  assert.equal(shareCards({...input,includePrivateRank:'yes'})[0].rank,null);
+  assert.equal(shareCards({...input,includePrivateRank:true})[0].rank,'silver');
+  assert.equal(shareCards({...input,progress:{rank:'silver',shared:true}})[0].rank,'silver');
+  assert.equal(shareCards({...input,progress:{rank:'silver',shared:'true'}})[0].rank,null);
+  assert.equal(shareCards(input).find(c=>c.id==='level').rank,'silver');
+});
+
+test('only public handles yield QR matrices with a four-module clear border',async()=>{
+  for(const slug of ['ab','player-name','a'.repeat(32)]){
+    const {size,data}=await profileCode(slug);
+    assert.equal(data.length,size);
+    for (const [i,row] of data.entries()) {
+      assert.equal(row.length,size);
+      assert.ok(row.some(Boolean) || (i<4 || i>=size-4));
+      for(const [j,on] of row.entries()) if(on) assert.ok(Math.min(i,j,size-i-1,size-j-1)>=4);
+    }
+  }
+  for(const unsafe of ['','../x','a?test','https://example.org','a'.repeat(33),null]){
+    await assert.rejects(profileCode(unsafe),/Missing public link/);
+  }
 });
 
 test('invalid handles and incomplete owner data never produce invented ranks',()=>{
