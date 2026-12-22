@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { sanitizeReturnTo } from '@/lib/supabase/redirects.js';
+import { clearPassportReturn, startWithPassportReturn } from '@/lib/supabase/passportReturn.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import AuthUnavailable from './AuthUnavailable.jsx';
 import './accountSurfaces.css';
@@ -49,6 +50,7 @@ export default function SignInPage() {
     }
 
     setIsSubmitting(true);
+    clearPassportReturn();
     const result = await auth.signInWithEmail({ email: email.trim(), password });
     setIsSubmitting(false);
 
@@ -63,7 +65,7 @@ export default function SignInPage() {
   async function handleGoogle() {
     setError('');
     setIsSubmitting(true);
-    const result = await auth.signInWithGoogle();
+    const result = await startWithPassportReturn(returnTo, auth.signInWithGoogle);
     setIsSubmitting(false);
     if (!result.ok) setError(result.error);
   }

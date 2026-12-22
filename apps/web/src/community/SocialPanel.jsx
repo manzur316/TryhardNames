@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bell, ChevronDown, Swords, Users, UserPlus, Shield } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
+import { isCanonicalPublicSlug } from '@/gaming-passport/domain/contracts.js';
 import { PUBLIC_PROVIDER_NAMES } from '@/gaming-passport/data/publicPassportV2.js';
 import { challengeChoices, eventLabels, socialSections, socialError } from './social.js';
 import './social.css';
@@ -194,7 +195,9 @@ export default function SocialPanel({ slug, owner=false }) {
   const { session } = useAuth();
   if (!owner && !slug) return null;
   if (!session?.user?.id) return owner ? null : <div className="social-panel">
-    <Link to="/sign-in">Sign in to explore community features ↗</Link>
+    <Link to={isCanonicalPublicSlug(slug) ? '/sign-in?returnTo=' + encodeURIComponent('/id/' + slug) : '/sign-in'}>
+      Sign in to explore community features ↗
+    </Link>
   </div>;
   return <ConnectedPanel key={session.user.id+'-'+(owner?'owner-':'')+slug} slug={slug} owner={owner}/>;
 }

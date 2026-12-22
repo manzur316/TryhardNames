@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { sanitizeReturnTo } from '@/lib/supabase/redirects.js';
+import { startWithPassportReturn } from '@/lib/supabase/passportReturn.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import AuthUnavailable from './AuthUnavailable.jsx';
 import './accountSurfaces.css';
@@ -51,7 +52,7 @@ export default function SignUpPage() {
     }
 
     setIsSubmitting(true);
-    const result = await auth.signUpWithEmail({ email: email.trim(), password });
+    const result = await startWithPassportReturn(returnTo, () => auth.signUpWithEmail({ email: email.trim(), password }));
     setIsSubmitting(false);
 
     if (!result.ok) {
@@ -71,7 +72,7 @@ export default function SignUpPage() {
     setError('');
     setMessage('');
     setIsSubmitting(true);
-    const result = await auth.signInWithGoogle();
+    const result = await startWithPassportReturn(returnTo, auth.signInWithGoogle);
     setIsSubmitting(false);
     if (!result.ok) setError(result.error);
   }

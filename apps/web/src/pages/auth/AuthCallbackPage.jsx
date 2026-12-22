@@ -1,21 +1,29 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
-import { completeAuthCallback, parseAuthCallbackParams } from '@/lib/supabase/callback.js';
+import { AUTH_CALLBACK_ERROR, completeAuthCallback, parseAuthCallbackParams } from '@/lib/supabase/callback.js';
+import { clearPassportReturn, takePassportReturn } from '@/lib/supabase/passportReturn.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import AuthUnavailable from './AuthUnavailable.jsx';
 
 export default function AuthCallbackPage() {
-  const { isConfigured, getCurrentSession, setCurrentSession } = useAuth();
+  const { isConfigured, isLoading, getCurrentSession, setCurrentSession } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState('');
+  const attempt = useRef(null);
 
   useEffect(() => {
     let isMounted = true;
 
+    if (!isConfigured) {
+      clearPassportReturn();
+      return;
+    }
+    if (isLoading) return;
+
     async function handleCallback() {
-      if (!isConfigured) return;
+      const destination = takePassportReturn();
       const callbackParams = parseAuthCallbackParams(window.location.search, window.location.hash);
       if (callbackParams.shouldCleanUrl) {
         window.history.replaceState({}, document.title, '/auth/callback');
@@ -27,22 +35,27 @@ export default function AuthCallbackPage() {
         callbackParams,
         getCurrentSession,
       });
-      if (!isMounted) return;
+      return { result, destination: callbackParams.code ? destination : '/account' };
+    }
 
+    // Do not exchange the code twice or re-read the cleaned address on rerender.
+    attempt.current ??= handleCallback();
+    attempt.current.then(({ result, destination }) => {
+      if (!isMounted) return;
       if (result.ok) {
         setCurrentSession(result.session);
-        navigate('/account', { replace: true });
+        navigate(destination, { replace: true });
       } else {
         setError(result.error);
       }
-    }
-
-    handleCallback();
+    }, () => {
+      if (isMounted) setError(AUTH_CALLBACK_ERROR);
+    });
 
     return () => {
       isMounted = false;
     };
-  }, [getCurrentSession, isConfigured, navigate, setCurrentSession]);
+  }, [getCurrentSession, isConfigured, isLoading, navigate, setCurrentSession]);
 
   const seo = (
     <SeoHead
@@ -69,7 +82,7 @@ export default function AuthCallbackPage() {
           </Link>
         </>
       ) : (
-        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">Preparing your private account dashboard.</p>
+        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">Preparing your session.</p>
       )}
     </div>
   );

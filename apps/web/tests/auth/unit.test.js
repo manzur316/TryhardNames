@@ -31,6 +31,7 @@ import {
 } from '../../src/lib/supabase/index.js';
 import { buildPublicPassportProjection } from '../../src/gaming-passport/domain/index.js';
 import { getAccountNavigationState } from '../../src/core/routing/accountNavigation.js';
+import { startWithPassportReturn, takePassportReturn } from '../../src/lib/supabase/passportReturn.js';
 
 const DEFAULT_COSMETIC_LOADOUT = {
   themeId: 'theme.clean-dark',
@@ -361,6 +362,63 @@ describe('Safe redirects and public projection', () => {
     assert.equal(sanitizeReturnTo('https://evil.example/account', '/account', 'http://localhost:3000'), '/account');
     assert.equal(sanitizeReturnTo('//evil.example/account'), '/account');
     assert.equal(sanitizeReturnTo('/account?tab=draft'), '/account?tab=draft');
+    assert.equal(sanitizeReturnTo('/leaderboards?board=following'), '/leaderboards?board=following');
+    assert.equal(sanitizeReturnTo('/id/pilot-01'), '/id/pilot-01');
+    for (const path of ['/\\other.test', '/a/..//other.test', 'http://localhost:3000//other.test',
+      '/a/../auth/callback', '/sign-in', '/sign-up', '/\t/other.test']) {
+      assert.equal(sanitizeReturnTo(path), '/account');
+    }
+  });
+
+  it('keeps one short-lived Passport destination, never a provider URL or callback parameter', async t => {
+    const store = new Map();
+    const previous = globalThis.window;
+    globalThis.window = { sessionStorage: {
+      getItem: key => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+      removeItem: key => store.delete(key),
+    } };
+    t.after(() => {
+      if (previous === undefined) delete globalThis.window;
+      else globalThis.window = previous;
+    });
+    const started = async () => ({ ok: true });
+    const now = Date.now();
+    const clock = t.mock.method(Date, 'now', () => now);
+    for (const path of ['/gaming-passport', '/leaderboards?board=following', '/id/pilot-01']) {
+      await startWithPassportReturn(path, started);
+      assert.deepEqual(JSON.parse([...store.values()][0]), { path, time: now });
+      assert.equal(takePassportReturn(), path);
+      assert.equal(takePassportReturn(), '/account');
+    }
+    for (const path of ['/account', '/id/admin', '/id/Pilot', '/id/invalid--slug', '/id/pilot?ref=passport',
+      '/gaming-passport?steamLink=ready', '/id/pilot#fragment', '/auth/callback?code=unused',
+      '/leaderboards?board=following&term=test', 'https://other.test', '//other.test', null]) {
+      await startWithPassportReturn(path, started);
+      assert.equal(store.size, 0);
+    }
+    const draft = '/gaming-passport';
+    await startWithPassportReturn(draft, started);
+    const [key] = store.keys();
+    for (const bad of ['{', null, JSON.stringify({ path: '//other.test', time: now }),
+      JSON.stringify({ path: draft, time: now + 1 }), JSON.stringify({ path: draft, time: 'later' })]) {
+      store.set(key, bad);
+      assert.equal(takePassportReturn(), '/account');
+      assert.equal(store.size, 0);
+    }
+    await startWithPassportReturn(draft, started);
+    clock.mock.mockImplementation(() => now + 15 * 60 * 1000);
+    assert.equal(takePassportReturn(), '/account');
+    await startWithPassportReturn(draft, async () => ({ ok:true, data:{ session:{} } }));
+    assert.equal(store.size, 0);
+    await startWithPassportReturn(draft, async () => ({ ok:false }));
+    assert.equal(store.size, 0);
+    const failed = await startWithPassportReturn(draft, async () => { throw Error('unavailable'); });
+    assert.equal(failed.ok, false);
+    assert.equal(store.size, 0);
+    globalThis.window = { get sessionStorage() { throw Error('unavailable'); } };
+    assert.equal((await startWithPassportReturn(draft, started)).ok, true);
+    assert.equal(takePassportReturn(), '/account');
   });
 
   it('keeps Parent Auth data out of public projection', () => {
