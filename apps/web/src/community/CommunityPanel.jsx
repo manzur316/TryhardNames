@@ -9,7 +9,7 @@ import './community.css';
 
 const ShareStudio = lazy(() => import('./ShareStudio.jsx'));
 
-function OwnerPanel({ passport, onProgress }) {
+function OwnerPanel({ passport, onProgress, lastLevel }) {
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -76,7 +76,7 @@ function OwnerPanel({ passport, onProgress }) {
     {error && <p role="alert">Could not confirm your progress. <button type="button" disabled={busy} onClick={() => act().catch(()=>{})}>Retry</button></p>}
     {!progress && busy && <p role="status">Loading your progress…</p>}
     {progress && <>
-      <ProgressPanel data={progress} owner onAction={busy ? undefined : act}/>
+      <ProgressPanel data={progress} owner lastLevel={lastLevel} onAction={busy ? undefined : act}/>
       <div className="tn-sharing">
         <label><input type="checkbox" disabled={busy || (!progress.shared && (!progress.listed || !published))}
           checked={published && progress.shared === true}

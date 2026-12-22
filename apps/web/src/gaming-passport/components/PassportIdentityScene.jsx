@@ -48,7 +48,9 @@ export default function PassportIdentityScene({
   const highlightCount = richPresentation ? gameHighlights.length + probeHighlights.length : 0;
   const hasHighlights = richPresentation && highlightCount > 0;
   const portrait = <div className="gp-avatar-frame">
-    {hasAvatar ? <img src={avatarSource} alt="" referrerPolicy="no-referrer" onError={() => setBrokenAvatar(avatarSource)} />
+    {hasAvatar ? <img src={avatarSource}
+      srcSet={avatarSource === '/passport/moonlit-avatar.webp' ? '/art/moonlit-portrait.webp 1x, /passport/moonlit-avatar.webp 2x' : undefined}
+      alt="" referrerPolicy="no-referrer" onError={() => setBrokenAvatar(avatarSource)} />
       : alias ? <span aria-hidden="true">{Array.from(alias)[0].toUpperCase()}</span>
         : <UserRound size={48} aria-hidden="true" />}
   </div>;

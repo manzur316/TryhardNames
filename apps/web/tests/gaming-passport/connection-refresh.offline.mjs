@@ -56,6 +56,7 @@ const account = {
 };
 const ranked = { xp: 100, level: 2, rank: 'bronze', title: 'Scout', position: 7, platforms: 1, listed: true, shared: true };
 const privateOnly = { ...ranked, position: null, platforms: 0, listed: false, shared: false };
+const beforeLink = { ...privateOnly, xp: 50, level: 1, rank: 'rookie', title: null };
 const sync = ['passport_progress_action', { p_id: 'draft', p_action: 'sync', p_value: '' }];
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 
@@ -97,7 +98,7 @@ async function exercise(provider, outcome) {
     return route.fulfill({ status: outcome === 'rejected' ? 409 : 200, json: {} });
   });
   await page.goto(origin + '/gaming-passport' + (complete ? '?' + provider + 'Link=ready' : ''));
-  await page.evaluate(data => { window.initial = data; window.calls = []; }, complete ? privateOnly : ranked);
+  await page.evaluate(data => { window.initial = data; window.calls = []; }, complete ? beforeLink : ranked);
   await page.addScriptTag({ content: outputFiles[0].text });
 
   const studio = page.locator('.gp-share');
@@ -110,6 +111,8 @@ async function exercise(provider, outcome) {
   await studio.locator('summary').click();
   if (!complete) await choices.selectOption('position');
   await image.waitFor();
+  const award = page.locator('.pp-notice strong');
+  assert.equal(await award.count(), 0);
   if (!complete) assert.match(await image.getAttribute('alt'), /#7/);
   await consent.check();
   assert.ok(await download.isEnabled());
@@ -139,9 +142,13 @@ async function exercise(provider, outcome) {
     assert.equal(await oldCard.evaluate(el => el.isConnected), false);
     assert.equal(await studio.count(), 0);
     assert.equal(await page.locator('.gp-earned-title').count(), 0);
-    const updated = complete ? { ...privateOnly, xp: 150 } : privateOnly;
+    const updated = complete ? { ...privateOnly, title: null } : privateOnly;
     await page.evaluate(data => window.reply({ data }), updated);
     await page.getByText(updated.xp + ' Passport XP', { exact: true }).waitFor();
+    if (complete) {
+      await award.waitFor();
+      assert.equal(await award.textContent(), 'Level up! Level 2');
+    } else assert.equal(await award.count(), 0);
     await studio.locator('summary').waitFor();
     assert.equal(await studio.evaluate(el => el.open), false);
     await studio.locator('summary').click();

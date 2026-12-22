@@ -126,8 +126,9 @@ function PositionHistory({ data }) {
   </details>;
 }
 
-function Experience({ data, owner, onAction }) {
-  const lastLevel = useRef(data.level);
+function Experience({ data, owner, onAction, lastLevel: ownerLevel }) {
+  const localLevel = useRef(null);
+  const lastLevel = ownerLevel ?? localLevel;
   const [award, setAward] = useState(null);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState('');
@@ -142,9 +143,13 @@ function Experience({ data, owner, onAction }) {
   const disabled = pending || typeof onAction !== 'function';
 
   useEffect(() => {
-    if (owner && data.level > lastLevel.current) setAward(data.level);
+    if (!owner || data.level < 1) return;
+    if (lastLevel.current !== null) {
+      if (data.level <= lastLevel.current) return;
+      setAward(data.level);
+    }
     lastLevel.current = data.level;
-  }, [data.level, owner]);
+  }, [data.level, owner, lastLevel]);
   useEffect(() => {
     if (award === null) return;
     const timer = setTimeout(() => setAward(null), 5000);
@@ -212,7 +217,7 @@ function Experience({ data, owner, onAction }) {
   </section>;
 }
 
-export default function ProgressPanel({ data, owner = false, onAction }) {
+export default function ProgressPanel({ data, owner = false, onAction, lastLevel }) {
   if (!data || (!owner && data.shared !== true) || !ranks.includes(data.rank) || !validNumber(data.level) || !validNumber(data.xp)) return null;
-  return <Experience key={owner ? 'owner' : 'public'} data={data} owner={owner} onAction={onAction}/>;
+  return <Experience key={owner ? 'owner' : 'public'} data={data} owner={owner} onAction={onAction} lastLevel={lastLevel}/>;
 }

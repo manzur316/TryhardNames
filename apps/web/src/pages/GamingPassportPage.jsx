@@ -2,9 +2,21 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { communityEnabled } from '../config/communityRelease.js';
 import SeoHead from '@/seo/SeoHead.jsx';
-import PassportWorkspace from '@/gaming-passport/components/PassportWorkspace.jsx';
+import '@/gaming-passport/intro.css';
 
+const PassportWorkspace = React.lazy(() => import('@/gaming-passport/components/PassportWorkspace.jsx'));
 const CommunityPanel = React.lazy(() => import('@/community/CommunityPanel.jsx'));
+
+function PassportIntro() {
+  return <header className="gp-public-intro" id={import.meta.env.SSR ? 'gp-alias' : undefined}
+    aria-busy={import.meta.env.SSR ? undefined : true}>
+    <h1>Gaming Passport</h1>
+    <p>Bring your games together under one name. Customize your player profile, verify your accounts
+      and share a single link with your squad.</p>
+    {import.meta.env.SSR ? <noscript>Enable JavaScript to open the private editor.</noscript>
+      : <p role="status">Opening your editor…</p>}
+  </header>;
+}
 
 export default function GamingPassportPage() {
   return (
@@ -14,14 +26,19 @@ export default function GamingPassportPage() {
         description="Build a Gaming Passport with Steam, Roblox, osu! and Bungie. Customize your look, choose which verified accounts to show and share your player profile."
         path="/gaming-passport"
       />
-      {import.meta.env.SSR ? <header className="gp-public-intro" id="gp-alias">
-        <h1>Gaming Passport</h1>
-        <p>Bring your games together under one name. Customize your player profile, verify your accounts
-          and share a single link with your squad.</p>
-        <noscript>Enable JavaScript to open the private editor.</noscript>
-      </header> : <PassportWorkspace community={communityEnabled && ((passport, onProgress) => <React.Suspense fallback={null}>
-        <CommunityPanel key={passport.id} owner passport={passport} onProgress={onProgress}/>
-      </React.Suspense>)}/>}
+      <React.Suspense fallback={<PassportIntro/>}>
+        {import.meta.env.SSR ? <PassportIntro/> : <PassportWorkspace community={communityEnabled && ((passport, onProgress, lastLevel) => <React.Suspense fallback={null}>
+          <CommunityPanel key={passport.id} owner passport={passport} onProgress={onProgress} lastLevel={lastLevel}/>
+        </React.Suspense>)}/>}
+        <PassportGuide/>
+      </React.Suspense>
+    </div>
+  );
+}
+
+function PassportGuide() {
+  return (
+    <>
       <details className="gp-policy gp-guide" open={import.meta.env.SSR}>
         <summary>How Gaming Passport works</summary>
         <p>Try an alias, bio and background in a local draft. Sign in to save your Passport to your account
@@ -41,6 +58,6 @@ export default function GamingPassportPage() {
         <p>No custom competitive rating. No ladder calculator. No third-party stats clone. No in-game recommendations. No alternative ranking system. No hidden player data. No selling Riot data. Cosmetic artwork is original and does not confer a rank or verification.</p>
         <p><strong>Riot Games notice.</strong> Riot Games does not sponsor, approve, or operate TryhardNames Gaming Passport. Riot Games and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
       </details>
-    </div>
+    </>
   );
 }

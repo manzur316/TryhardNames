@@ -3,6 +3,8 @@
   --pp-muted: #b8c8dc;
   --pp-light: #80eff8;
   margin: 0 auto;
+  /* Inline-size containment gives this grid item no intrinsic width. */
+  width: 100%;
   max-width: 1440px;
   min-width: 0;
   color: #f1f5fc;

@@ -53,6 +53,10 @@ function OwnerWorkspace({ auth, community }) {
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
   const [progress, setProgress] = useState(null);
+  // The editor remounts on owner change. Keep only a level for this Passport
+  // while a save or a link change invalidates its progress and share preview.
+  const lastLevel = useRef(null);
+  useEffect(() => { lastLevel.current = null; }, [passport?.id]);
   const [connectionRevision, setConnectionRevision] = useState(0);
   function refreshConnections() {
     // A successful provider change can invalidate public rank and sharing.
@@ -286,7 +290,7 @@ function OwnerWorkspace({ auth, community }) {
                 <input id="gp-avatar" ref={avatarRef} type="url" value={form.avatarUrl} maxLength={500} placeholder="https://..." onChange={(event) => edit({ avatarUrl: event.target.value })} aria-invalid={Boolean(validation.errors.avatarUrl)} aria-describedby={validation.errors.avatarUrl ? 'gp-avatar-error' : undefined} />
                 {validation.errors.avatarUrl && <p id="gp-avatar-error" className="gp-field-error">{validation.errors.avatarUrl}</p>}
                 <div className="gp-avatar-options">
-                  <button type="button" className="gp-avatar-option" aria-label="Use Moonlit avatar" title="Use Moonlit avatar" onClick={() => edit({ avatarUrl: '', sceneConfig: { ...form.sceneConfig, themeId: 'theme.obsidian-pulse' } })}><img src="/passport/moonlit-avatar.webp" alt="" width="48" height="48" /><span>Moonlit</span></button>
+                  <button type="button" className="gp-avatar-option" aria-label="Use Moonlit avatar" title="Use Moonlit avatar" onClick={() => edit({ avatarUrl: '', sceneConfig: { ...form.sceneConfig, themeId: 'theme.obsidian-pulse' } })}><img src="/art/moonlit-portrait.webp" alt="" width="48" height="48" /><span>Moonlit</span></button>
                   <button type="button" className="gp-avatar-option" onClick={() => edit({ avatarUrl: '', sceneConfig: { ...form.sceneConfig, themeId: 'theme.clean-dark' } })}><UserRound size={26} /><span>Initials</span></button>
                 </div>
                 {ownerId && (localDraft.form.alias || localDraft.form.bioShort) && <button type="button" className="gp-text-button" onClick={() => edit(localDraft.form)}>Use my local draft <ArrowRight size={14} /></button>}
@@ -340,7 +344,7 @@ function OwnerWorkspace({ auth, community }) {
       </div>
       </div>
       {mode === 'edit' && ownerId && passport && <React.Fragment key={connectionRevision}>
-        {typeof community === 'function' ? community(passport, setProgress) : community}
+        {typeof community === 'function' ? community(passport, setProgress, lastLevel) : community}
       </React.Fragment>}
     </div>
   );

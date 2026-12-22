@@ -13,10 +13,12 @@ try {
   const page = await browser.newPage({serviceWorkers:'block',reducedMotion:'reduce',offline:true});
   page.setDefaultTimeout(5500);
   const errors = [];
+  const assets = [];
   page.on('pageerror',e=>errors.push(e.message.slice(0,100)));
   await page.route('**/*', route => {
     const r=route.request(), url=new URL(r.url());
     if (r.method() !== 'GET' || url.origin !== origin) return route.abort();
+    assets.push(url.pathname);
     const path=resolve(dist,url.pathname === '/' ? 'index.html' : url.pathname.slice(1));
     if (!path.startsWith(dist+sep)) return route.abort();
     return route.fulfill({path}).catch(()=>route.abort());
@@ -97,8 +99,11 @@ try {
   await page.keyboard.press('Tab');
   assert.ok(await cta.evaluate(a=>a===document.activeElement));
   assert.equal(await cta.evaluate(a=>getComputedStyle(a).outlineStyle),'solid');
+  const editorChunks = () => assets.filter(path=>/^\/assets\/PassportWorkspace-.*\.js$/.test(path));
+  assert.deepEqual(editorChunks(), [], 'The generator should not load the private editor');
   await page.keyboard.press('Enter');
   await page.locator('.gp-alias-offer').waitFor();
+  assert.equal(editorChunks().length,1);
   assert.equal(new URL(page.url()).pathname,'/gaming-passport');
   assert.equal(new URL(page.url()).search,'');
   assert.equal(await page.locator('.gp-alias-offer bdi').textContent(),name);
@@ -118,6 +123,13 @@ try {
   await cta.click();
   await page.getByRole('button',{name:'Use this alias'}).click();
   assert.equal(await alias.inputValue(),next);
+  assert.equal(editorChunks().length,1, 'Reuse the editor when returning');
+  await page.getByRole('button',{name:'Use Moonlit avatar'}).click();
+  const portrait=page.locator('.gp-avatar-frame img').first();
+  await portrait.evaluate(img => img.decode());
+  assert.equal(await portrait.evaluate(img => new URL(img.currentSrc).pathname),'/art/moonlit-portrait.webp');
+  assert.equal(await portrait.getAttribute('src'),'/passport/moonlit-avatar.webp');
+  assert.ok(!assets.includes('/passport/moonlit-avatar.webp'), 'DPR 1 only needs the small portrait');
   assert.deepEqual(errors,[]);
   console.log('PASS · home and Passport · '+sizes.length+' widths, both themes, generator, keyboard, dismiss and accept');
 } finally { await browser.close(); }
