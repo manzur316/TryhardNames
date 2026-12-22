@@ -12,10 +12,11 @@ const dir = join(root, 'docs/design/library');
 const output = join(dir, 'index.html');
 const names = new Map([...AVATAR_FRAME_OPTIONS, ...PROFILE_BACKGROUND_OPTIONS]
   .filter(entry => entry.src).map(entry => [entry.src, entry]));
-const paths = execFileSync('git', ['ls-files', '-z', '--', 'apps/web/public/passport/', 'apps/web/public/gaming-passport/'],
+const paths = execFileSync('git', ['ls-files', '-z', '--', 'apps/web/public/passport/', 'apps/web/public/gaming-passport/', 'apps/web/public/art/'],
   { cwd: root, encoding: 'utf8' }).split('\0').filter(path => /\.(png|webp|avif|gif|jpe?g)$/i.test(path)).sort();
 
 function category(src) {
+  if (src.startsWith('/art/')) return 'Inicio';
   if (src.includes('.thumb.')) return 'Miniaturas';
   if (/frames?[-./]/.test(src)) return 'Marcos';
   if (/game-badges|osu-logo/.test(src)) return 'Juegos';

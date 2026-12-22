@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="920" viewBox="0 0 1600 920" preserveAspectRatio="none" fill="none">
+  <defs>
+    <linearGradient id="beam">
+      <stop stop-color="#00C4DC" stop-opacity="0"/>
+      <stop offset=".42" stop-color="#00F5FF" stop-opacity=".24"/>
+      <stop offset=".62" stop-color="#59FFFF"/>
+      <stop offset=".76" stop-color="#00BBC9" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#0C9CAB" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="a" cx=".48" cy=".5" r=".49">
+      <stop stop-color="#00E4EA" stop-opacity=".72"/><stop offset=".42" stop-color="#00D4D9" stop-opacity=".26"/><stop offset="1" stop-color="#00CAD6" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" width="200%" y="-70%" height="240%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="soft" x="-50%" width="200%" y="-70%" height="240%"><feGaussianBlur stdDeviation="32"/></filter>
+    <path id="start" d="M-130 350Q 38 21 324 -65"/>
+    <path id="end" d="M1132 970C1238 850 1550 847 1680 679"/>
+  </defs>
+  <ellipse rx="363" ry="89" fill="url(#a)" transform="translate(103 19) rotate(-40)"/>
+  <ellipse rx="470" ry="177" fill="url(#a)" opacity=".38" transform="translate(66 12) rotate(-40)"/>
+  <use href="#start" stroke="url(#beam)" stroke-width="21" filter="url(#glow)" opacity=".7"/>
+  <use href="#start" stroke="url(#beam)" stroke-width="2" opacity=".44"/>
+  <ellipse rx="490" ry="138" fill="url(#a)" transform="translate(1510 819) rotate(-23)" opacity=".61"/>
+  <path d="M1132 970C1238 850 1550 847 1680 679L1700 1000H1110Z" fill="#000917" opacity=".63"/>
+  <use href="#end" stroke="url(#beam)" filter="url(#soft)" stroke-width="49" opacity=".56"/>
+  <use href="#end" stroke="url(#beam)" filter="url(#glow)" stroke-width="7" opacity=".68"/>
+  <use href="#end" stroke="url(#beam)" stroke-width="1.7" opacity=".6"/>
+</svg>

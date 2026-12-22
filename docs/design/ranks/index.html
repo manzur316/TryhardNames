@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TryhardNames · Rangos de Passport</title>
+<style>
+*{box-sizing:border-box}
+body{background:#090d19;color:#eef1ff;max-width:1340px;margin:auto;padding:3vw;font:16px/1.5 system-ui;color-scheme:dark}
+strong,a{color:#70f6df}
+strong{font:700 13px monospace;letter-spacing:.14em}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.05em;margin:.2em 0}
+p,small{color:#bec7e3}
+header{margin-bottom:20px}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+label{display:flex;gap:6px;align-items:center;min-height:44px}
+select{font:inherit;color:inherit;padding:8px;border-radius:8px}
+a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #70f6df;outline-offset:3px}
+main{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr))}
+article{background:#151b2d;overflow:hidden;border:1px solid #25304c;border-radius:12px}
+figure{margin:0;display:grid;place-items:center;min-height:216px;padding:12px;background:#0a0f20}
+main[data-bg="blanco"] figure{background:#fff}
+main[data-bg="negro"] figure{background:#000}
+main[data-bg="paisaje"] figure{background:center / cover url('../../../apps/web/public/passport/backgrounds/astral-nexus.thumb.webp')}
+main.mask img{filter:brightness(0) invert(1)}
+main.mask[data-bg="blanco"] img{filter:brightness(0)}
+section{padding:10px 16px 16px}
+h2{font-size:18px;margin:0}
+h2 span{font-size:12px;color:#9389ed;vertical-align:2px;margin-right:8px}
+small{display:block;font-size:13px;margin:4px 0}
+section a{font-size:13px;margin-right:12px}
+</style>
+<header>
+<strong>TRYHARDNAMES / GAMING PASSPORT</strong>
+<h1>Diez rangos de Passport</h1>
+<p>Serie original a partir del <a href="../concepts/diamond.png">estudio Diamond</a>. Cambia el fondo y el tamaño para comparar contornos. Las tres escalas menores usan la versión compacta.</p>
+<nav aria-label="Controles de comparación">
+<label>Escala <select id="size"></select></label>
+<label>Fondo <select id="surface"><option value="default">Passport</option><option value="blanco">Blanco</option><option value="negro">Negro</option><option value="paisaje">Paisaje</option></select></label>
+<label><input type="checkbox" id="mask">Solo siluetas</label>
+<output aria-live="polite"></output>
+</nav>
+</header>
+<main></main>
+<script src="inventory.js"></script>
+<script>
+const main=document.querySelector('main');
+const size=document.querySelector('#size');
+const surface=document.querySelector('#surface');
+const mask=document.querySelector('#mask');
+const base='../../../apps/web/public/passport/ranks/';
+for (const side of ranks.sizes) size.add(new Option(side+' px',side));
+size.value='160';
+const images=ranks.summary.map(({id},i)=>{
+  const card=document.createElement('article');
+  const label=id[0].toUpperCase()+id.slice(1);
+  card.innerHTML='<figure><img alt=""></figure><section><h2><span>'+String(i+1).padStart(2,'0')+'</span>'+label+'</h2><small></small><a href="source/'+id+'.png">Original</a><a href="'+base+id+'.small.webp">96 px</a><a href="'+base+id+'.webp">384 px</a></section>';
+  main.append(card);
+  return card.querySelector('img');
+});
+function render(){
+  main.dataset.bg=surface.value;
+  main.classList.toggle('mask',mask.checked);
+  const side=Number(size.value);
+  const small=side<=48;
+  let total=0;
+  images.forEach((img,i)=>{
+    const item=ranks.summary[i];
+    const bytes=small?item.small:item.full;
+    total+=bytes;
+    img.width=img.height=side;
+    img.src=base+item.id+(small?'.small.webp':'.webp');
+    img.closest('article').querySelector('small').textContent=(small?'Compacta':'Detallada')+' · '+(bytes/1024).toFixed(1)+' KiB';
+  });
+  document.querySelector('output').textContent='10 WebP · '+(total/1024).toFixed(1)+' KiB';
+}
+document.querySelector('nav').addEventListener('input',render);
+render();
+</script>
+</html>
