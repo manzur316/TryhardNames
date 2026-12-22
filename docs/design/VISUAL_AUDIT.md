@@ -25,6 +25,17 @@ Los seis jugadores son ficticios. La respuesta local simulada de `discover_playe
 | Media | En el directorio, las seis fichas tienen la misma insignia circular de una letra y todos los proveedores aparecen como texto pequeño. Falta continuidad con el arte del Passport. | Diseñar un emblema de respaldo diferenciado y usar solo imágenes autorizadas por la proyección pública. Verificar el estado sin avatar y los nombres largos. Mantener alias, identificador y plataformas en texto seleccionable. |
 | Media | En la clasificación, los puestos 1 y 3 usan el mismo dorado y las filas difieren poco. | Diseñar distintivos de puesto con número legible y silueta diferenciada. Dar el mismo tratamiento a los dos primeros empatados. Evitar que la decoración sugiera habilidad competitiva o un rango oficial del proveedor. |
 
-## Siguiente revisión
+## Controles definidos en la auditoría inicial
 
 Repetir las nueve vistas con el mismo conjunto de jugadores y comparar posición de la primera acción, filas completas, recortes, densidad y legibilidad. Añadir pruebas con tema claro, zoom al 200 %, movimiento reducido, navegación por teclado, nombres extensos, imágenes ausentes, lista vacía, límite de consultas y error de red. Revisar por separado el propietario autenticado, el perfil público y el modo privado. Estas capturas no validan publicación, permisos, dispositivos físicos ni producción.
+
+## Revisión del directorio y el editor
+
+La [revisión del editor y del perfil](passport-review/README.md) y la [revisión del directorio y de la clasificación](discovery-review/README.md) recogen la comparación posterior con las capturas base. El 22 de diciembre se añadieron cuatro comprobaciones en Chrome sin conexión. Se usaron datos ficticios en memoria a 320, 390, 768 y 1440 px. Las siguientes imágenes de 390 px muestran los componentes aislados.
+
+- [Retirada del perfil](passport-entry-review/confirm-390.png). La confirmación explica qué datos se eliminan y cuáles se conservan. El foco inicial está en Keep public. Escape permite volver sin realizar la baja.
+- [Retrato y marco automático](passport-entry-review/portrait-390.png). La misma elección Moonlit aparece en el directorio aunque el propietario no haya especificado otra imagen. Un avatar autorizado tiene prioridad.
+- [Segunda página](passport-entry-review/page-390.png) y [empate al filtrar](passport-entry-review/tie-390.png). La posición personal permanece disponible y se puede comparar incluso con un único resultado ajeno. La selección desaparece al retirar la participación.
+- En una búsqueda con un único resultado, un puesto fuera del podio se veía dorado. Ahora usa cian y un borde redondeado. Los tres primeros conservan el número, un emblema diferente y el color de cada metal. Se revisaron [oro](passport-entry-review/podium-1-390.png), [plata](passport-entry-review/podium-2-390.png) y [bronce](passport-entry-review/podium-3-390.png).
+
+Para reproducir las pruebas, usar `withdrawal.offline.mjs`, `discovery-compare.offline.mjs` y `connection-refresh.offline.mjs` de `apps/web/tests/gaming-passport` con la URL del módulo playwright-core. Los dos primeros admiten un directorio nuevo de capturas como segundo argumento. Las pruebas de conexión usan Chrome aislado y respuestas en memoria para Steam, osu!, Roblox y Bungie. No acreditan una baja real, una revocación OAuth o la presencia de un segundo participante en producción.
