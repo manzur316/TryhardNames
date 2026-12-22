@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Users } from 'lucide-react';
 import { communityEnabled } from '../../config/communityRelease.js';
+import { allowsMeasurement, recordEvent } from '../../community/metrics.js';
+import { observeEntry } from '../../community/passportEntry.js';
 import './passportSpotlight.css';
 
 const platforms = ['steam', 'roblox', 'osu', 'bungie'];
@@ -25,17 +27,33 @@ function PassportExample({ name }) {
 }
 
 export default function PassportSpotlight({ name }) {
+  const actions = useRef(null);
+  const measured = useRef(false);
+  const seen = useCallback(() => {
+    if (measured.current) return;
+    measured.current = true;
+    recordEvent('home_passport_seen');
+  }, []);
+  useEffect(() => {
+    if (allowsMeasurement()) return observeEntry(actions.current, seen);
+  }, [seen]);
+
+  function activate(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    seen();
+    if (event.currentTarget.pathname === '/players') recordEvent('home_players_open');
+  }
   return <section className="tn-pass-spot" aria-labelledby="tn-pass-heading">
     <div className="tn-pass-copy">
       <h2 id="tn-pass-heading">Gaming <span>Passport</span></h2>
       <p>Link your games, earn badges and share one player profile.</p>
     </div>
     <PassportExample name={name}/>
-    <div className="tn-pass-actions">
-      <Link to="/gaming-passport" state={{ suggestedAlias: name }} className="tn-pass-open">
+    <div className="tn-pass-actions" ref={actions}>
+      <Link to="/gaming-passport" state={{ suggestedAlias: name, passportEntry: 'home' }} onClick={activate} className="tn-pass-open">
         Open Passport <ArrowRight aria-hidden="true"/>
       </Link>
-      {communityEnabled && <Link to="/players" className="tn-pass-browse">
+      {communityEnabled && <Link to="/players" className="tn-pass-browse" onClick={activate}>
         <Users aria-hidden="true"/>Discover players
       </Link>}
     </div>

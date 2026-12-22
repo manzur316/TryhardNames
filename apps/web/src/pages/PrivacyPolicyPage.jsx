@@ -3,7 +3,7 @@ import React from 'react';
 import SeoHead from '@/seo/SeoHead.jsx';
 
 const PrivacyPolicyPage = () => {
-  const lastUpdated = 'October 14, 2026';
+  const lastUpdated = 'December 22, 2026';
 
   return (
     <>
@@ -60,6 +60,15 @@ const PrivacyPolicyPage = () => {
               <li>We do not sell Riot data, use hidden player data, or put Riot data behind a paywall.</li>
               <li>Unlink/revoke for future providers is planned before their launch.</li>
             </ul>
+            <h3 className="text-xl font-bold text-dark-50 mt-6 mb-3">Discovery and sharing</h3>
+            <p className="text-dark-300 leading-relaxed mb-4">
+              Publishing creates a link anyone can open. In Public profile, you can separately choose
+              to appear in Players and the verified platforms leaderboard, and to allow search engines
+              to index your profile. Directory pages can appear in search results with your alias.
+              Indexing adds eligible links to our sitemap and enables personalized link previews.
+              External services may keep earlier copies. Public XP and social participation have their own controls.
+              Making your Passport private disables the public link and resets both discovery choices.
+            </p>
             <h3 className="text-xl font-bold text-dark-50 mt-6 mb-3">Roblox account linking</h3>
             <p className="text-dark-300 leading-relaxed mb-4">
               When Roblox linking is available, you can authorize Roblox with the
@@ -184,6 +193,13 @@ const PrivacyPolicyPage = () => {
 
           <section>
             <h2 className="text-2xl font-bold text-dark-50 mb-4">7. Analytics</h2>
+            <p className="text-dark-300 leading-relaxed mb-4">
+              Our Gaming Passport counters record daily totals by action, including views of the homepage
+              banner, opens from the banner or navigation, visits to public profiles and use of a suggested
+              alias. The counters contain no names, search terms or account IDs. A shared link can set
+              a timestamp in this tab to count a signed-in editor opening within 30 minutes.
+              These optional counters respect Do Not Track and Global Privacy Control in supported browsers.
+            </p>
             <p className="text-dark-300 leading-relaxed">
               We use analytics tools (such as Google Analytics) to understand aggregated usage. These tools may collect device and usage information as described by their providers.
               We configure analytics to prioritize privacy where possible (for example IP anonymization where available).

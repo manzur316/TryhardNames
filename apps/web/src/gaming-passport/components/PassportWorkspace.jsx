@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Download, Eye, Gamepad2, LockKeyhole, Palette, Pencil, RotateCcw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
+import { recordEvent } from '@/community/metrics.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { exportNodeToPng, downloadDataUrl } from '@/utils/imageExport.js';
 import { getOrCreatePrivateDraft, mapPassportToPresentationForm, updatePassportPresentation, validatePresentationInput } from '../data/passportRepository.js';
@@ -47,6 +48,8 @@ function OwnerWorkspace({ auth, community }) {
   const { pathname, hash, search, state } = useLocation();
   const navigate = useNavigate();
   const [suggested, setSuggested] = useState('');
+  const consumedEntry = useRef(null);
+  const homeSuggestion = useRef(false);
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -99,8 +102,13 @@ function OwnerWorkspace({ auth, community }) {
   // Consume the suggestion once in the current owner's workspace. A reload,
   // sign-out or account change must not offer the previous player's choice.
   useEffect(() => {
-    if (auth.isLoading || search || (hash && hash !== '#gp-alias') || state?.suggestedAlias === undefined) return;
-    const { suggestedAlias, ...rest } = state;
+    if (auth.isLoading || search || (hash && hash !== '#gp-alias') || !state || consumedEntry.current === state) return;
+    const { suggestedAlias, passportEntry, ...rest } = state;
+    if (suggestedAlias === undefined && !passportEntry) return;
+    consumedEntry.current = state;
+    homeSuggestion.current = !hash && passportEntry === 'home';
+    if (homeSuggestion.current) recordEvent('home_passport_open');
+    if (!hash && passportEntry === 'nav') recordEvent('nav_passport_open');
     const alias = typeof suggestedAlias === 'string' ? suggestedAlias.trim() : '';
     setSuggested(alias.length <= 64 && !/[\p{Cc}\p{Cs}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(alias) ? alias : '');
     navigate({ pathname, hash }, { replace: true, state: rest });
@@ -208,6 +216,8 @@ function OwnerWorkspace({ auth, community }) {
       <p>Suggested alias<bdi>{suggested}</bdi></p>
       <button type="button" className="gp-button gp-primary" onClick={() => {
         edit({ alias: suggested });
+        if (homeSuggestion.current) recordEvent('home_alias_used');
+        homeSuggestion.current = false;
         setSuggested('');
         editIdentity(aliasRef);
       }}>Use this alias</button>

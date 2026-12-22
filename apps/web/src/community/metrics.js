@@ -1,9 +1,16 @@
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
+import { communityEnabled } from '../config/communityRelease.js';
 
-const events = new Set(['visit','referral','directory_visit','editor_open','copy','download','share','empty_search']);
+const events = new Set([
+  'visit','referral','directory_visit','editor_open','copy','download','share','empty_search',
+  'home_passport_seen','home_passport_open','home_alias_used','home_players_open','nav_passport_open',
+]);
 const marker = 'tn-passport-referral';
+export function allowsMeasurement() {
+  return communityEnabled && typeof window !== 'undefined' && navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl;
+}
 export async function recordEvent(event) {
-  if (!events.has(event) || typeof window === 'undefined' || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
+  if (!events.has(event) || !allowsMeasurement()) return;
   try {
     if (event === 'referral') sessionStorage.setItem(marker, String(Date.now()));
     if (event === 'editor_open') {

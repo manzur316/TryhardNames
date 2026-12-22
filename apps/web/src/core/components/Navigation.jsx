@@ -46,7 +46,8 @@ export const Navigation = () => {
           <NavLink to="/" end>Generator</NavLink>
           <NavLink to="/nickname-symbols">Symbols</NavLink>
           <NavLink to="/stylish-text-generator">Stylish Text</NavLink>
-          <NavLink to="/gaming-passport" className="tn-passport-tab" aria-label="Gaming Passport">
+          <NavLink to="/gaming-passport" className="tn-passport-tab" aria-label="Gaming Passport"
+            state={location.pathname === '/gaming-passport' ? undefined : { passportEntry: 'nav' }}>
             <Contact aria-hidden="true"/><span>Gaming&nbsp;</span>Passport
           </NavLink>
         </nav>
