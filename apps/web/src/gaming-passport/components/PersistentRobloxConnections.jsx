@@ -12,7 +12,7 @@ const MESSAGES = {
   invalid_attempt: 'This connection expired or belongs to another session. Start again.',
   private_passport_required: 'Roblox testing currently requires a private Passport.',
 };
-export default function PersistentRobloxConnections({ ownerId, onHighlightsChange, onAvailabilityChange }) {
+export default function PersistentRobloxConnections({ ownerId, onConnectionChange, onHighlightsChange, onAvailabilityChange }) {
   const [params, setParams] = useSearchParams();
   const [available, setAvailable] = useState(false);
   const [accounts, setAccounts] = useState([]);
@@ -74,6 +74,8 @@ export default function PersistentRobloxConnections({ ownerId, onHighlightsChang
       const result = await requestRobloxLink(action, ownerId, accountId);
       if (!mounted.current || id !== revision.current) return;
       if (action === 'connect') { window.location.assign(robloxAuthorizationUrl(result.authorizationUrl)); return; }
+      if (action === 'complete' || action === 'unlink') onConnectionChange?.();
+      if (action === 'unlink') setAccounts(current => current.filter(account => account.id !== accountId));
       clearResult();
       setConfirmId(null);
       const status = await requestRobloxLink('status', ownerId);

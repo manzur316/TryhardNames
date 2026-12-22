@@ -8,7 +8,7 @@ import PrivateOsuAccountCard from './PrivateOsuAccountCard.jsx';
 import { OSU_LINK_BASE, osuAuthorizationUrl, requestOsuLink } from '../data/osuLinking.js';
 import './privateOsuProbe.css';
 
-export default function SavedOsuConnections({ ownerId, passportId, onHighlightsChange }) {
+export default function SavedOsuConnections({ ownerId, passportId, onConnectionChange, onHighlightsChange }) {
   const [connections, setConnections] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -52,6 +52,7 @@ export default function SavedOsuConnections({ ownerId, passportId, onHighlightsC
         window.location.assign(osuAuthorizationUrl(result.authorizationUrl));
         return;
       }
+      if (action === 'complete' || action === 'unlink') onConnectionChange?.();
       clearCallback();
       if (action === 'unlink') {
         setConnections((current) => current.filter((profile) => profile.id !== accountId));

@@ -53,6 +53,13 @@ function OwnerWorkspace({ auth, community }) {
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
   const [progress, setProgress] = useState(null);
+  const [connectionRevision, setConnectionRevision] = useState(0);
+  function refreshConnections() {
+    // A successful provider change can invalidate public rank and sharing.
+    // Discard old previews even if the subsequent status request fails.
+    setProgress(null);
+    setConnectionRevision(version => version + 1);
+  }
   const [gameHighlights, setGameHighlights] = useState([]);
   const [robloxHighlight, setRobloxHighlight] = useState(null);
   const [linkedRobloxHighlights, setLinkedRobloxHighlights] = useState([]);
@@ -316,10 +323,10 @@ function OwnerWorkspace({ auth, community }) {
               </button>;
             })}</div>
           </section>}
-          {ownerId && passport && !showOsuPersistence && !showOsuProbe && <SavedOsuConnections key={passport.id} ownerId={ownerId} passportId={passport.id} onHighlightsChange={setGameHighlights} />}
-          {ownerId && passport && !showRobloxProbe && <PersistentRobloxConnections ownerId={ownerId} onHighlightsChange={setLinkedRobloxHighlights} onAvailabilityChange={setRobloxAvailable} />}
-          {ownerId && passport && showSteamLinking && <PersistentSteamConnections ownerId={ownerId} onHighlightsChange={setLinkedSteamHighlights} onAvailabilityChange={setSteamAvailable} onBeforeConnect={() => !dirty || window.confirm('Leave with unsaved Passport changes?')} />}
-          {ownerId && passport && <PersistentBungieConnections ownerId={ownerId} onHighlightsChange={setLinkedBungieHighlights} onAvailabilityChange={setBungieAvailable} onBeforeConnect={() => !dirty || window.confirm('Leave with unsaved Passport changes?')} />}
+          {ownerId && passport && !showOsuPersistence && !showOsuProbe && <SavedOsuConnections onConnectionChange={refreshConnections} key={passport.id} ownerId={ownerId} passportId={passport.id} onHighlightsChange={setGameHighlights} />}
+          {ownerId && passport && !showRobloxProbe && <PersistentRobloxConnections onConnectionChange={refreshConnections} ownerId={ownerId} onHighlightsChange={setLinkedRobloxHighlights} onAvailabilityChange={setRobloxAvailable} />}
+          {ownerId && passport && showSteamLinking && <PersistentSteamConnections onConnectionChange={refreshConnections} ownerId={ownerId} onHighlightsChange={setLinkedSteamHighlights} onAvailabilityChange={setSteamAvailable} onBeforeConnect={() => !dirty || window.confirm('Leave with unsaved Passport changes?')} />}
+          {ownerId && passport && <PersistentBungieConnections onConnectionChange={refreshConnections} ownerId={ownerId} onHighlightsChange={setLinkedBungieHighlights} onAvailabilityChange={setBungieAvailable} onBeforeConnect={() => !dirty || window.confirm('Leave with unsaved Passport changes?')} />}
           {showRobloxProbe && PrivateRobloxProbe && <Suspense fallback={<p role="status">Loading private Roblox test...</p>}><PrivateRobloxProbe onHighlightChange={setRobloxHighlight} /></Suspense>}
           {showOsuPersistence && PersistentOsuConnections ? <Suspense fallback={<p role="status">Loading private osu! accounts...</p>}><PersistentOsuConnections auth={auth} passportReady={Boolean(passport)} onHighlightsChange={setGameHighlights} /></Suspense>
             : showOsuProbe && PrivateOsuProbe ? <Suspense fallback={<p role="status">Loading private osu! test...</p>}><PrivateOsuProbe /></Suspense> : showRobloxProbe || robloxAvailable || steamAvailable || bungieAvailable || gameHighlights.length ? null : <section className="gp-owner-connections">
@@ -332,7 +339,9 @@ function OwnerWorkspace({ auth, community }) {
         </div>
       </div>
       </div>
-      {mode === 'edit' && ownerId && passport && (typeof community === 'function' ? community(passport, setProgress) : community)}
+      {mode === 'edit' && ownerId && passport && <React.Fragment key={connectionRevision}>
+        {typeof community === 'function' ? community(passport, setProgress) : community}
+      </React.Fragment>}
     </div>
   );
 }

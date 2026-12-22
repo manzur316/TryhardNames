@@ -53,7 +53,12 @@ function OwnerPanel({ passport, onProgress }) {
 
   useEffect(() => {
     const requests = revision;
-    const sync = () => { act().catch(() => {}); };
+    const sync = () => {
+      // The previous public position and its share preview may no longer apply.
+      setProgress(null);
+      onProgress(null);
+      act().catch(() => {});
+    };
     sync();
     // act handles failures via the existing Retry alert. Never auto-check in.
     const stopWatching = watchProgressDay(() => {
@@ -65,7 +70,7 @@ function OwnerPanel({ passport, onProgress }) {
       requests.current++;
       window.removeEventListener('passport-discovery-saved',sync);
     };
-  }, [act,updatedAt,published]);
+  }, [act,updatedAt,published,onProgress]);
 
   return <div className="tn-community">
     {error && <p role="alert">Could not confirm your progress. <button type="button" disabled={busy} onClick={() => act().catch(()=>{})}>Retry</button></p>}

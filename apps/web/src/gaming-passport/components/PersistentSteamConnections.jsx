@@ -19,7 +19,7 @@ function SteamImage({ src, className }) {
   return src && failed !== src ? <img className={className} src={src} alt="" width="48" height="48"
     referrerPolicy="no-referrer" onError={() => setFailed(src)} /> : <Gamepad2 className={className} aria-hidden="true" />;
 }
-export default function PersistentSteamConnections({ ownerId, onHighlightsChange, onBeforeConnect, onAvailabilityChange }) {
+export default function PersistentSteamConnections({ ownerId, onConnectionChange, onHighlightsChange, onBeforeConnect, onAvailabilityChange }) {
   const [params, setParams] = useSearchParams();
   const [available, setAvailable] = useState(false);
   const [accounts, setAccounts] = useState([]);
@@ -75,6 +75,7 @@ export default function PersistentSteamConnections({ ownerId, onHighlightsChange
       const result = await requestSteamLink(action, ownerId, accountId);
       if (!mounted.current || id !== revision.current) return;
       if (action === 'connect') { window.location.assign(steamAuthorizationUrl(result.authorizationUrl)); return; }
+      if (action === 'complete' || action === 'unlink') onConnectionChange?.();
       clearResult(); setConfirmId(null);
       if (action === 'unlink') setAccounts((current) => current.filter((account) => account.id !== accountId));
       const status = await requestSteamLink('status', ownerId);
