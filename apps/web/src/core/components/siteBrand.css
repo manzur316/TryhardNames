@@ -1,0 +1,27 @@
+.tn-brand .tn-wordmark {
+  width: clamp(204px, 19.5vw, 276px);
+  max-width: 100%;
+  height: auto;
+  color: #006479;
+  --tn-ink: #151d43;
+  --tn-violet: #7344df;
+}
+
+/* Both navigation surfaces retain their midnight background in light mode. */
+:is(.dark, .tn-header, .tn-footer) .tn-brand .tn-wordmark {
+  color: var(--tn-accent, #00edf5);
+  --tn-ink: #fff;
+  --tn-violet: #9053ff;
+}
+
+.tn-wordmark .tn-tryhard { fill: var(--tn-ink); }
+.tn-wordmark .tn-bolt { fill: var(--tn-violet); }
+.tn-brand:focus-visible { outline-offset: 3px; }
+
+@media (max-width: 799px) {
+  .tn-brand .tn-wordmark { width: min(50vw, 210px); }
+}
+
+@media (forced-colors: active) {
+  .tn-brand .tn-wordmark, .tn-wordmark path { fill: LinkText; }
+}
