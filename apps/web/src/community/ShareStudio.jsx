@@ -7,7 +7,9 @@ import './shareStudio.css';
 export default function ShareStudio(props) {
   const [open,setOpen]=useState(false);
   if (!shareTarget(props.slug)) return null;
-  return <details className="gp-share" onToggle={e=>setOpen(e.currentTarget.open)}>
+  // Retain the selection and native share outcome across focus changes. Never
+  // expose or send the previous image during a permission check.
+  return <details className="gp-share" style={props.checking ? { display:'none' } : undefined} onToggle={e=>setOpen(e.currentTarget.open)}>
     <summary><Picture size={19}/> Share studio <ChevronDown size={18}/></summary>
     {open && <Composer key={JSON.stringify([props.slug,props.progress?.shared,props.progress?.rank])} {...props}/>}
   </details>;
@@ -45,11 +47,11 @@ function Composer(props) {
         Include my private rank on this image
       </label>}
     </div>
-    <Preview key={key} card={card} format={format} withCode={withCode} onShare={props.onShare}/>
+    <Preview key={key} card={card} format={format} withCode={withCode} checking={props.checking} onShare={props.onShare}/>
   </div>;
 }
 
-function Preview({ card,format,withCode,onShare }) {
+function Preview({ card,format,withCode,checking,onShare }) {
   const id=useId();
   const [allowed,confirm]=useState(false);
   const [image,setImage]=useState(null);
@@ -74,7 +76,7 @@ function Preview({ card,format,withCode,onShare }) {
   },[source,format,withCode,retry]);
 
   async function send(kind){
-    if (!allowed || !image || busy) return;
+    if (checking || !allowed || !image || busy) return;
     setBusy(true);
     setMessage('');
     try{
@@ -101,7 +103,7 @@ function Preview({ card,format,withCode,onShare }) {
   }
 
   const description=[source.title,source.hero,source.identity,'@'+source.slug,source.detail,source.rank,withCode && 'QR code to '+url].filter(Boolean);
-  const disabled=!allowed || !image || busy;
+  const disabled=checking || !allowed || !image || busy;
   return <>
     <div className="gp-share-preview">
       {image ? <img src={image.href} width={w} height={h} alt={[...new Set(description)].join(' · ')}/>

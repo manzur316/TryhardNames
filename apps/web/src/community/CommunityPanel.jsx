@@ -5,6 +5,7 @@ import ProgressPanel from './ProgressPanel.jsx';
 import SocialPanel from './SocialPanel.jsx';
 import { recordEvent } from './metrics.js';
 import { watchProgressDay } from './progressDay.js';
+import { readSharingVisibility, watchSharingReturn } from './sharingVisibility.js';
 import './community.css';
 
 const ShareStudio = lazy(() => import('./ShareStudio.jsx'));
@@ -13,10 +14,43 @@ function OwnerPanel({ passport, onProgress, lastLevel }) {
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [review, setReview] = useState(null);
   const revision = useRef(0);
   const pending = useRef(false);
   const published = passport.status === 'published' && Boolean(passport.slug);
   const { id, updatedAt } = passport;
+  const checking = published && review !== null;
+  useEffect(() => {
+    onProgress(checking ? null : progress);
+  }, [checking, progress, onProgress]);
+
+  useEffect(() => {
+    if (!published) return;
+    return watchSharingReturn(() => setReview({}));
+  }, [published]);
+
+  useEffect(() => {
+    // Wait for any owner action to settle. A changed owner, new save or second
+    // return invalidates the read without replaying the user's action.
+    if (!checking || review.failed || !progress || busy || pending.current) return;
+    let active = true;
+    const version = revision.current;
+    const current = () => active && version === revision.current;
+    (async () => {
+      try {
+        const { client } = await getSupabaseRuntime();
+        if (!current()) return;
+        const next = await readSharingVisibility(client, passport, progress);
+        if (!current()) return;
+        setProgress(next);
+        setReview(null);
+      } catch {
+        if (current()) setReview({ failed:true });
+      }
+    })();
+    return () => { active = false; };
+  }, [checking, review, busy, passport, progress]);
+
   const act = useCallback(async (action = 'sync', value = '', rollover = false) => {
     const version = ++revision.current;
     pending.current = true;
@@ -29,18 +63,16 @@ function OwnerPanel({ passport, onProgress, lastLevel }) {
         const hide = previous => previous ? { ...previous, shared:false } : null;
         setError(false);
         setProgress(hide);
-        onProgress(hide);
         return;
       }
       if (!Number.isSafeInteger(data.xp)) throw Error('Progress unavailable');
       setError(false);
       setProgress(data);
-      onProgress(data);
       if (action === 'sync' && !rollover) recordEvent('editor_open');
     } catch (failure) {
       if (version === revision.current) {
         setError(true);
-        if (action === 'sync' || action === 'hide') { setProgress(null); onProgress(null); }
+        if (action === 'sync' || action === 'hide') setProgress(null);
       }
       throw failure;
     } finally {
@@ -49,13 +81,14 @@ function OwnerPanel({ passport, onProgress, lastLevel }) {
         setBusy(false);
       }
     }
-  }, [id, onProgress]);
+  }, [id]);
 
   useEffect(() => {
     const requests = revision;
     const sync = () => {
       // The previous public position and its share preview may no longer apply.
       setProgress(null);
+      setReview(null);
       onProgress(null);
       act().catch(() => {});
     };
@@ -76,8 +109,11 @@ function OwnerPanel({ passport, onProgress, lastLevel }) {
     {error && <p role="alert">Could not confirm your progress. <button type="button" disabled={busy} onClick={() => act().catch(()=>{})}>Retry</button></p>}
     {!progress && busy && <p role="status">Loading your progress…</p>}
     {progress && <>
-      <ProgressPanel data={progress} owner lastLevel={lastLevel} onAction={busy ? undefined : act}/>
-      <div className="tn-sharing">
+      <ProgressPanel data={checking ? { ...progress, listed:false, shared:false, position:null } : progress}
+        owner lastLevel={lastLevel} onAction={busy || checking ? undefined : act}/>
+      {checking && (review.failed ? <p role="alert">Could not confirm sharing settings. <button type="button" onClick={() => setReview({})}>Retry</button></p>
+        : <p role="status">Checking sharing settings…</p>)}
+      {!checking && <div className="tn-sharing">
         <label><input type="checkbox" disabled={busy || (!progress.shared && (!progress.listed || !published))}
           checked={published && progress.shared === true}
           onChange={e => act(e.target.checked ? 'share' : 'hide').catch(()=>{})}/>
@@ -91,8 +127,8 @@ function OwnerPanel({ passport, onProgress, lastLevel }) {
           <p>Scout unlocks at 100 XP, Aurora at 250, Eclipse and Collector at 500, and Veteran at 1,500.
           The first 100 verified participants receive Early adopter.</p></details>
         <Link to="/leaderboards?board=season">See season standings ↗</Link>
-      </div>
-      {published && <Suspense fallback={null}><ShareStudio slug={passport.slug} alias={passport.alias}
+      </div>}
+      {published && !review?.failed && <Suspense fallback={null}><ShareStudio slug={passport.slug} alias={passport.alias} checking={checking}
         progress={progress} position={progress.position} platforms={progress.platforms} onShare={recordEvent}/></Suspense>}
     </>}
     <SocialPanel key={String(progress?.listed)} owner slug={published ? passport.slug : null}/>

@@ -2,6 +2,95 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { formats, profileCode, shareCards, shareTarget } from '../../src/community/shareCard.js';
 import { achievement } from '../../src/community/achievements.js';
+import { readSharingVisibility, watchSharingReturn } from '../../src/community/sharingVisibility.js';
+
+test('one review per return even when visibility, focus and pageshow overlap', () => {
+  const tab = new EventTarget(), page = new EventTarget();
+  let reads = 0;
+  const stop = watchSharingReturn(() => reads++, tab, page);
+  const signal = name => tab.dispatchEvent(new Event(name));
+  signal('pageshow');
+  signal('focus');
+  assert.equal(reads, 0);
+  signal('blur');
+  page.hidden = true;
+  page.dispatchEvent(new Event('visibilitychange'));
+  signal('focus');
+  assert.equal(reads, 0);
+  page.hidden = false;
+  page.dispatchEvent(new Event('visibilitychange'));
+  signal('focus');
+  signal('pageshow');
+  assert.equal(reads, 1);
+  signal('blur');
+  signal('focus');
+  assert.equal(reads, 2);
+  stop();
+  signal('pagehide');
+  signal('pageshow');
+  assert.equal(reads, 2);
+});
+
+test('on return the owner and publication must still match before reading the exact public XP grant', async () => {
+  const passport = { id:'current', ownerId:'owner', slug:'my-name', updatedAt:'latest' };
+  const row = { id:'current', owner_id:'owner', slug:'my-name', updated_at:'latest',
+    status:'published', publication_consent:true, suspended_at:null };
+  const cached = { listed:true, shared:true, rank:'bronze', position:2, platforms:3 };
+  let owner = row, listed = true, profile = { indexable:false, progress:{ shared:true, rank:'bronze' } };
+  const projection = { slug:'my-name', alias:'Test', games:[] };
+  let lookups = 0;
+  const client = {
+    from(name) { assert.equal(name, 'gaming_passports'); return this; },
+    select() { return this; },
+    eq(key,value) { assert.equal(row[key],value); return this; },
+    maybeSingle() { return { data:owner }; },
+    rpc(name,args) {
+      if (name === 'get_public_gaming_passport_projection') {
+        assert.deepEqual(args,{ public_slug:passport.slug });
+        return { data:projection };
+      }
+      if (name === 'discovery_preferences') {
+        assert.deepEqual(args, { p_id:passport.id });
+        return { data:{ listed } };
+      }
+      assert.equal(name,'discover_players');
+      assert.deepEqual(args,{ mode:'profile', term:passport.slug });
+      lookups++;
+      return { data:profile };
+    },
+  };
+  const read = () => readSharingVisibility(client, passport, cached);
+  const cards = async () => {
+    const progress = await read();
+    return shareCards({ ...passport, progress, position:progress.position, platforms:progress.platforms });
+  };
+  for (const mismatch of [{ owner_id:'other' },{ id:'other' },{ slug:'other' },{ updated_at:'changed' },
+    { status:'draft' },{ publication_consent:false },{ suspended_at:'now' }]) {
+    owner = { ...row, ...mismatch };
+    await assert.rejects(read);
+  }
+  owner = row;
+  listed = false;
+  const linkOnly = await cards();
+  assert.equal(linkOnly[0].id,'profile');
+  assert.equal(linkOnly[0].rank,null);
+  assert.ok(!linkOnly.some(card => card.id === 'position'));
+  assert.equal(lookups,0);
+
+  listed = true;
+  assert.equal((await cards())[0].rank,'bronze');
+  profile = { indexable:false };
+  assert.equal((await cards())[0].rank,null);
+  assert.equal((await read()).position,null);
+  projection.games = ['osu','steam','roblox','osu'].map(provider => ({ provider }));
+  assert.equal((await read()).position,2);
+  profile = { indexable:true, slug:'my-name', platforms:3 };
+  assert.equal((await cards())[0].rank,null);
+  assert.equal((await read()).position,2);
+  for (profile of [null, {}, { indexable:true, slug:'other' }, { indexable:false, slug:'other' }]) {
+    await assert.rejects(read);
+  }
+});
 
 test('only explicit known grants resolve to local art, never paths from player data',()=>{
   for(const id of ['season','season_2026-13','season_2026-02/../founder','toString',null,{},'../collector','Founder']){

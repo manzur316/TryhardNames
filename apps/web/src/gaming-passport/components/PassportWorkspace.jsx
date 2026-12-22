@@ -259,7 +259,7 @@ function OwnerWorkspace({ auth, community }) {
       {error && <div role="alert" className="gp-feedback gp-error">{error}{ownerId && !passport && <button className="gp-button" onClick={() => setRetry((value) => value + 1)}>Retry</button>}</div>}
 
       {!hash && !search && offer}
-      {publicPreview && <PublishedPassportPreview key={passport.slug} slug={passport.slug} updatedAt={passport.updatedAt} dirty={dirty} progress={ownerProgress?.shared === true ? ownerProgress : null} />}
+      {publicPreview && <PublishedPassportPreview key={passport.slug} slug={passport.slug} updatedAt={passport.updatedAt} dirty={dirty} />}
       <div hidden={publicPreview}>
       <div className="gp-identity-banner" ref={sceneRef}><PassportIdentityScene alias={form.alias} avatarUrl={form.avatarUrl} bio={form.bioShort} scene={form.sceneConfig} privatePreview localOnly={!ownerId} isPublished={passport?.status === 'published'}
         progress={ownerProgress} previewBase={previewBase}
