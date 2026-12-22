@@ -8,7 +8,9 @@ import assert from 'node:assert/strict';
 import { communityEnabled } from '../../apps/web/src/config/communityRelease.js';
 const { chromium } = await import(process.argv[2] || 'playwright-core');
 const dist = resolve('apps/web/dist');
-const out = resolve(process.argv.includes('--review-only') ? 'node_modules/tn-site-review' : 'docs/design/site-review');
+const out = process.argv.includes('--review-only')
+  ? resolve('node_modules','tn-site-review-'+Date.now())
+  : resolve('docs/design/site-review');
 await mkdir(out,{ recursive:true });
 const origin = 'https://www.tryhardnames.com';
 const web = await chromium.launch({channel:'chrome',headless:true});
@@ -20,7 +22,15 @@ const full = process.argv.includes('--all');
 const onlyMenu = process.argv.includes('--menu');
 const samples = new Set(['/','/players','/gaming-passport','/nickname-symbols','/stylish-text-generator','/roblox-names','/gamer-names','/valorant/sweaty','/favorites','/sign-in']);
 try {
-  const context = await web.newContext({ serviceWorkers:'block', permissions:['clipboard-read','clipboard-write'], reducedMotion:'reduce' });
+  const context = await web.newContext({ serviceWorkers:'block', reducedMotion:'reduce' });
+  // Assert copy requests in the isolated document without touching the owner's clipboard.
+  await context.addInitScript(() => {
+    let copy = '';
+    Object.defineProperty(navigator,'clipboard',{value:{
+      writeText: async value => { copy = value; },
+      readText: async () => copy,
+    }});
+  });
   await context.route('**/*',async route=>{
     const request=route.request(), url = new URL(request.url());
     if(url.origin!==origin || request.method()!=='GET') return route.abort();
@@ -114,7 +124,8 @@ try {
             await page.locator('#gp-alias:focus').waitFor();
             assert.equal(page.url(),origin+'/gaming-passport#gp-alias');
             assert.notEqual(await page.locator('#gp-alias').inputValue(),'AquaPilot');
-            await page.getByRole('button',{name:'Use AquaPilot as my alias'}).click();
+            assert.equal(await page.locator('.gp-alias-offer bdi').textContent(),'AquaPilot');
+            await page.getByRole('button',{name:'Use this alias'}).click();
             assert.equal(await page.locator('#gp-alias').inputValue(),'AquaPilot');
           }
         }else if(samples.has(path)){

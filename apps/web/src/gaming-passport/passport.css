@@ -115,8 +115,6 @@
 .gp-policy.gp-guide { font-size: 16px; padding-bottom: 0; }
 .gp-guide a { color: #036878; text-decoration: underline; text-underline-offset: .2em; }
 .dark .gp-guide a { color: #6df6ff; }
-.gp-inspector .gp-suggestion { min-height: 44px; padding: 8px; white-space: normal; overflow-wrap: anywhere; border: 1px solid var(--gp-muted); border-radius: 6px; color: inherit; text-align: start; }
-.gp-suggestion bdi { font-weight: 700; }
 .gp-public .gp-scene-inner { max-width: 1240px; margin: 0 auto; padding: 55px 24px; }
 .gp-public .gp-scene { min-height: 350px; }
 .gp-public-content { max-width: 1240px; margin: 0 auto; padding: 28px 24px 32px; }

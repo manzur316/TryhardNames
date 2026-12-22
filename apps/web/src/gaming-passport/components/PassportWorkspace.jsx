@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Download, Eye, Gamepad2, LockKeyhole, Palette, Pencil, RotateCcw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
@@ -22,6 +22,7 @@ import { isPrivateOsuPersistenceEnabled } from '../data/privateOsuPersistence.js
 import { isPrivateRobloxProbeEnabled } from '../data/privateRobloxProbe.js';
 import '../passport.css';
 import './passportStudio.css';
+import './aliasSuggestion.css';
 
 const looks = [
   { backgroundId: 'astral-nexus', avatarFrameId: 'astral', accent: 'violet' },
@@ -43,8 +44,9 @@ function OwnerWorkspace({ auth, community }) {
   const [params, setParams] = useSearchParams();
   const [localDraft] = useState(() => readWorkspaceDraft(getBrowserDraftStorage(), params.toString()));
   const [form, setForm] = useState(() => auth.user ? mapPassportToPresentationForm(null) : localDraft.form);
-  const { state } = useLocation();
-  const suggested = typeof state?.suggestedAlias === 'string' ? state.suggestedAlias.trim() : '';
+  const { pathname, hash, search, state } = useLocation();
+  const navigate = useNavigate();
+  const [suggested, setSuggested] = useState('');
   const [savedForm, setSavedForm] = useState(form);
   const [passport, setPassport] = useState(null);
   const [progress, setProgress] = useState(null);
@@ -67,6 +69,7 @@ function OwnerWorkspace({ auth, community }) {
   const [retry, setRetry] = useState(0);
   const sceneRef = useRef(null);
   const aliasRef = useRef(null);
+  const editRef = useRef(null);
   const avatarRef = useRef(null);
   const sessionRef = useRef(auth.session);
   const mounted = useRef(true);
@@ -92,6 +95,16 @@ function OwnerWorkspace({ auth, community }) {
     const nextParams = removeLegacyPresentationParams(params);
     if (nextParams.toString() !== params.toString()) setParams(nextParams, { replace: true });
   }, [params, setParams]);
+
+  // Consume the suggestion once in the current owner's workspace. A reload,
+  // sign-out or account change must not offer the previous player's choice.
+  useEffect(() => {
+    if (auth.isLoading || search || (hash && hash !== '#gp-alias') || state?.suggestedAlias === undefined) return;
+    const { suggestedAlias, ...rest } = state;
+    const alias = typeof suggestedAlias === 'string' ? suggestedAlias.trim() : '';
+    setSuggested(alias.length <= 64 && !/[\p{Cc}\p{Cs}\p{Bidi_Control}\p{Zl}\p{Zp}]/u.test(alias) ? alias : '');
+    navigate({ pathname, hash }, { replace: true, state: rest });
+  }, [auth.isLoading, hash, navigate, pathname, search, state]);
 
   useEffect(() => {
     if (!ownerId || !auth.isConfigured) return;
@@ -190,6 +203,21 @@ function OwnerWorkspace({ auth, community }) {
     }
   }
 
+  const offer = mode === 'edit' && !busy && (!ownerId || passport) && suggested && suggested !== form.alias && (
+    <div className="gp-alias-offer" role="group" aria-label="Suggested alias">
+      <p>Suggested alias<bdi>{suggested}</bdi></p>
+      <button type="button" className="gp-button gp-primary" onClick={() => {
+        edit({ alias: suggested });
+        setSuggested('');
+        editIdentity(aliasRef);
+      }}>Use this alias</button>
+      <button type="button" className="gp-button" onClick={() => {
+        setSuggested('');
+        (hash ? aliasRef : editRef).current?.focus({ preventScroll: true });
+      }}>Dismiss</button>
+    </div>
+  );
+
   return (
     <div className="gp-workspace" data-workspace-mode={mode}>
       <header className="gp-workspace-header">
@@ -197,7 +225,7 @@ function OwnerWorkspace({ auth, community }) {
         <div className="gp-toolbar">
           {ownerId && passport && <PassportVisibilityControls passport={passport} session={auth.session} dirty={dirty} disabled={busy} onPassportChange={setPassport} />}
           <div className="gp-mode-switch" role="group" aria-label="Workspace view">
-            <button aria-pressed={mode === 'edit'} onClick={() => editIdentity(aliasRef)}><Pencil size={15} />Edit</button>
+            <button ref={editRef} aria-pressed={mode === 'edit'} onClick={() => editIdentity(aliasRef)}><Pencil size={15} />Edit</button>
             <button aria-pressed={mode === 'preview'} onClick={() => setMode('preview')}><Eye size={15} />Preview</button>
           </div>
           <button className="gp-icon-button" title="Download private preview" aria-label="Download private preview" onClick={exportPreview} disabled={exporting || busy || publicPreview}><Download size={17} /></button>
@@ -209,6 +237,7 @@ function OwnerWorkspace({ auth, community }) {
       {message && <p role="status" className="gp-feedback"><Check size={16} />{message}</p>}
       {error && <div role="alert" className="gp-feedback gp-error">{error}{ownerId && !passport && <button className="gp-button" onClick={() => setRetry((value) => value + 1)}>Retry</button>}</div>}
 
+      {!hash && !search && offer}
       {publicPreview && <PublishedPassportPreview key={passport.slug} slug={passport.slug} updatedAt={passport.updatedAt} dirty={dirty} progress={ownerProgress?.shared === true ? ownerProgress : null} />}
       <div hidden={publicPreview}>
       <div className="gp-identity-banner" ref={sceneRef}><PassportIdentityScene alias={form.alias} avatarUrl={form.avatarUrl} bio={form.bioShort} scene={form.sceneConfig} privatePreview localOnly={!ownerId} isPublished={passport?.status === 'published'}
@@ -233,11 +262,7 @@ function OwnerWorkspace({ auth, community }) {
                 <h2>Your player identity</h2>
                 <label htmlFor="gp-alias">Alias <span>{form.alias.length}/64</span></label>
                 <input id="gp-alias" ref={aliasRef} value={form.alias} maxLength={64} placeholder="Your gaming name" onChange={(event) => edit({ alias: event.target.value })} />
-                {suggested && suggested !== form.alias && suggested.length <= 64 &&
-                  <button type="button" className="gp-suggestion" onClick={() => {
-                    edit({ alias: suggested });
-                    aliasRef.current?.focus();
-                  }}>Use <bdi>{suggested}</bdi> as my alias</button>}
+                {hash === '#gp-alias' && !search && offer}
                 <label htmlFor="gp-bio">Bio <span>{form.bioShort.length}/200</span></label>
                 <textarea id="gp-bio" value={form.bioShort} rows={3} maxLength={200} placeholder="A few words about your gaming journey" onChange={(event) => edit({ bioShort: event.target.value })} />
                 <label htmlFor="gp-avatar">Avatar URL</label>
