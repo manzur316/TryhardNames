@@ -15,6 +15,12 @@ try {
   const page = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce', offline: true });
   page.setDefaultTimeout(5500);
   const errors = [];
+  // Exercise copy without touching the developer's system clipboard.
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async text => { window.copiedName = text; } },
+    });
+  });
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', route => {
     const request = route.request();
@@ -93,9 +99,56 @@ try {
   // React Router reuses a component instance on navigation between collections.
   await page.locator('.tn-cluster a[href="/fortnite/sweaty"]').first().click();
   await page.waitForURL(origin + '/fortnite/sweaty');
+  await page.getByRole('heading', { name: 'Sweaty Fortnite Names', level: 1 }).waitFor();
   assert.deepEqual(await cards.allTextContents(), collectionBases('fortnite/sweaty'));
   assert.equal(await similar.count(), 0);
   assert.equal(await refine('All').getAttribute('aria-pressed'), 'true');
+
+  await page.locator('.tn-cluster-intro a[href="/fortnite/4-letter"]').click();
+  await page.waitForURL(origin + '/fortnite/4-letter');
+  await page.getByRole('heading', { name: '4 Letter Fortnite Names', level: 1 }).waitFor();
+  for (const label of ['Another mix', 'Darker tone', 'OG tilt', 'Aesthetic lane', 'Ranked tone']) {
+    await generate(label, /^[A-Za-z]{4}$/);
+  }
+  await visit('fortnite/3-letter');
+  await generate('Adjacent styles', /^[A-Za-z]{3}$/);
+  for (const keyword of ['duo', 'clan', 'symbols']) {
+    const slug = 'fortnite/' + keyword;
+    await page.goto(origin + '/' + slug);
+    await page.locator('#root:not([data-prerendered]) .tn-format-grid').waitFor();
+    const original = await cards.allTextContents();
+    assert.equal(original.length, keyword === 'symbols' ? 22 : 44);
+    for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator('.tn-collection-heading').evaluate(el => {
+        el.scrollIntoView({ behavior: 'instant' });
+        window.scrollBy({ top: -106, behavior: 'instant' });
+      });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+      if (out) await page.screenshot({ path: join(out, 'fortnite-' + keyword + '-' + width + '.png') });
+    }
+    const tools = page.locator('.tn-format-tools');
+    await tools.getByRole('button', { name: 'Another mix' }).focus();
+    await page.keyboard.press('Enter');
+    assert.notDeepEqual(await cards.allTextContents(), original);
+    if (keyword === 'symbols') {
+      for (const [label, mark] of [['Star', '✦'], ['Dash', '-'], ['Dot', '.'], ['Plain', '']]) {
+        await tools.getByRole('button', { name: new RegExp(label) }).click();
+        assert.ok((await cards.allTextContents()).every(name => mark ? name.includes(mark) : /^[A-Za-z]+$/.test(name)));
+      }
+    }
+    await tools.getByRole('button', { name: 'Reset' }).click();
+    assert.deepEqual(await cards.allTextContents(), original);
+    const index = keyword === 'symbols' ? 0 : 1;
+    await page.locator('.tn-format-row .tn-cluster-copy').nth(index).click();
+    assert.equal(await page.evaluate(() => window.copiedName), original[index]);
+    const star = page.locator('.tn-format-row button[aria-pressed]').first();
+    await star.click();
+    assert.equal(await star.getAttribute('aria-pressed'), 'true');
+    await star.click();
+    assert.equal(await star.getAttribute('aria-pressed'), 'false');
+  }
 
   await visit('cs2/3-letter');
   assert.equal(await refine('Medium').count(), 0);

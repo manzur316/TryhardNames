@@ -10,6 +10,26 @@ import { getAllProgrammaticSlugs, getProgrammaticPageBySlug } from '../../src/se
 import { getEditorialBlocks } from '../../src/seo/editorial/editorialSections.js';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
+test('Fortnite collections have distinct metadata, reciprocal links and clean static routes', () => {
+  const slugs = getAllProgrammaticSlugs().filter(slug => slug.startsWith('fortnite/'));
+  const pages = slugs.map(getProgrammaticPageBySlug);
+  const { redirects, rewrites } = getSeoRouting();
+  for (const key of ['title', 'description', 'h1']) {
+    assert.equal(new Set(pages.map(page => page[key])).size, pages.length);
+  }
+  for (const { slug, linkBlocks, quickLinks = [] } of pages) {
+    const links = linkBlocks.flatMap(block => block.links).map(link => link.slug);
+    assert.ok(slugs.every(other => other === slug || links.includes(other)), slug);
+    assert.ok(quickLinks.every(link => link.slug !== slug && slugs.includes(link.slug)));
+    assert.ok(getSitemapUrls().some(item => item.path === '/' + slug));
+    assert.equal(rewrites.find(rule => rule.source === '/' + slug)?.destination, '/' + slug + '.html');
+  }
+  for (const source of ['/fortnite-names', '/fortnite-tryhard-names']) {
+    assert.deepEqual(redirects.find(rule => rule.source === source),
+      { source, destination: '/fortnite/tryhard', permanent: true });
+  }
+});
+
 test('generated recommendations and editorial links point to registered pages', () => {
   const slugs = getAllProgrammaticSlugs();
   const valid = new Set([...APP_REGISTERED_STATIC_PATHS, ...slugs.map(slug => '/' + slug)]);

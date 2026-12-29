@@ -96,8 +96,15 @@ const closures = {
   dark: 'x r s', funny: 'b p m', aesthetic: 'y l n',
 };
 
+// Long endings such as "thorn" cannot complete a four-letter tag.
+const shortEndings = {
+  competitive: 'ax ex ix ox rk tz rx', fantasy: 'ae er is el yn or ar',
+  dark: 'yx ox rn rk ex um th', funny: 'bo po lo do oo up it',
+  aesthetic: 'ia ey io ue ve li ra',
+};
+
 const themes = {
-  minimal: 'one-word clean og brandable 3-letter realistic cool',
+  minimal: 'one-word clean og brandable 3-letter 4-letter realistic cool',
   competitive: 'sweaty pro tryhard tactical jett chamber radiant aim vct pvp bedwars movement predator',
   japanese: 'anime',
   fantasy: 'medieval survival smp rp',
@@ -124,7 +131,7 @@ export function collectionBases(slug, extras = false) {
   return [...(extras ? extraPicks : collectionPicks)[slug]];
 }
 
-const lengths = { three: [3, 3], short: [3, 5], medium: [6, 8], long: [9, 12] };
+const lengths = { three: [3, 3], four: [4, 4], short: [3, 5], medium: [6, 8], long: [9, 12] };
 const pools = new Map();
 
 function valid(name) {
@@ -169,6 +176,7 @@ function buildPool(game, style, keyword, length) {
     if (min <= 5) pair(open, length === 'three' ? 'n s l r k t m v z x' : closures[id]);
     if (max >= 4 && min <= 8) {
       pair(open, ends);
+      if (length === 'four' && shortEndings[id]) pair(open, shortEndings[id]);
       if (world) pair(words(starts).filter(s => s.length > 2).join(' '), ends);
     }
     if (length === 'word') pair(open, 'lian rion laris renna miren velin sana');
@@ -186,6 +194,7 @@ function buildPool(game, style, keyword, length) {
 // and links. A draw shuffles indices without mutating any shared array.
 export function namePool({ game = '', style = '', keyword = '', length = '' } = {}) {
   if (!length && keyword === '3-letter') length = 'three';
+  if (!length && keyword === '4-letter') length = 'four';
   if (!length && keyword === 'one-word') length = 'word';
   if (style) keyword = '';
   else style = byKeyword[keyword] || '';

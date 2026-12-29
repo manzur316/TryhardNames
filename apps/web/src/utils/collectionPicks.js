@@ -66,6 +66,26 @@ export const collectionPicks = {
     'Uvin Rivet Kelso Brin Oriel Caldo Zarek Faro'
   ),
 
+  'fortnite/3-letter': picks(
+    'Zuv Koa Vey Rux Tyo Fyn Avo Zek',
+    'Yor Oxi Lue Nym Jat Cev Bax Piq'
+  ),
+  'fortnite/4-letter': picks(
+    'Ryvo Tavi Kenz Zilo Oryx Nexo Vail Juno',
+    'Lusk Eiko Vonn Ralo Tevi Nuro Haze Zyvu'
+  ),
+  'fortnite/duo': picks(
+    'StormScout RiftRise HighAnchor LootLeft SkySpark ZoneNorth RushFirst EchoDay',
+    'PalmPush RampPeak DustRed BoxBolt TiltDash VaultGold ChugChill CloudSun'
+  ),
+  'fortnite/clan': picks(
+    'StormRelay RiftPatrol LastLanding VaultUnion RampDistrict PeakCircuit ZoneRovers DropFleet',
+    'HighCouncil CrownCorps SkyAssembly IslandUnit DustDivision BoxBrigade RailRunners ConeLeague'
+  ),
+  'fortnite/symbols': picks(
+    'RiftRay SkyLoop MistEdit StormVeil OpalDrop ZoneDash FrostTilt NightGlide',
+    'BluePulse LakeRush NeonDust PalmAir CrownMint HushRamp AeroBox GlideRune'
+  ),
   'fortnite/sweaty': picks(
     'EditRush PieceThief ConeCheck FastTarp BoxTax PumpTiming RampFlip ZonePressure',
     'MatDrain TripleEdit FloorSnatch PeakBuild WallClaim CrankRate HeightBite TileSnap'
@@ -374,6 +394,11 @@ export const extraPicks = {
   'valorant/aim': 'FlickLab Crosshair ExactTap NearPixel GripShift SteadyScope'.split(' '),
   'valorant/vct': 'Estro Belin Varok Nevio Calir Sovan'.split(' '),
 
+  'fortnite/3-letter': 'Qiv Azu Ryl Efo Tux Zoa'.split(' '),
+  'fortnite/4-letter': 'Kozi Veyo Firo Tazu Zori Revo'.split(' '),
+  'fortnite/duo': 'PulseLead DriftEast GaleDawn FlipFast NeonFire WaveUp'.split(' '),
+  'fortnite/clan': 'GlideOrder CloudWatch TurboPact CoastLegion FlareCrew NightShift'.split(' '),
+  'fortnite/symbols': 'StarTarp RiftWave RubyCrank EmberEdit EchoFlip DuskPeak'.split(' '),
   'fortnite/sweaty': 'PanicEdit ConeSlide StormBox PumpRush BuildRace FloorFlip'.split(' '),
   'fortnite/funny': 'LlamaDrama CrownRental BusFare TentTourist StairToAir FlopperFan'.split(' '),
   'fortnite/pro': 'Arvik Kelti Eroni Dasso Evrel Rinvo'.split(' '),

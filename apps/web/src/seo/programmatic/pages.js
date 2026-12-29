@@ -1,4 +1,5 @@
 import { collectionBases } from '../../utils/nameCatalog.js';
+import { fortniteGuides } from './fortniteGuides.js';
 import { faqPageSchema } from '../schema.js';
 import { getTopicHubRouteBySlug } from './topicHubRoutes.js';
 import { buildLolKoreanSummonerNames, mergeLolKoreanLanePageData } from '../leagueOfLegends/lolKoreanLane.js';
@@ -1137,6 +1138,10 @@ const STYLE_DEFS = {
     ],
     sectionAngles: ['Brand-friendly names that scale', 'Patterns that improve recall'],
   },
+  '4-letter': { label: '4-Letter', titleNoun: 'Names' },
+  duo: { label: 'Matching', titleNoun: 'Duo Names' },
+  clan: { label: 'Team', titleNoun: 'Clan Names' },
+  symbols: { label: 'Stylish', titleNoun: 'Names with Symbols' },
   '3-letter': {
     label: '3-Letter',
     tone: 'minimal',
@@ -1181,7 +1186,7 @@ const ALLOWED = {
     'aim',
     'vct',
   ],
-  fortnite: ['sweaty', 'funny', 'pro', 'og', 'cool', 'tryhard'],
+  fortnite: ['sweaty', 'funny', 'pro', 'og', 'cool', 'tryhard', '3-letter', '4-letter', 'duo', 'clan', 'symbols'],
   roblox: ['cute', 'soft', 'aesthetic', 'anime', 'tiktok', 'avatar', 'rp', 'cool', 'tryhard', 'funny'],
   minecraft: ['smp', 'survival', 'pvp', 'bedwars', 'medieval', 'og', 'cool', 'brandable'],
   cs2: ['one-word', 'og', 'pro', 'cool', 'edgy', '3-letter', 'brandable'],
@@ -1421,6 +1426,7 @@ function unique(arr) {
 }
 
 function buildLinkTitle(category, keyword) {
+  if (category === 'fortnite' && fortniteGuides[keyword]?.h1) return fortniteGuides[keyword].h1;
   const cat = CATEGORY_DEFS[category];
   const style = STYLE_DEFS[keyword];
   if (!cat || !style) return '';
@@ -1490,6 +1496,17 @@ function selectTopLinks(key, candidates, maxLinks, fromCategory, fromKeyword) {
 }
 
 function buildInternalLinkBlocks({ category, keyword }) {
+  if (category === 'fortnite') {
+    return [
+      { title: 'Fortnite name collections', links: buildLinkCandidatesForCategory(category, keyword)
+        .map(({ keyword: other }) => ({ slug: buildSlug(category, other), title: buildLinkTitle(category, other) })) },
+      { title: 'Customize your tag', links: [
+        { slug: 'nickname-symbols', title: 'Nickname symbols' },
+        { slug: 'stylish-text-generator', title: 'Stylish text generator' },
+        { slug: 'general/3-letter', title: '3-letter gaming names' },
+      ] },
+    ];
+  }
   const key = `${category}:${keyword}:links`;
 
   const sameGame = selectTopLinks(
@@ -1873,13 +1890,13 @@ export function getProgrammaticPageBySlug(slug) {
   const [category, keyword] = normalized.split('/').filter(Boolean);
 
   const pageSlug = buildSlug(category, keyword);
-  const guide = COLLECTION_GUIDES[pageSlug];
+  const guide = category === 'fortnite' ? fortniteGuides[keyword] : COLLECTION_GUIDES[pageSlug];
   const title = guide ? guide.title + ' | TryhardNames' : buildTitle({ category, keyword });
   const description = guide?.description ?? buildDescription({ category, keyword });
-  const h1 = buildH1({ category, keyword });
+  const h1 = guide?.h1 ?? buildH1({ category, keyword });
   const sections = guide?.sections ?? buildSections({ category, keyword });
   const names = buildNames({ category, keyword });
-  const faqs = buildFaqs({ category, keyword });
+  const faqs = guide?.faqs ?? buildFaqs({ category, keyword });
   const related = buildRelated({ category, keyword });
   const linkBlocks = buildInternalLinkBlocks({ category, keyword });
   const topicHub = buildTopicHubRecommendation({ category, keyword });
@@ -1887,6 +1904,11 @@ export function getProgrammaticPageBySlug(slug) {
   const jsonLd = [faqPageSchema(faqs)];
 
   const basePage = {
+    ...(guide?.next && {
+      quickLinks: guide.next.map(other => ({ slug: buildSlug(category, other), title: buildLinkTitle(category, other) })),
+      namesSectionTitle: guide.heading,
+      namesSectionLead: guide.lead,
+    }),
     slug: pageSlug,
     title,
     description,

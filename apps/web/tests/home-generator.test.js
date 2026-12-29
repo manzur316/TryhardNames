@@ -7,6 +7,36 @@ import { sampleNames } from '../src/utils/nameGenerator.js';
 import { getAllProgrammaticSlugs, getProgrammaticPageBySlug } from '../src/seo/programmatic/pages.js';
 import { generateRandomNames, getNamesByCategory, getHubPicks } from '../src/features/nameGenerators/services/nameGeneratorService.js';
 import { hubPicks } from '../src/utils/hubPicks.js';
+import { formatFortnitePick, mixFortnitePicks, separators } from '../src/utils/fortniteFormats.js';
+
+test('Fortnite formats keep the advertised sizes and distinct names across redraws', () => {
+  for (const [keyword, size] of [['3-letter', 3], ['4-letter', 4]]) {
+    const defaults = collectionBases('fortnite/' + keyword);
+    for (const style of ['', ...Object.keys(styles)]) {
+      const batch = sampleNames(16, { game: 'fortnite', keyword, style, exclude: defaults });
+      assert.equal(batch.length, 16);
+      assert.ok([...defaults, ...batch].every(name => name.length === size));
+    }
+  }
+  for (const keyword of ['clan', 'duo', 'symbols']) {
+    const slug = 'fortnite/' + keyword;
+    let bases = [...collectionBases(slug), ...collectionBases(slug, true)];
+    for (let i = 0; i < 20; i++) {
+      const shown = bases.map(base => formatFortnitePick(base, keyword, separators.Dot));
+      for (const [first, second] of shown) {
+        if (keyword === 'duo') {
+          assert.ok(second.startsWith(first.match(/^[A-Z][a-z]+/)[0]));
+          assert.match(second, /^[A-Z][a-z]+[A-Z][a-z]+$/);
+        } else if (keyword === 'clan') assert.equal(second, first.replace(/[a-z]/g, ''));
+        else assert.match(first, /^[a-z]+\.[a-z]+$/i);
+      }
+      if (keyword === 'duo') assert.equal(new Set(shown.flat()).size, 44);
+      const next = mixFortnitePicks(keyword, bases, () => i / 20);
+      assert.equal(new Set([...bases, ...next]).size, 44);
+      bases = next;
+    }
+  }
+});
 
 test('the HTML fallback is stable and switches are reversible', () => {
   assert.equal(formatPick(firstPick, false, true), '✨VenomFatal✨');

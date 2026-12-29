@@ -231,6 +231,31 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.tryhardnames.com/fortnite/3-letter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.tryhardnames.com/fortnite/4-letter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.tryhardnames.com/fortnite/duo</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.tryhardnames.com/fortnite/clan</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.tryhardnames.com/fortnite/symbols</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.tryhardnames.com/roblox/cute</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

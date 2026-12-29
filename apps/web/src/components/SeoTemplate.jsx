@@ -8,6 +8,7 @@ import AnalyticsDebugPanel from '@/components/AnalyticsDebugPanel.jsx';
 import { trackEvent } from '@/utils/analytics.js';
 import { sampleNames } from '../utils/nameGenerator.js';
 import TrendingNamesModule from '@/components/TrendingNamesModule.jsx';
+import FortniteFormats from './FortniteFormats.jsx';
 import { getEditorialBlocks } from '@/seo/editorial/editorialSections.js';
 import EditorialSection from '@/components/editorial/EditorialSection.jsx';
 import InternalLinkGrid from '@/components/editorial/InternalLinkGrid.jsx';
@@ -131,9 +132,10 @@ const CollectionPage = ({ pageData }) => {
       return {};
     }
   });
-  const threeLetters = keyword === '3-letter';
+  const exactLength = keyword === '3-letter' ? 'three' : keyword === '4-letter' ? 'four' : '';
+  const fortniteFormat = category === 'fortnite' && ['clan', 'duo', 'symbols'].includes(keyword);
   const [lengthFilter, setLengthFilter] = useState(
-    recentState.lengthFilter === 'short' || (!threeLetters && recentState.lengthFilter === 'medium')
+    recentState.lengthFilter === 'short' || (!exactLength && recentState.lengthFilter === 'medium')
       ? recentState.lengthFilter : 'all'
   );
   const [asciiOnly, setAsciiOnly] = useState(recentState.asciiOnly === true);
@@ -247,7 +249,7 @@ const CollectionPage = ({ pageData }) => {
   // The collection filters use 3–6 and 7–12, independent of the home presets.
   const drawOptions = {
     game: category, keyword: drawStyle === '' ? '' : keyword, style: drawStyle,
-    length: threeLetters ? 'three' : keyword === 'one-word' ? 'word' : '',
+    length: exactLength || (keyword === 'one-word' ? 'word' : ''),
     minLength: lengthFilter === 'medium' ? 7 : 3,
     maxLength: lengthFilter === 'short' ? 6 : 12,
     exclude: names,
@@ -264,7 +266,7 @@ const CollectionPage = ({ pageData }) => {
       options.minLength = 3;
       options.maxLength = 6;
     }
-    if (mode === 'og' && !threeLetters) options.length = 'word';
+    if (mode === 'og' && !exactLength) options.length = 'word';
     if (mode === 'esports' || mode === 'streamer') options.maxLength = Math.min(9, options.maxLength);
 
     const next = sampleNames(initialNames.length, options);
@@ -462,7 +464,12 @@ const CollectionPage = ({ pageData }) => {
                 {pageData.description}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                {pageData.topicHub && (
+                {pageData.quickLinks ? pageData.quickLinks.map(({ slug, title }) => (
+                  <Link key={slug} to={'/' + slug} className="px-3 py-2 font-semibold"
+                    onClick={() => trackEvent('INTERNAL_LINK_CLICK', {
+                      pageSlug: pageData.slug, category, keyword, targetSlug: slug, targetTitle: title, placement: 'collection_intro',
+                    })}>{title}</Link>
+                )) : pageData.topicHub && (
                   <Link
                     to={pageData.topicHub.path || `/${pageData.topicHub.slug}`}
                     onClick={() =>
@@ -485,7 +492,7 @@ const CollectionPage = ({ pageData }) => {
 
           {/* Tool-first generated names surface */}
           {favoriteStore?.syncError && <p role="status" className="mb-4">{favoriteStore.syncError}</p>}
-          {pageData.names && pageData.names.length > 0 && (
+          {fortniteFormat ? <FortniteFormats pageData={pageData} keyword={keyword}/> : pageData.names && pageData.names.length > 0 && (
             <div className="mb-14 sm:mb-16 flex flex-col">
               <div className="tn-collection-heading">
                 <div>
@@ -657,7 +664,7 @@ const CollectionPage = ({ pageData }) => {
                   >
                     {laneUi.filterShort || 'Short'}
                   </button>
-                  {!threeLetters && <button
+                  {!exactLength && <button
                     type="button"
                     aria-pressed={lengthFilter === 'medium'}
                     onClick={() => {
@@ -672,6 +679,7 @@ const CollectionPage = ({ pageData }) => {
                   >
                     {laneUi.filterMedium || 'Medium'}
                   </button>}
+                  {category !== 'fortnite' && <>
                   <button
                     type="button"
                     aria-pressed={asciiOnly}
@@ -728,6 +736,7 @@ const CollectionPage = ({ pageData }) => {
                       Stream-safe
                     </button>
                   )}
+                  </>}
                 </div>
               </div>
 
@@ -940,7 +949,7 @@ const CollectionPage = ({ pageData }) => {
             }
           />
 
-          {!isLolKoreanLane && <div className="mb-16">
+          {!isLolKoreanLane && !fortniteFormat && <div className="mb-16">
             <TrendingNamesModule
               key={[lengthFilter, ...names, ...(activeEvolution?.variants || [])].join('/')}
               editorial={names === initialNames && !activeEvolution && lengthFilter === 'all'}

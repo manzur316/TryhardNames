@@ -162,8 +162,24 @@
       "destination": "/_app.html"
     },
     {
+      "source": "/fortnite/3-letter",
+      "destination": "/fortnite/3-letter.html"
+    },
+    {
+      "source": "/fortnite/4-letter",
+      "destination": "/fortnite/4-letter.html"
+    },
+    {
+      "source": "/fortnite/clan",
+      "destination": "/fortnite/clan.html"
+    },
+    {
       "source": "/fortnite/cool",
       "destination": "/fortnite/cool.html"
+    },
+    {
+      "source": "/fortnite/duo",
+      "destination": "/fortnite/duo.html"
     },
     {
       "source": "/fortnite/funny",
@@ -180,6 +196,10 @@
     {
       "source": "/fortnite/sweaty",
       "destination": "/fortnite/sweaty.html"
+    },
+    {
+      "source": "/fortnite/symbols",
+      "destination": "/fortnite/symbols.html"
     },
     {
       "source": "/fortnite/tryhard",
@@ -533,7 +553,7 @@
     },
     {
       "source": "/fortnite-names",
-      "destination": "/gamer-names",
+      "destination": "/fortnite/tryhard",
       "permanent": true
     },
     {
@@ -543,7 +563,7 @@
     },
     {
       "source": "/fortnite-tryhard-names",
-      "destination": "/gamer-names",
+      "destination": "/fortnite/tryhard",
       "permanent": true
     },
     {
@@ -844,6 +864,31 @@
     {
       "source": "/fortnite/tryhard.html",
       "destination": "/fortnite/tryhard",
+      "permanent": true
+    },
+    {
+      "source": "/fortnite/3-letter.html",
+      "destination": "/fortnite/3-letter",
+      "permanent": true
+    },
+    {
+      "source": "/fortnite/4-letter.html",
+      "destination": "/fortnite/4-letter",
+      "permanent": true
+    },
+    {
+      "source": "/fortnite/duo.html",
+      "destination": "/fortnite/duo",
+      "permanent": true
+    },
+    {
+      "source": "/fortnite/clan.html",
+      "destination": "/fortnite/clan",
+      "permanent": true
+    },
+    {
+      "source": "/fortnite/symbols.html",
+      "destination": "/fortnite/symbols",
       "permanent": true
     },
     {
