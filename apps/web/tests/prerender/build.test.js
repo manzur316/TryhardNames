@@ -77,13 +77,22 @@ test('public support points to email, not the retired form endpoint', () => {
 });
 
 test('every public snapshot has content and unique metadata in the initial HTML', () => {
+  const titles = new Set();
+  const descriptions = new Set();
   for (const route of getPrerenderPaths()) {
     const html = read(prerenderDestination(route).slice(1));
+    assert.doesNotMatch(html, /Minecraft Minecraft|Gaming Gaming|RP RP Names|horizons-console-error|parseStackFrameLine/i, route);
     const all = nodes(parse(html));
     const matching = (name, value) => all.filter(node => attr(node, name) === value);
     assert.equal(all.filter(node => node.tagName === 'h1').length, 1, route);
     assert.equal(all.filter(node => node.tagName === 'title').length, 1, route);
     assert.equal(matching('name', 'description').length, 1, route);
+    const title = all.find(node => node.tagName === 'title').childNodes[0].value;
+    const description = attr(matching('name', 'description')[0], 'content');
+    assert.ok(title && !titles.has(title), route);
+    assert.ok(description && !descriptions.has(description), route);
+    titles.add(title);
+    descriptions.add(description);
     assert.equal(matching('name', 'robots').length, 1, route);
     assert.equal(attr(matching('name', 'robots')[0], 'content'), 'index, follow', route);
     assert.equal(matching('rel', 'canonical').length, 1, route);
@@ -100,6 +109,7 @@ test('every public snapshot has content and unique metadata in the initial HTML'
 
 test('private and live profile routes never receive a public content snapshot', () => {
   const all = nodes(parse(read('_app.html')));
+  assert.equal(attr(all.find(node => attr(node, 'name') === 'robots'), 'content'), 'noindex, nofollow');
   const root = all.find(node => attr(node, 'id') === 'root');
   assert.equal(root.childNodes.length, 0);
   assert.equal(all.filter(node => attr(node, 'rel') === 'canonical').length, 0);
@@ -112,6 +122,16 @@ test('private and live profile routes never receive a public content snapshot', 
   assert.equal(routing.rewrites.find(rule => rule.source.startsWith('/id/:slug')).destination,
     communityEnabled ? '/api/index.mjs?view=profile&slug=:slug' : '/_app.html');
   assert.equal(read('robots.txt').includes('/passport-sitemap.xml'),communityEnabled);
+});
+
+test('legacy game links use the same permanent destinations as client navigation', async () => {
+  const { getClosestValidRoute } = await import('../../src/core/utils/routeValidator.js');
+  const routes = getSeoRouting();
+  for (const [source, destination] of [['/valorant-names','/valorant/tryhard'], ['/clan-name-generator','/gamer-names']]) {
+    assert.equal(getClosestValidRoute(source), destination);
+    assert.deepEqual(routes.redirects.find(rule => rule.source === source), { source, destination, permanent: true });
+    assert.ok(getPrerenderPaths().includes(destination));
+  }
 });
 
 test('Gaming Passport initially contains a public guide, with no workspace or account controls', () => {

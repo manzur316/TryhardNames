@@ -528,7 +528,7 @@
     },
     {
       "source": "/valorant-names",
-      "destination": "/gamer-names",
+      "destination": "/valorant/tryhard",
       "permanent": true
     },
     {

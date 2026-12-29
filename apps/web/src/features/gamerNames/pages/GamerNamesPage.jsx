@@ -29,8 +29,8 @@ export const GamerNamesPage = () => {
     >
       <h2>Gamer Name Generator - Create Unique Gaming Usernames</h2>
       <p>Build a consistent and recognizable identity across the entire gaming landscape. Whether you are chatting on Discord, streaming on Twitch, or climbing the ranks on Steam, a strong gamer name is your universal identifier. Our generator helps you craft a gamertag that translates perfectly across all platforms and communities.</p>
-      <h2>What are gamer names?</h2>
-      <p>Gamer names are universal identifiers that players use to represent themselves in the digital world. Unlike game-specific character names, a true gamertag is designed to be cross-platform functional. It serves as your primary alias for adding friends, joining guilds, and building a reputation in the broader gaming community.</p>
+      <h2>Turn a gamertag into a clan name</h2>
+      <p>Start with a name your team likes, such as FrostRelay. Keep Frost as the shared word and try Frost Circuit, Frost Watch or Frost Union. For matching player names, shorten the clan to a prefix: FCVale, FCEcho and FCRune. Read the roster aloud to make sure everyone has a distinct callout.</p>
       <p>A high-quality gamer name needs to be versatile. It should be easy to pronounce over voice communications, memorable enough for teammates to recall days later, and unique enough to be available across multiple services. Avoiding excessive numbers and complex spellings ensures your identity remains strong wherever you play.</p>
     </GamerNamesLayout>
   );

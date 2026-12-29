@@ -5,6 +5,7 @@ import {
   META_OR_EDGE_PATHS,
 } from '../routing/routeCatalog.js';
 import { isValidSlug } from '../../utils/pageLoader.js';
+import { LEGACY_ROUTE_MAP } from '../routing/legacyRoutes.js';
 
 /**
  * Known static SPA paths — alias of catalog for tooling (`productionValidation`, legacy imports).
@@ -28,28 +29,7 @@ export const sanitizePathname = (pathname) => {
 export const getClosestValidRoute = (pathname) => {
   const sanitized = sanitizePathname(pathname);
 
-  const legacyMap = {
-    '/cool-names': '/gamer-names/cool',
-    '/funny-names': '/gamer-names/funny',
-    '/valorant-names': '/gamer-names',
-    '/fortnite-names': '/gamer-names',
-    '/fortnite-tryhard-names': '/gamer-names',
-    '/cool-gamer-bio': '/gamer-bio-generator',
-    '/funny-gamer-bio': '/gamer-bio-generator',
-    '/roblox-names-generator': '/roblox-names',
-    '/roblox-cool-names': '/roblox-names/cool',
-    '/roblox-funny-names': '/roblox-names/funny',
-    '/roblox-aesthetic-names': '/roblox-names/aesthetic',
-    '/roblox-tryhard-names': '/roblox-names/tryhard',
-    '/gamer-names-generator': '/gamer-names',
-    '/cool-gamer-names': '/gamer-names/cool',
-    '/funny-gamer-names': '/gamer-names/funny',
-    '/pro-gamer-names': '/gamer-names/pro',
-    '/edgy-gamer-names': '/gamer-names/edgy',
-    '/league-of-legends-names': '/league-of-legends',
-  };
-
-  return legacyMap[sanitized] || null;
+  return LEGACY_ROUTE_MAP[sanitized] || null;
 };
 
 export const isLegacyRoute = (pathname) => {

@@ -84,10 +84,11 @@ export const LOL_HUB_SECTIONS = [
     ],
   },
   {
-    title: 'Lanes, not a keyword zoo',
+    title: 'Try your name in a duo callout',
     bullets: [
-      'Each lane below is a real cultural axis players recognize—pro minimal, sweaty ranked, Korean-adjacent romanization, etc.',
-      'We expand slowly: depth and editorial voice first, URL count second.',
+      'Say "Herald is missing" out loud. If your team hears a map objective instead of your name, try a less ambiguous one-word tag like Fable.',
+      'Pair a short name with a longer one. Mero and Sevra are easy to distinguish, while Mero and Mera can sound alike over voice chat.',
+      'For a matching duo, share the joke instead of the spelling: OopsAllMid and ZeroMana.',
     ],
   },
 ];
@@ -99,8 +100,8 @@ export const LOL_HUB_FAQS = [
       'No. TryhardNames is an independent identity utility. League of Legends is a trademark of Riot Games, Inc.',
   },
   {
-    question: 'Why a hub instead of one generator page?',
+    question: 'Can I check whether a Riot ID is available here?',
     answer:
-      'LoL naming culture isn’t one vibe. A hub lets you pick the lane that matches how you play and how you want to be read—then explore examples and patterns with context.',
+      'No. These are name ideas, not reserved accounts. Check the full game name and tagline in your Riot account before settling on a combination.',
   },
 ];

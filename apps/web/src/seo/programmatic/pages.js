@@ -648,7 +648,7 @@ const STYLE_DEFS = {
   best: {
     label: 'Best',
     tone: 'curated',
-    titleNoun: 'Gaming Names',
+    titleNoun: 'Names',
     hooks: ['best', 'top', 'popular'],
     dos: ['Choose a name that is brandable across platforms.', 'Prefer readability over cleverness.', 'Keep it easy to type.'],
     donts: ['Avoid names you can’t pronounce.', 'Avoid long numbers.', 'Avoid overcomplication.'],
@@ -692,7 +692,7 @@ const STYLE_DEFS = {
   smp: {
     label: 'SMP',
     tone: 'server',
-    titleNoun: 'Minecraft Names',
+    titleNoun: 'Names',
     hooks: ['SMP', 'survival', 'server'],
     dos: ['Pick a calm, story-friendly word.', 'Use builder/cottagecore/forest vibes if it fits.', 'Keep it easy to type on Java/Bedrock.'],
     donts: ['Avoid sweat-coded words if you play chill SMP.', 'Avoid ultra-generic “BlockGuy”.', 'Avoid noisy suffixes unless they are part of your brand.'],
@@ -714,7 +714,7 @@ const STYLE_DEFS = {
   pvp: {
     label: 'PvP',
     tone: 'competitive',
-    titleNoun: 'Minecraft Names',
+    titleNoun: 'Names',
     hooks: ['PvP', 'competitive', 'duels'],
     dos: ['Keep it short for tab list fights.', 'Choose sharp words (flick, clutch, edge).', 'Prefer clean spelling over leetspeak.'],
     donts: ['Avoid long multi-word names.', 'Avoid year suffixes.', 'Avoid symbol spam (servers may strip).'],
@@ -736,7 +736,7 @@ const STYLE_DEFS = {
   bedwars: {
     label: 'Bedwars',
     tone: 'competitive',
-    titleNoun: 'Minecraft Names',
+    titleNoun: 'Names',
     hooks: ['Bedwars', 'PvP', 'clutch'],
     dos: ['Use short, clip-friendly words.', 'Pick one signature word to build your identity.', 'Avoid clutter so it looks good on overlays.'],
     donts: ['Avoid long jokes if you’re comp.', 'Avoid overused “BedWarrior”.', 'Avoid random numbers.'],
@@ -758,7 +758,7 @@ const STYLE_DEFS = {
   survival: {
     label: 'Survival',
     tone: 'cozy',
-    titleNoun: 'Minecraft Names',
+    titleNoun: 'Names',
     hooks: ['survival', 'building', 'SMP'],
     dos: ['Use cozy words (hearth, lantern, meadow).', 'Pick a craft/role (smith, ranger).', 'Keep it story-friendly.'],
     donts: ['Avoid overly aggressive words for chill survival.', 'Avoid edgy terms if you’re RP-focused.', 'Avoid spammy punctuation.'],
@@ -780,7 +780,7 @@ const STYLE_DEFS = {
   medieval: {
     label: 'Medieval',
     tone: 'roleplay',
-    titleNoun: 'Minecraft Names',
+    titleNoun: 'Names',
     hooks: ['medieval', 'kingdom', 'RP'],
     dos: ['Use titles and archetypes (Knight, Scribe).', 'Pick one strong fantasy noun (steel, ember).', 'Keep it pronounceable.'],
     donts: ['Avoid modern slang (breaks RP).', 'Avoid too many titles.', 'Avoid overlong names.'],
@@ -986,7 +986,7 @@ const STYLE_DEFS = {
   realistic: {
     label: 'Realistic',
     tone: 'roleplay',
-    titleNoun: 'RP Names',
+    titleNoun: 'Names',
     hooks: ['realistic', 'identity', 'roleplay'],
     dos: ['Use believable name + surname.', 'Match the server setting (modern vs mafia).', 'Keep it easy to read in chat.'],
     donts: ['Avoid meme names for serious RP.', 'Avoid edgy spam.', 'Avoid excessive symbols.'],
@@ -1052,7 +1052,7 @@ const STYLE_DEFS = {
   luxury: {
     label: 'Luxury',
     tone: 'roleplay',
-    titleNoun: 'RP Names',
+    titleNoun: 'Names',
     hooks: ['luxury', 'premium', 'clean'],
     dos: ['Use premium words (gold, crown, district).', 'Keep it short and elegant.', 'Match your character archetype.'],
     donts: ['Avoid tacky spelling.', 'Avoid long numbers.', 'Avoid too many modifiers.'],
@@ -1631,6 +1631,64 @@ function buildNames({ category, keyword }) {
   return collectionBases(category + '/' + keyword);
 }
 
+// Worked examples use the names in each collection rather than generic game tips.
+const COLLECTION_GUIDES = {
+  'minecraft/medieval': {
+    title: 'Medieval Minecraft Names for Knights, Builders and Kingdoms',
+    description: 'Choose a medieval Minecraft name for your character, castle or guild. Compare knight titles, place names and matching surnames for a roleplay server.',
+    sections: [
+      {
+        title: 'Name the character and the castle separately',
+        content: 'ThornKeep sounds like a destination. SirBram sounds like someone who lives there. Try them in a chat message: "Meet SirBram at ThornKeep." If both names sound like places, give the player a job instead: ValeWarden or ElmArcher.',
+      },
+      {
+        title: 'Build a house name your friends can share',
+        content: [
+          'For a royal guard, keep Alder and vary the role: AlderKnight, AlderScout and AlderSmith.',
+          'For rival houses, keep the role and switch the material: FlintSquire and OakSquire.',
+          'For a builder, try a landmark such as RowanForge. Shorten it to Rowan in voice chat and keep the full name on the workshop sign.',
+        ],
+      },
+    ],
+  },
+  'minecraft/cool': {
+    title: 'Cool Minecraft Usernames for Builders, Explorers and PvP',
+    description: 'Compare Minecraft usernames inspired by blocks, biomes and movement. Try names like Glowvine and BasaltRun, with variations for a solo player or duo.',
+    sections: [
+      {
+        title: 'Choose a name that sounds right in chat',
+        content: 'Try saying "Follow EnderTrail" and "Follow DeepSlate." The first suggests a player who scouts ahead. The second sounds like a material, which can be confusing when your team is calling out blocks. Change one half to make it personal: SlateRun or DeepOrbit.',
+      },
+      {
+        title: 'Turn a build palette into a pair of usernames',
+        content: [
+          'For a lush cave base, pair Glowvine with MossDrift. The names share a setting but start with different sounds.',
+          'For a Nether route, pair BasaltRun with BlazeGlass. If both get shortened to B in chat, switch the second to EmberGlass.',
+          'For a coastal base, keep Bay in AmethystBay and change the material to Prism or Copper for a shorter alternative.',
+        ],
+      },
+    ],
+  },
+  'roblox/cute': {
+    title: 'Cute Roblox Names and Matching Username Ideas for Friends',
+    description: 'Find cute Roblox username ideas for solo avatars and matching pairs. Compare PeachPaws, BerryBun and BobaBug, then try a variation if your favorite is taken.',
+    sections: [
+      {
+        title: 'Match with a friend without looking identical',
+        content: 'PeachPaws and PeachPuff look almost the same in a busy player list. Try PeachPaws and BerryBun instead. Both use a fruit and a repeated first sound, but the opening letters tell you who is who before you finish reading.',
+      },
+      {
+        title: 'Keep the nickname your friends already use',
+        content: [
+          'If everyone calls you Boba, change the ending of BobaBug to get BobaBloom or BobaBell.',
+          'For a trio, give everyone a different first word and share a theme: MiniMuffin, HoneyPuff and BerryBun.',
+          'If your avatar changes often, start with a short name like Pipkin. Try PipkinPop for a playful variation that does not depend on one outfit.',
+        ],
+      },
+    ],
+  },
+};
+
 function buildTitle({ category, keyword }) {
   const cat = CATEGORY_DEFS[category];
   const style = STYLE_DEFS[keyword];
@@ -1815,10 +1873,11 @@ export function getProgrammaticPageBySlug(slug) {
   const [category, keyword] = normalized.split('/').filter(Boolean);
 
   const pageSlug = buildSlug(category, keyword);
-  const title = buildTitle({ category, keyword });
-  const description = buildDescription({ category, keyword });
+  const guide = COLLECTION_GUIDES[pageSlug];
+  const title = guide ? guide.title + ' | TryhardNames' : buildTitle({ category, keyword });
+  const description = guide?.description ?? buildDescription({ category, keyword });
   const h1 = buildH1({ category, keyword });
-  const sections = buildSections({ category, keyword });
+  const sections = guide?.sections ?? buildSections({ category, keyword });
   const names = buildNames({ category, keyword });
   const faqs = buildFaqs({ category, keyword });
   const related = buildRelated({ category, keyword });

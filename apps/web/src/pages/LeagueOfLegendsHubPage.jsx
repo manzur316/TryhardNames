@@ -22,8 +22,8 @@ export default function LeagueOfLegendsHubPage() {
   return (
     <>
       <SeoHead
-        title="League of Legends Summoner Names — Identity Hub | TryhardNames"
-        description="Explore LoL-native summoner name lanes: pro minimal, sweaty ranked, clean and Korean-inspired handles, aesthetic and funny—curated identity, not generic generator spam."
+        title="League of Legends Names and Riot ID Ideas | TryhardNames"
+        description="Compare short League of Legends names, ranked tags and funny duo ideas. Explore 13 styles and try examples like Elrin, Herald and OopsAllMid."
         path={LOL_HUB_PATH}
         ogType="article"
         jsonLd={jsonLd}
@@ -34,14 +34,14 @@ export default function LeagueOfLegendsHubPage() {
 
           <div className="relative max-w-5xl mx-auto px-4 sm:px-6 py-14 sm:py-16 md:py-20 text-center space-y-6">
             <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] text-slate-600 dark:text-dark-400">
-              Identity universe
+              Riot ID ideas
             </p>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-[-0.035em] leading-tight text-slate-950 dark:text-dark-50 text-balance">
-              League of Legends summoner identity
+              League of Legends names
             </h1>
             <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-dark-300 max-w-2xl mx-auto leading-relaxed font-medium text-balance">
-              Pick a lane that matches how you want to be read in client, lobby, and op.gg—then explore patterns,
-              examples, and a generator grounded in that lane.
+              Try Elrin for a short callout, Herald for a map reference or OopsAllMid for an ARAM joke.
+              Pick a style to compare names and generate your own variations.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
               <Link
@@ -63,7 +63,7 @@ export default function LeagueOfLegendsHubPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-12">
           <section>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-dark-50 mb-6 text-center md:text-left">
-              Identity lanes
+              Browse names by style
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {LOL_IDENTITY_LANES.map((lane, index) => (
@@ -78,7 +78,7 @@ export default function LeagueOfLegendsHubPage() {
                   </h3>
                   <p className="mt-2 text-sm text-slate-600 dark:text-dark-400 leading-relaxed">{lane.blurb}</p>
                   <p className="mt-3 text-xs font-semibold text-slate-500 dark:text-dark-500">
-                    Explore lane →
+                    See names →
                   </p>
                 </Link>
               ))}

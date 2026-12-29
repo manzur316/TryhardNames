@@ -2,7 +2,7 @@ export const LEGACY_ROUTE_MAP = {
   '/clan-name-generator': '/gamer-names',
   '/cool-names': '/gamer-names/cool',
   '/funny-names': '/gamer-names/funny',
-  '/valorant-names': '/gamer-names',
+  '/valorant-names': '/valorant/tryhard',
   '/fortnite-names': '/gamer-names',
   '/free-fire-names': '/free-fire-tryhard-names',
   '/fortnite-tryhard-names': '/gamer-names',
