@@ -6,8 +6,8 @@ import { getPrerenderPaths, prerenderDestination } from '../../src/seo/prerender
 import { absoluteUrl } from '../../src/seo/paths.js';
 import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
-import { adsenseVerification } from '../../scripts/adsense.js';
-import { ADSENSE_ENABLED, isProgrammaticSeoPath } from '../../src/config/adsPhase1.js';
+import { adsenseClient, adsenseVerification } from '../../scripts/adsense.js';
+import { allowsCollectionAds } from '../../src/config/adsPhase1.js';
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
@@ -42,11 +42,32 @@ test('AdSense verification is optional and never serves ads or exposes private s
   }
   assert.doesNotMatch(home, /adsbygoogle/);
   assert.doesNotMatch(read('_app.html'), /google-adsense-account|adsbygoogle/);
-  assert.equal(ADSENSE_ENABLED, false);
-  for (const path of ['/account', '/id/sample', '/auth/callback', '/gaming-passport', '/players', '/sign-in']) {
-    assert.equal(isProgrammaticSeoPath(path), false, path);
+});
+
+test('display requires an explicit switch and the matching publisher', () => {
+  const env = { ADSENSE_PUBLISHER_ID: 'pub-6167882091783844' };
+  for (const value of [undefined, '', '1', 'false', 'TRUE']) {
+    assert.equal(adsenseClient({ ...env, ADSENSE_ENABLED: value }), null);
   }
-  assert.equal(isProgrammaticSeoPath('/valorant/sweaty'), true);
+  assert.equal(adsenseClient({ ...env, ADSENSE_ENABLED: 'true' }), 'ca-' + env.ADSENSE_PUBLISHER_ID);
+  for (const id of [undefined, 'pub-1234567890123456']) {
+    assert.throws(() => adsenseClient({ ADSENSE_ENABLED: 'true', ADSENSE_PUBLISHER_ID: id }));
+  }
+});
+
+test('only real name collections can request ads; prerender never requests an impression', () => {
+  for (const path of ['/', '/account', '/id/sample', '/auth/callback', '/gaming-passport', '/players', '/sign-in',
+    '/sign-up', '/leaderboards', '/favorites', '/roblox-names/missing', '/missing/genre', '/404',
+    '/terms-of-service', '/privacy-policy', '/contact', '/nickname-symbols', '/stylish-text-generator']) {
+    assert.equal(allowsCollectionAds(path), false, path);
+  }
+  for (const path of ['/valorant/sweaty', '/roblox/cute', '/general/best', '/gamer-names/pro/',
+    '/gamer-names', '/roblox-names', '/roblox-names/tryhard', '/free-fire-tryhard-names']) {
+    assert.equal(allowsCollectionAds(path), true, path);
+  }
+  for (const path of getPrerenderPaths()) {
+    assert.doesNotMatch(read(prerenderDestination(path).slice(1)), /adsbygoogle|tn-collection-ad/, path);
+  }
 });
 
 test('public support points to email, not the retired form endpoint', () => {

@@ -1,49 +1,15 @@
-/**
- * AdSense Fase 1 — configuración (sin anuncios activos).
- * `ADSENSE_ENABLED` se activa solo tras aprobación e inserción del script de AdSense.
- *
- * @see AdSlot in `src/components/ads/AdSlot.jsx`
- */
+import { APP_REGISTERED_STATIC_PATHS } from '../core/routing/routeCatalog.js';
+import { getAllProgrammaticSlugs } from '../seo/programmatic/pages.js';
 
-import { TOPIC_HUB_ROUTES } from '../seo/programmatic/topicHubRoutes.js';
-import { isValidSlug } from '../utils/pageLoader.js';
+export const ADSENSE_CLIENT = import.meta.env?.ADSENSE_CLIENT || null;
+export const COLLECTION_SLOT = '2041887438';
 
-export const ADSENSE_ENABLED = false;
+const categories = new Set(getAllProgrammaticSlugs().map(slug => '/' + slug));
+const collections = new Set(APP_REGISTERED_STATIC_PATHS.filter(path =>
+  /^\/(roblox|gamer)-names(?:\/|$)/.test(path) || path === '/free-fire-tryhard-names'
+));
 
-/** Formatos reservados para prevenir CLS cuando se activen anuncios */
-export const AD_SLOT_MIN_HEIGHT_PX = { default: 280, mobile: 250 };
-
-const TOPIC_HUB_PATHS = TOPIC_HUB_ROUTES.map((r) => r.path);
-
-/**
- * Rutas que nunca mostrarán anuncios (denylist estricta).
- * Incluye home, herramientas core, identidad y trust.
- */
-export const ADS_ROUTE_DENYLIST = new Set([
-  '/',
-  '/identity-kit',
-  '/stylish-text-generator',
-  '/nickname-symbols',
-  '/gamer-bio-generator',
-  '/favorites',
-  '/leaderboards',
-  '/players',
-  '/about',
-  '/contact',
-  '/privacy-policy',
-  '/terms-of-service',
-  '/404',
-  '/league-of-legends',
-  ...TOPIC_HUB_PATHS,
-]);
-
-/**
- * Programmatic: solo `/:category/:keyword` resuelto por `SeoTemplate` vía `DynamicPage`.
- * El componente de anuncio comprobará la ruta al activar Fase 1.
- */
-export function isProgrammaticSeoPath(pathname) {
-  if (!pathname || pathname === '/') return false;
-  const p = pathname.replace(/\/+$/, '') || '/';
-  if (ADS_ROUTE_DENYLIST.has(p)) return false;
-  return isValidSlug(p);
+export function allowsCollectionAds(pathname) {
+  const path = pathname.replace(/\/+$/, '');
+  return collections.has(path) || categories.has(path);
 }

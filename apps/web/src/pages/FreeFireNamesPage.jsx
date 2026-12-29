@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
+import AdSlot from '@/components/ads/AdSlot.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
 import HeroIdentitySection from '@/components/identity/HeroIdentitySection.jsx';
 
@@ -48,6 +49,7 @@ export default function FreeFireNamesPage() {
         <h2 className="text-xl font-bold mb-3 dark:text-white">A four-player roster test</h2>
         <p className="leading-7">Put VXFlare, VXFlash, VXFlick and VXFrost side by side. They look coordinated, but three start with the same sound. Keep VXFlare and swap the others for VXMint, VXRuvo and VXCape. Now each player has a different first syllable and the guild still has a shared identity.</p>
       </section>
+      <AdSlot />
       <section className="tn-questions">
         <h2 className="text-xl font-bold mb-4 dark:text-white">Frequently asked questions</h2>
         {questions.map(({ question, answer }) => <details key={question} className="mb-3">

@@ -3,6 +3,7 @@ import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Gamepad2, Type } from 'lucide-react';
 import SeoHead from '@/seo/SeoHead.jsx';
+import AdSlot from '@/components/ads/AdSlot.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
 import { NamesGrid, TrendingNames } from '@/core/components/index.js';
 import { getCategoriesForType, getHubPicks, getNamesByCategory } from '../services/nameGeneratorService.js';
@@ -71,6 +72,7 @@ function Lane({
 
       <article className="tn-lane-guide">
         {children}
+        <AdSlot />
         <h2>Frequently Asked Questions</h2>
         {faqs.map(({q,a}) => (
           <details key={q}>

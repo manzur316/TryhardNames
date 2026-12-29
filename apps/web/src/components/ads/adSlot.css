@@ -1,0 +1,23 @@
+.tn-collection-ad {
+  width: min(100%, 970px);
+  margin-inline: auto;
+  padding-block: 24px;
+  text-align: center;
+  color: var(--tn-muted);
+  font: 600 13px/18px var(--tn-face);
+}
+
+.tn-collection-ad > .adsbygoogle {
+  display: block;
+  width: 100%;
+  height: 100px;
+  margin-top: 8px;
+}
+
+@media (min-width: 768px) {
+  .tn-collection-ad > .adsbygoogle { height: 90px; }
+}
+
+.tn-collection-ad:has(> .adsbygoogle[data-ad-status="unfilled"]) {
+  display: none;
+}
