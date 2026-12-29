@@ -1,7 +1,7 @@
 import { exchangeCodeForSession as exchangeCodeForSessionRequest } from './authService.js';
 
 export const AUTH_CALLBACK_ERROR = 'Sign-in could not be completed. Please try again.';
-export const AUTH_CALLBACK_MISSING_SESSION = 'No active session was found after auth callback.';
+export const AUTH_CALLBACK_MISSING_SESSION = 'No active session found. Please sign in to TryhardNames again.';
 
 export function parseAuthCallbackParams(search = '', hash = '') {
   const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);

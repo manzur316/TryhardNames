@@ -11,9 +11,9 @@ export function normalizeAuthError(error) {
     return 'Please wait a moment before trying again.';
   }
   if (message.includes('network') || message.includes('fetch')) {
-    return 'Auth service is unreachable. Check the local Supabase stack.';
+    return 'Could not reach TryhardNames. Check your connection and try again.';
   }
-  return 'Auth request could not be completed.';
+  return 'We could not complete your request. Please try again.';
 }
 
 export async function signUpWithEmail(client, { email, password }, origin) {
@@ -38,7 +38,7 @@ export async function signInWithEmail(client, { email, password }) {
 export async function signInWithGoogle(client, { enabled, origin } = {}) {
   requireClient(client);
   if (!enabled) {
-    return { ok: false, error: 'Google sign-in is disabled for this environment.' };
+    return { ok: false, error: 'Google sign-in is currently unavailable.' };
   }
 
   const { data, error } = await client.auth.signInWithOAuth({

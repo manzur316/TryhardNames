@@ -8,7 +8,7 @@ import './privateRobloxProbe.css';
 const MESSAGES = {
   account_already_linked: 'This Roblox account is already linked to another Passport.',
   rate_limited: 'Wait one minute before starting another authorization.',
-  sign_in_required: 'Sign in again, then restart the Roblox connection.',
+  sign_in_required: 'Sign in to TryhardNames again, then restart the Roblox connection.',
   invalid_attempt: 'This connection expired or belongs to another session. Start again.',
   private_passport_required: 'Roblox testing currently requires a private Passport.',
 };
@@ -88,7 +88,7 @@ export default function PersistentRobloxConnections({ ownerId, onConnectionChang
   return <section className="gp-roblox-probe" id="gp-roblox-linked" tabIndex={-1} aria-label="Linked Roblox accounts">
     <div className="gp-section-heading"><h2>Roblox</h2><span className="gp-roblox-private"><LockKeyhole size={14} />Private connection</span></div>
     {(pending || failed) && <div className="gp-feedback" role="status">
-      {pending ? <><span>Authorization received. Confirm the link to this Passport.</span><button className="gp-button" disabled={busy} onClick={() => act('complete')}><Check size={16} />Confirm link</button></>
+      {pending ? <><span>Link this Roblox account to your TryhardNames Passport? This does not publish it.</span><button className="gp-button" disabled={busy} onClick={() => act('complete')}><Check size={16} />Confirm link</button></>
         : <><span>Roblox authorization could not be completed.</span><button className="gp-button" onClick={clearResult}>Dismiss</button></>}
     </div>}
     {accounts.map((account) => <article className="gp-roblox-account" key={account.id}>

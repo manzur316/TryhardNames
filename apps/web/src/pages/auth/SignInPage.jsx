@@ -75,7 +75,7 @@ export default function SignInPage() {
       {seo}
       <section className="tn-access-intro">
         <img src="/art/passport.webp" alt="" width="320" height="200" />
-        <h1 className="text-slate-950 dark:text-white">Sign in to TryHardNames</h1>
+        <h1 className="text-slate-950 dark:text-white">Sign in to TryhardNames</h1>
         <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
           Open your Gaming Passport and pick up where you left off with your saved names.
         </p>

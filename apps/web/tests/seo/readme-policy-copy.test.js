@@ -30,7 +30,8 @@ describe('README and public policy copy', () => {
 
   it('documents Gaming Passport privacy boundaries', () => {
     assert.match(privacySource, /Gaming Passport starts as a private draft/);
-    assert.match(privacySource, /Google is Parent Auth only/);
+    assert.match(privacySource, /Google only signs you in to TryhardNames/);
+    assert.match(privacySource, /Your Google account is never shown as a gaming proof/);
     assert.match(privacySource, /Riot data is not currently collected in production/);
     assert.match(privacySource, /Provider tokens will stay server-side when implemented/);
   });

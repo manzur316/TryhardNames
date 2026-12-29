@@ -59,7 +59,7 @@ export default function AuthCallbackPage() {
 
   const seo = (
     <SeoHead
-      title="Auth Callback | TryhardNames"
+      title="Signing in | TryhardNames"
       description="Finish signing in to your private TryhardNames account."
       path="/auth/callback"
       noIndex
@@ -72,7 +72,7 @@ export default function AuthCallbackPage() {
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-16 text-center">
       {seo}
-      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">Auth callback</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">TryhardNames</p>
       <h1 className="text-3xl font-semibold text-slate-950 dark:text-white">{error ? 'Could not finish sign-in' : 'Finishing sign-in...'}</h1>
       {error ? (
         <>

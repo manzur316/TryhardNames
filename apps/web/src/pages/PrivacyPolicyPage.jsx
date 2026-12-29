@@ -9,7 +9,7 @@ const PrivacyPolicyPage = () => {
     <>
     <SeoHead
       title="Privacy Policy – TryhardNames"
-      description="How TryhardNames collects, uses, and protects data for public tools, Parent Auth, and private Gaming Passport drafts."
+      description="How TryhardNames collects, uses, and protects data for public tools, your account and Gaming Passport."
       path="/privacy-policy"
     />
     <div className="tn-info bg-gradient-dark text-dark-300 font-sans py-10 px-4 flex-grow flex flex-col">
@@ -23,7 +23,7 @@ const PrivacyPolicyPage = () => {
             <p className="text-dark-300 leading-relaxed">
               Welcome to TryhardNames. We respect your privacy and are committed to protecting your personal data.
               This Privacy Policy explains how we handle information when you visit our website, use our free tools,
-              sign in with Parent Auth, or manage a private Gaming Passport draft.
+              sign in to TryhardNames, or manage a private Gaming Passport draft.
             </p>
           </section>
 
@@ -34,7 +34,7 @@ const PrivacyPolicyPage = () => {
             </p>
             <ul className="list-disc pl-6 space-y-2 text-dark-300">
               <li><strong>Information you provide:</strong> For example, if you contact us (such as name, email address, and message content).</li>
-              <li><strong>TryhardNames account and Parent Auth information:</strong> For example, account email, user ID, session state, and provider identifiers needed to sign you into TryhardNames.</li>
+              <li><strong>TryhardNames account information:</strong> For example, account email, user ID, session state, and provider identifiers needed to sign you into TryhardNames.</li>
               <li><strong>Gaming Passport private draft fields:</strong> For example, alias, avatar URL, short bio, and visual presentation choices that you save in your private draft.</li>
               <li><strong>Usage data:</strong> Such as pages viewed, approximate region from IP, browser type, device type, and timestamps. This helps us understand performance and fix issues.</li>
               <li><strong>Cookies and similar technologies:</strong> Small files or storage used to remember preferences, measure traffic, and support security.</li>
@@ -42,11 +42,10 @@ const PrivacyPolicyPage = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-bold text-dark-50 mb-4">3. Gaming Passport, Parent Auth, and Future Providers</h2>
+            <h2 className="text-2xl font-bold text-dark-50 mb-4">3. Gaming Passport, sign-in and linked accounts</h2>
             <p className="text-dark-300 leading-relaxed mb-4">
-              Parent Auth is the account system used to sign into TryhardNames. Google Auth signs users into
-              TryhardNames only. Google is Parent Auth only and is not shown as a gaming proof, badge, or public
-              provider account.
+              We use Supabase to manage sign-in by email or Google. Google only signs you in to TryhardNames.
+              Your Google account is never shown as a gaming proof, badge or public provider account.
             </p>
             <ul className="list-disc pl-6 space-y-2 text-dark-300">
               <li>Account email and user ID may be used to own a private Gaming Passport draft.</li>

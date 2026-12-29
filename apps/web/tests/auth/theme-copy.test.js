@@ -23,6 +23,16 @@ const authUnavailable = readSource('pages/auth/AuthUnavailable.jsx');
 const accountAndAuthPages = [accountPage, signInPage, signUpPage, authCallbackPage, authUnavailable].join('\n');
 
 describe('Account/Auth theme copy contract', () => {
+  it('uses TryhardNames throughout sign-in without developer instructions', () => {
+    assert.match(signInPage, /Sign in to TryhardNames/);
+    assert.match(signUpPage, /Create your TryhardNames account/);
+    assert.doesNotMatch(accountAndAuthPages, /Parent Auth|Auth callback|Auth not configured|local Supabase|anon key/i);
+    for (const name of ['Steam', 'Roblox', 'Bungie', 'Osu']) {
+      const linking = readSource('gaming-passport/components/Persistent' + name + 'Connections.jsx');
+      assert.match(linking, /your TryhardNames Passport/);
+      assert.match(linking, /This does not publish it/);
+    }
+  });
   it('keeps Account functional surfaces paired for light and dark modes', () => {
     assert.match(accountSurface, /border-slate-200\/80 bg-white\/80[\s\S]*dark:border-white\/10 dark:bg-white\/\[0\.04\]/);
     assert.match(accountSurface, /text-slate-950 dark:text-white/);

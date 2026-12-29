@@ -51,7 +51,7 @@ const TermsOfServicePage = () => {
               <li>You must not impersonate another person, player, creator, team, brand, or organization.</li>
               <li>You must not submit content, avatars, names, images, or profile details that you do not have rights to use.</li>
               <li>TryhardNames does not guarantee provider approval, provider availability, proof availability, ranking accuracy, MMR, ELO, or competitive status.</li>
-              <li>Google Auth is Parent Auth only and is not a gaming proof, badge, or public provider account.</li>
+              <li>Google only signs you in to TryhardNames. Your Google account is not a gaming proof, badge, or public provider account.</li>
             </ul>
           </section>
 

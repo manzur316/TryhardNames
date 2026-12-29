@@ -12,7 +12,7 @@ import {
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 
 const REQUIREMENT_LABELS = Object.freeze({
-  parent_auth: 'Parent Auth session',
+  parent_auth: 'Sign in to TryhardNames',
   owner: 'Owner-controlled Passport',
   passport: 'Private draft',
   publication_consent: 'Publication consent',

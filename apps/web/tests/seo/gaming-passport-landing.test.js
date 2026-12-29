@@ -62,9 +62,9 @@ describe('Unified Gaming Passport workspace and policy', () => {
   });
 
   it('keeps Parent Auth and future linked providers separate', () => {
-    assert.match(pageSource, /Parent Auth/);
-    assert.match(pageSource, /Riot and Discord will be linked accounts after sign-in/);
-    assert.match(pageSource, /LeagueOfLegendsAdapter/);
+    assert.match(pageSource, /Sign in to TryhardNames with Google or email/);
+    assert.match(pageSource, /Riot and Discord are planned as linked accounts, not sign-in methods/);
+    assert.doesNotMatch(pageSource, /Parent Auth|LeagueOfLegendsAdapter|RiotProvider/);
   });
 
   it('renders the Riot legal notice visibly in page source', () => {

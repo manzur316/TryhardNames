@@ -65,7 +65,7 @@ export default function SignUpPage() {
       return;
     }
 
-    setMessage('Check your email to confirm the account, then sign in.');
+    setMessage('Check your email to confirm your TryhardNames account, then sign in.');
   }
 
   async function handleGoogle() {
@@ -82,7 +82,7 @@ export default function SignUpPage() {
       {seo}
       <section className="tn-access-intro">
         <img src="/art/identity.webp" alt="" width="320" height="200" />
-        <h1 className="text-slate-950 dark:text-white">Create your account</h1>
+        <h1 className="text-slate-950 dark:text-white">Create your TryhardNames account</h1>
         <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 dark:text-slate-300">
           Save names across devices and create your Gaming Passport. You decide when to publish it.
         </p>

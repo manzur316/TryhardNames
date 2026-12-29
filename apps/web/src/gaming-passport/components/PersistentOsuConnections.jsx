@@ -48,7 +48,7 @@ export default function PersistentOsuConnections({ auth, passportReady, onHighli
           await request('complete');
           if (cancelled) return;
           const saved = await request('status');
-          if (!cancelled) { setConnections(saved.connections); setMessage('osu! linked to your private Passport.'); }
+          if (!cancelled) { setConnections(saved.connections); setMessage('osu! linked to your TryhardNames Passport. This does not publish it.'); }
         } else setConnections(status.connections);
       } catch (failure) { if (!cancelled) setError(failure.message); }
       finally { if (!cancelled) setLoading(false); }

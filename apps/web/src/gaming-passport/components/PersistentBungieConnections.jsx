@@ -88,7 +88,7 @@ export default function PersistentBungieConnections({ ownerId, onConnectionChang
   return <section className="gp-steam-probe" id="gp-bungie-linked" tabIndex={-1} aria-label="Linked Bungie accounts">
     <div className="gp-section-heading"><h2>Bungie</h2><span className="gp-steam-status"><LockKeyhole size={14} />Private connection</span></div>
     {(pending || failed) && <div className="gp-feedback" role="status">
-      {pending ? <><span>Bungie verified your identity. Save this connection to your Passport?</span><button className="gp-button" disabled={busy} onClick={() => act('complete')}><Check size={16} />Confirm Bungie link</button></>
+      {pending ? <><span>Link this Bungie account to your TryhardNames Passport? This does not publish it.</span><button className="gp-button" disabled={busy} onClick={() => act('complete')}><Check size={16} />Confirm Bungie link</button></>
         : <><span>Bungie sign-in could not be completed.</span><button className="gp-button" onClick={clearResult}>Dismiss</button></>}
     </div>}
     {accounts.map((account) => <article key={account.id}>

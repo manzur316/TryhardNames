@@ -172,7 +172,7 @@ export const AuthProvider = ({ children }) => {
 };
 
 function authNotConfigured() {
-  return { ok: false, error: 'Supabase Parent Auth is not configured.' };
+  return { ok: false, error: 'TryhardNames sign-in is temporarily unavailable.' };
 }
 
 function getCurrentOrigin() {
