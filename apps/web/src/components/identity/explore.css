@@ -64,12 +64,14 @@
   content:'';flex:1;height:11px;transform:skew(-40deg);
   background:linear-gradient(90deg,#a75bff 0 3.3%,transparent 3.3% 3.6%,#8637d7 3.6% 4.2%,transparent 4.2%),linear-gradient(#687e99,#687e99) right center/95% 1px no-repeat;
 }
-.ex-games{grid-template-columns:repeat(5,minmax(0,1fr));gap:1.05cqw;margin:1.9cqw 0 3cqw}
+.ex-games{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.05cqw;margin:1.9cqw 0 3cqw}
 .ex-games .ex-cut{--cut:13px;--ex-color:#ff314d;min-height:8.8cqw;padding:1.9cqw 1.5cqw;align-items:flex-start;overflow:hidden}
 .ex-games a:nth-child(2){--ex-color:#ba65ff}
 .ex-games a:nth-child(3){--ex-color:#b9bd2e}
 .ex-games a:nth-child(4){--ex-color:#ff972e}
 .ex-games a:nth-child(5){--ex-color:#439bff}
+.ex-games a:nth-child(6){--ex-color:#ff6043}
+.ex-games a>svg.lucide-flame{height:auto;width:34%;bottom:-12%}
 .ex-games .ex-cut::before{background:linear-gradient(132deg,color-mix(in srgb,var(--ex-color) 31%,transparent),transparent 55%),linear-gradient(-26deg,color-mix(in srgb,var(--ex-color) 24%,transparent),transparent 55%),var(--ex-surface)}
 .ex-games a>svg{position:absolute;inset:auto 0 0 auto;width:43%;z-index:-1;color:var(--ex-color);filter:drop-shadow(0 0 10px currentColor)}
 .ex-games a>span{display:flex;align-items:center;gap:.8cqw;font:700 1.8cqw/1.13 Rajdhani,sans-serif;letter-spacing:-.03em}
@@ -103,8 +105,6 @@
   .ex-tools div span{font-size:6cqw}
   .ex-cut>svg:last-child:not(.ex-games svg){width:4cqw}
   .ex-games .ex-cut{min-height:83px;padding:15px}
-  .ex-games .ex-cut:last-child{grid-column:1/-1}
-  .ex-games .ex-cut:last-child>svg{width:27%}
   .ex-games a>span{font-size:clamp(18px,4.7cqw,23px)}
   .ex-games span svg{width:17px}
   .ex-by-game{font-size:19px;gap:12px}

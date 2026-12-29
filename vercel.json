@@ -186,6 +186,10 @@
       "destination": "/fortnite/tryhard.html"
     },
     {
+      "source": "/free-fire-tryhard-names",
+      "destination": "/free-fire-tryhard-names.html"
+    },
+    {
       "source": "/gamer-bio-generator",
       "destination": "/gamer-bio-generator.html"
     },
@@ -533,6 +537,11 @@
       "permanent": true
     },
     {
+      "source": "/free-fire-names",
+      "destination": "/free-fire-tryhard-names",
+      "permanent": true
+    },
+    {
       "source": "/fortnite-tryhard-names",
       "destination": "/gamer-names",
       "permanent": true
@@ -660,6 +669,11 @@
     {
       "source": "/gaming-passport.html",
       "destination": "/gaming-passport",
+      "permanent": true
+    },
+    {
+      "source": "/free-fire-tryhard-names.html",
+      "destination": "/free-fire-tryhard-names",
       "permanent": true
     },
     {

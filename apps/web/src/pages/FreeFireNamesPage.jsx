@@ -1,95 +1,65 @@
-import React, { useState } from 'react';
-import { Helmet } from 'react-helmet';
-import Breadcrumb from '@/components/Breadcrumb.jsx';
-import GameNameGenerator from '@/components/GameNameGenerator.jsx';
-import GamePageSEOContent from '@/components/GamePageSEOContent.jsx';
-import GameFAQSection from '@/components/GameFAQSection.jsx';
-import ExploreMoreToolsSection from '@/components/ExploreMoreToolsSection.jsx';
-import AdPlaceholderZone from '@/components/AdPlaceholderZone.jsx';
-import { Shield } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React from 'react';
 import { Link } from 'react-router-dom';
+import SeoHead from '@/seo/SeoHead.jsx';
+import { faqPageSchema } from '@/seo/schema.js';
+import HeroIdentitySection from '@/components/identity/HeroIdentitySection.jsx';
 
-const FreeFireNamesPage = () => {
-  const [genCount, setGenCount] = useState(0);
+const source = { sourcePath: '/free-fire-tryhard-names', sourceLabel: 'Free Fire Names' };
+const examples = [
+  ['First into a fight', 'RushTempo, FlareTap, PeakDash', 'Lead with a quick sound. RushTempo cuts through voice chat even when a teammate shortens it to Rush.'],
+  ['Cover and support', 'GlooVale, CoverMint, QuietWall', 'Pair a familiar piece of cover with an unexpected ending. GlooVale is easier to call out than a string of numbers after Gloo.'],
+  ['Short solo tags', 'Ruvo, Firo, Yara', 'Try two syllables if you switch between solo and squad play. Read each tag aloud before you settle on one.'],
+  ['Matching guild names', 'VXFlare, VXMint, VXRuvo', 'Keep the prefix identical and vary the first sound after it. Flare, Mint and Ruvo stay distinct even without the guild tag.'],
+];
+const questions = [
+  { question: 'Are these Free Fire names available?',
+    answer: 'Only the game can confirm that. TryhardNames does not check the player registry or change your nickname. Check the spelling and any rename cost in the game before confirming.' },
+  { question: 'How can I make a taken name my own?',
+    answer: 'Keep the part your squad already calls you. If PeakDash is taken and everyone says Dash, try CapeDash or VXDash instead of changing every letter.' },
+  { question: 'Can I add symbols to a Free Fire nickname?',
+    answer: 'Keep a plain version first. Test one separator at a time in the game preview. If it appears as a box or the game rejects it, switch back to the plain version.' },
+];
 
-  const wordLibraries = {
-    prefixes: ['Booyah', 'Toxic', 'Pro', 'King', 'Boss', 'Dark', 'Killer', 'Sniper', 'Head', 'One'],
-    core: ['Hunter', 'Shooter', 'Gamer', 'Boy', 'Girl', 'Legend', 'Master', 'God', 'Devil', 'Ghost'],
-    suffixes: ['FF', 'YT', 'Boss', 'Pro', 'Max', '999', '007', 'X', 'Z', 'VIP']
-  };
-
-  const trendingNames = ['Booyah★Hunter', 'ToxicShooter', 'ProGamer', 'KingBoy', 'BossGirl', 'DarkLegend', 'KillerMaster', 'SniperGod'];
-
-  return (
-    <>
-      <Helmet>
-        <title>Free Fire Names — Mobile BR Tags & Guild Handles | TryhardNames</title>
-        <meta name="description" content="Free Fire name ideas for MVP screens and guild rosters—stylish tags tuned for mobile BR." />
-      </Helmet>
-
-      <div className="bg-background text-foreground flex-grow flex flex-col">
-        <section className="relative py-12 md:py-16 min-h-[350px] md:min-h-[400px] flex flex-col justify-center px-4 overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <img src="https://images.unsplash.com/photo-1588621207699-e72cc8813c1e" alt="Free Fire Background" className="w-full h-full object-cover opacity-10" />
-            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background to-background"></div>
-          </div>
-          
-          <div className="container mx-auto max-w-4xl relative z-10 text-center space-y-6">
-            <Breadcrumb items={[{ name: 'Free Fire Names', path: '/free-fire-tryhard-names' }]} />
-            <h1 className="text-3xl md:text-5xl font-bold text-foreground tracking-tight text-balance">
-              <span className="block">Free Fire name tags</span>
-              <span className="block mt-3 text-lg sm:text-xl md:text-2xl font-semibold text-orange-400/95">
-                Lobby-clear · Booyah-ready
-              </span>
-            </h1>
-            <p className="text-lg md:text-xl text-foreground/80 font-medium">Mobile-first handles for MVP screens and guild lists.</p>
-          </div>
-        </section>
-
-        <AdPlaceholderZone position="top" />
-
-        <section className="container mx-auto max-w-4xl px-4 py-8 md:py-12">
-          <GameNameGenerator 
-            gameName="Free Fire" 
-            wordLibraries={wordLibraries} 
-            trendingNames={trendingNames} 
-            onGenerate={() => setGenCount(c => c + 1)}
-          />
-          
-          {genCount >= 3 && (
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }} 
-              animate={{ opacity: 1, y: 0 }} 
-              className="mt-8 bg-gradient-to-r from-card to-background border border-secondary/30 rounded-xl p-6 text-center shadow-refined"
-            >
-              <h3 className="text-xl font-bold text-foreground mb-2">Squad tags</h3>
-              <p className="text-sm text-foreground/70 mb-4">Short clan handles that stay legible in rosters and killfeeds.</p>
-              <Link to="/clan-name-generator" className="inline-flex items-center px-6 py-3 bg-secondary/10 text-secondary border border-secondary/30 rounded-lg hover:bg-secondary hover:text-white transition-all duration-300 font-medium">
-                <Shield className="w-4 h-4 mr-2" /> Clan name ideas
-              </Link>
-            </motion.div>
-          )}
-        </section>
-
-        <div className="container mx-auto px-4">
-          <GamePageSEOContent game="free-fire" />
-        </div>
-
-        <AdPlaceholderZone position="mid" />
-
-        <div className="container mx-auto px-4">
-          <GameFAQSection game="free-fire" />
-        </div>
-
-        <div className="container mx-auto px-4">
-          <ExploreMoreToolsSection game="free-fire" />
-        </div>
-
-        <AdPlaceholderZone position="bottom" />
-      </div>
-    </>
-  );
-};
-
-export default FreeFireNamesPage;
+export default function FreeFireNamesPage() {
+  return <div className="tn-home text-slate-900 dark:text-dark-300">
+    <SeoHead
+      title="Free Fire Tryhard Names & Nickname Generator | TryhardNames"
+      description="Generate Free Fire nicknames by style and length. Compare short solo names, matching guild tags and squad callouts, then copy or save your favorites."
+      path={source.sourcePath}
+      jsonLd={[faqPageSchema(questions)]}
+    />
+    <HeroIdentitySection game="free-fire" source={source}
+      title="Free Fire tryhard names" intro="Short nicknames for solo runs, squads and guilds."
+      example={{ base: 'GlooShift', digits: '27', symbol: '' }}/>
+    <div className="mx-auto w-full max-w-4xl px-5 pb-16 space-y-10">
+      <section>
+        <h2 className="text-2xl font-bold mb-3 dark:text-white">Free Fire nickname ideas by play style</h2>
+        <p className="leading-7">A name has two jobs in a squad: it has to stand out on a small screen and sound different from the other three names in a callout. Here are four ways to test both.</p>
+        <dl className="mt-5 divide-y divide-slate-300 dark:divide-slate-700">
+          {examples.map(([role, names, tip]) => <div key={role} className="grid sm:grid-cols-3 gap-2 py-5">
+            <dt className="font-semibold dark:text-white">{role}</dt>
+            <dd className="sm:col-span-2 leading-7">
+              <strong className="block text-teal-800 dark:text-cyan-300">{names}</strong>{tip}
+            </dd>
+          </div>)}
+        </dl>
+      </section>
+      <section>
+        <h2 className="text-xl font-bold mb-3 dark:text-white">A four-player roster test</h2>
+        <p className="leading-7">Put VXFlare, VXFlash, VXFlick and VXFrost side by side. They look coordinated, but three start with the same sound. Keep VXFlare and swap the others for VXMint, VXRuvo and VXCape. Now each player has a different first syllable and the guild still has a shared identity.</p>
+      </section>
+      <section className="tn-questions">
+        <h2 className="text-xl font-bold mb-4 dark:text-white">Frequently asked questions</h2>
+        {questions.map(({ question, answer }) => <details key={question} className="mb-3">
+          <summary>{question}</summary><p>{answer}</p>
+        </details>)}
+      </section>
+      <nav aria-label="Related name tools" className="flex flex-wrap gap-5 font-semibold underline underline-offset-4">
+        <Link to="/nickname-symbols">Nickname symbols</Link>
+        <Link to="/stylish-text-generator">Stylish text</Link>
+        <Link to="/gamer-names">More gamer names</Link>
+      </nav>
+      <p className="text-sm">TryhardNames is an independent tool and is not affiliated with Garena.</p>
+    </div>
+  </div>;
+}

@@ -8,6 +8,7 @@ const hubPages = ['/roblox-names', '/gamer-names', '/league-of-legends'];
 
 /** Indexable static routes not covered by hub/tool/dynamic lists */
 const staticPages = [
+  '/free-fire-tryhard-names',
   '/about',
   '/contact',
   '/privacy-policy',

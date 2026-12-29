@@ -25,6 +25,7 @@ const HomePage = () => {
     { label: 'Call of Duty', to: '/cod/sweaty' },
     { label: 'Counter-Strike 2', to: '/cs2/pro' },
     { label: 'League of Legends', to: '/league-of-legends' },
+    { label: 'Free Fire', to: '/free-fire-tryhard-names' },
   ];
 
   return (

@@ -202,7 +202,10 @@ const PrivacyPolicyPage = () => {
             </p>
             <p className="text-dark-300 leading-relaxed">
               We use analytics tools (such as Google Analytics) to understand aggregated usage. These tools may collect device and usage information as described by their providers.
-              We configure analytics to prioritize privacy where possible (for example IP anonymization where available).
+              We disable Google signals and advertising personalization in Google Analytics. Our Google tag defaults
+              to denying advertising storage and use of data for advertising. In the European Economic Area, the
+              United Kingdom and Switzerland, it also defaults to denying analytics storage. When storage is denied,
+              Google may still receive measurement requests without analytics cookies.
             </p>
           </section>
 

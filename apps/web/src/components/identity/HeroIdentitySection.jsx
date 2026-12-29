@@ -9,17 +9,17 @@ import PassportSpotlight from './PassportSpotlight.jsx';
 import { drawPicks, firstPick, formatPick, outputFit } from './generatorModel.js';
 import './generator.css';
 
-function SavePick({ name }) {
+function SavePick({ name, source }) {
   const { isFavorite, addFavorite, removeFavorite, isLoading } = useContext(FavoritesContext);
   const { locked, run } = useAsyncLock();
   const saved = isFavorite(name);
   const label = saved ? 'Remove ' + name + ' from saved picks' : 'Save ' + name;
   function toggle() {
     run(async () => {
-      if (saved) await removeFavorite(name);
-      else if (await addFavorite(name, 'General', 'General', 'Neutral', { sourcePath: '/', sourceLabel: 'Name generator' })) {
-        recordEvent('home_save');
-      }
+      if (saved) return removeFavorite(name);
+      const meta = source || { sourcePath: '/', sourceLabel: 'Name generator' };
+      const added = await addFavorite(name, 'General', 'General', 'Neutral', meta);
+      if (added && !source) recordEvent('home_save');
     });
   }
   return <button type="button" className="tn-save" onClick={toggle} aria-label={label} title={label}
@@ -28,14 +28,14 @@ function SavePick({ name }) {
   </button>;
 }
 
-function CopyPick({ name }) {
+function CopyPick({ name, source }) {
   const { locked, run } = useAsyncLock();
   const { key, trigger } = useTransientKey();
   function copy() {
     run(async () => {
       const result = await copyTextToClipboard(name);
       trigger(result.ok ? 'Copied' : 'Retry');
-      if (result.ok) recordEvent('home_copy');
+      if (result.ok && !source) recordEvent('home_copy');
     });
   }
   const Icon = key === 'Copied' ? Check : Copy;
@@ -51,29 +51,32 @@ function Switch({ label, active, onToggle, locked }) {
   </button>;
 }
 
-function Filter({ label, choices, value, onChange }) {
+function Filter({ label, choices, value, onChange, disabled }) {
   return <label>{label}
-    <select value={value} onChange={event => onChange(event.target.value)}>
+    <select value={value} disabled={disabled} onChange={event => onChange(event.target.value)}>
       {Object.entries(choices).map(([id, text]) => <option key={id} value={id}>{text}</option>)}
     </select>
   </label>;
 }
 
-const defaults = { game: '', style: '', length: '' };
-export default function HeroIdentitySection() {
-  const [picks, setPicks] = useState(() => typeof window === 'undefined' ? [firstPick] : drawPicks(false));
+export default function HeroIdentitySection({
+  game = '', title = 'Find your next gaming name',
+  intro = 'Generate unique, stylish nicknames for any game.', example = firstPick, source,
+}) {
+  const defaults = { game, style: '', length: '' };
+  const [picks, setPicks] = useState(() => typeof window === 'undefined' ? [example] : drawPicks(false, null, defaults));
   const [numbers, setNumbers] = useState(false);
   const [useSymbols, setUseSymbols] = useState(true);
   const [expanded, setExpanded] = useState(false);
   const [filters, setFilters] = useState(defaults);
   const recent = useRef([]);
-  const active = Object.values(filters).filter(Boolean).length;
+  const active = Object.keys(filters).filter(key => filters[key] !== defaults[key]).length;
   const symbols = !filters.game && useSymbols;
 
   function generate(batch, next = filters) {
     recent.current = [...picks.map(pick => pick.base), ...recent.current].slice(0, 40);
     setPicks(drawPicks(batch, picks[0].base, next, recent.current));
-    recordEvent('home_generate');
+    if (!source) recordEvent('home_generate');
   }
   function changeFilters(next) {
     setFilters(next);
@@ -88,8 +91,8 @@ export default function HeroIdentitySection() {
 
   return <section className="tn-generator-hero" aria-labelledby="tn-generator-heading">
     <div className="tn-generator-intro">
-      <h1 id="tn-generator-heading">Find your next gaming name</h1>
-      <p>Generate unique, stylish nicknames for any game.</p>
+      <h1 id="tn-generator-heading">{title}</h1>
+      <p>{intro}</p>
     </div>
     <div id="generator" className="tn-generator-panel">
       <div className="tn-caption">
@@ -98,11 +101,11 @@ export default function HeroIdentitySection() {
           onClick={() => setExpanded(value => !value)}>
           <SlidersHorizontal size={17} aria-hidden="true"/>Filters{active > 0 && <span>{active}</span>}
         </button>
-        <SavePick name={name}/>
+        <SavePick name={name} source={source}/>
       </div>
       <div id="tn-filters" hidden={!expanded}>
         <div className="tn-filter-row">
-          <Filter label="Game" choices={{ '': 'Any game', ...games }} value={filters.game}
+          <Filter label="Game" choices={{ '': 'Any game', ...games }} value={filters.game} disabled={Boolean(game)}
             onChange={game => changeFilters({ ...filters, game })}/>
           <Filter label="Style" choices={{ '': 'All styles', ...styles }} value={filters.style}
             onChange={style => changeFilters({ ...filters, style })}/>
@@ -117,7 +120,7 @@ export default function HeroIdentitySection() {
             {mark && <span>{mark}</span>}<bdi>{letters}</bdi>{mark && <span>{mark}</span>}
           </span>
         </div>
-        <CopyPick key={name} name={name}/>
+        <CopyPick key={name} name={name} source={source}/>
       </div>
       <div className="tn-generator-controls">
         <div className="tn-buttons">
@@ -134,13 +137,13 @@ export default function HeroIdentitySection() {
         </div>
       </div>
       {filters.game && <p id="tn-compatible" className="tn-compatible">
-        {games[filters.game]} · Letters and optional numbers only. Choose Any game to use symbols.
+        {games[filters.game]} · Letters and optional numbers only.{!game && ' Choose Any game to use symbols.'}
       </p>}
       {syncError && <p role="status" className="tn-save-notice">{syncError}</p>}
       {names.length > 1 && <div className="tn-more">
         <h3 role="status">9 more names</h3>
         <ul>{names.slice(1).map(item => <li key={item}>
-          <bdi>{item}</bdi><SavePick name={item}/><CopyPick name={item}/>
+          <bdi>{item}</bdi><SavePick name={item} source={source}/><CopyPick name={item} source={source}/>
         </li>)}</ul>
       </div>}
     </div>

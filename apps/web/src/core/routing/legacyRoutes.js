@@ -4,6 +4,7 @@ export const LEGACY_ROUTE_MAP = {
   '/funny-names': '/gamer-names/funny',
   '/valorant-names': '/gamer-names',
   '/fortnite-names': '/gamer-names',
+  '/free-fire-names': '/free-fire-tryhard-names',
   '/fortnite-tryhard-names': '/gamer-names',
   '/cool-gamer-bio': '/gamer-bio-generator',
   '/funny-gamer-bio': '/gamer-bio-generator',

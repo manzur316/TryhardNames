@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parse, parseFragment, serialize } from 'parse5';
 import { getPrerenderPaths, prerenderDestination } from '../src/seo/prerender.js';
 import { absoluteUrl } from '../src/seo/paths.js';
+import { adsenseVerification } from './adsense.js';
 
 process.env.NODE_ENV = 'production';
 // Rendering is offline and anonymous; provider APIs must never run at build time.
@@ -11,6 +12,8 @@ globalThis.fetch = () => { throw new Error('Network access is forbidden during p
 const { renderPage } = await import('../.prerender/entry-prerender.js');
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const verification = adsenseVerification(process.env.ADSENSE_PUBLISHER_ID);
+if (verification) await writeFile(path.join(dist, 'ads.txt'), verification.adsTxt);
 const template = await readFile(path.join(dist, 'index.html'), 'utf8');
 await writeFile(path.join(dist, '_app.html'), template);
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
@@ -33,6 +36,7 @@ for (const route of paths) {
   const root = find(document, node => attr(node, 'id') === 'root');
   head.childNodes = head.childNodes.filter(node => node.tagName !== 'title' && attr(node, 'data-react-helmet') === undefined);
   append(head, parseFragment(rendered.head).childNodes);
+  if (route === '/' && verification) append(head, parseFragment(verification.meta).childNodes);
   root.childNodes = [];
   append(root, parseFragment(rendered.body).childNodes);
   root.attrs.push({name:'data-prerendered', value:'true'});

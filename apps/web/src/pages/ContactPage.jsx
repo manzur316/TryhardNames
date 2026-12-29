@@ -1,214 +1,43 @@
 import './infoPages.css';
-import React, { useState } from 'react';
+import React from 'react';
+import { Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import SeoHead from '@/seo/SeoHead.jsx';
-import apiServerClient from '@/lib/apiServerClient.js';
-import { Button } from '@/components/ui/button.jsx';
-import { Input } from '@/components/ui/input.jsx';
-import { Textarea } from '@/components/ui/textarea.jsx';
-import { Mail, MessageSquare, Send, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-const ContactPage = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
-  const [status, setStatus] = useState('idle'); // idle, loading, success, error
-  const [errorMessage, setErrorMessage] = useState('');
+const support = 'support@tryhardnames.com';
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    // Basic validation
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      setStatus('error');
-      setErrorMessage('Please fill out all fields.');
-      return;
-    }
-
-    setStatus('loading');
-    setErrorMessage('');
-
-    try {
-      const response = await apiServerClient.fetch('/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to send message');
-      }
-
-      setStatus('success');
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    } catch (error) {
-      console.error('Contact form error:', error);
-      setStatus('error');
-      setErrorMessage(error.message || 'An unexpected error occurred. Please try again later.');
-    }
-  };
-
-  return (
-    <>
+export default function ContactPage() {
+  return <>
     <SeoHead
-      title="Contact TryhardNames – Support & Feedback"
-      description="Reach the TryhardNames team for tool feedback, partnerships, or general questions about our free gaming generators."
+      title="Contact TryhardNames | Support & Feedback"
+      description="Contact TryhardNames about name generators, Gaming Passport, public profile reports or privacy requests."
       path="/contact"
     />
-    <div className="tn-info bg-gradient-dark text-dark-300 font-sans selection:bg-accent-cyan/30 py-12 px-4 flex-grow flex flex-col">
-      <div className="w-full mx-auto max-w-5xl">
-
-        <div className="text-center mb-9 space-y-4">
-          <h1 className="text-4xl md:text-5xl font-black text-dark-50 tracking-tight">
-            Get in <span className="text-accent-cyan">Touch</span>
-          </h1>
-          <p className="text-lg text-dark-300 max-w-2xl mx-auto">
-            Have a question, suggestion, or just want to say hi? Fill out the form below and our team will get back to you as soon as possible.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Contact Info */}
-          <div className="lg:col-span-1 space-y-6 order-last lg:order-none">
-            <div className="tn-neon-card p-6">
-              <div className="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center mb-6">
-                <Mail className="w-6 h-6 text-accent-cyan" />
-              </div>
-              <h3 className="text-xl font-bold text-dark-50 mb-2">Email Us</h3>
-              <p className="text-dark-300 mb-4">For general inquiries and support.</p>
-              <a href="mailto:support@tryhardnames.com" className="text-accent-cyan hover:text-accent-cyan/80 font-medium transition-colors">
-                support@tryhardnames.com
-              </a>
-            </div>
-
-            <div className="tn-neon-card p-6" data-tone="violet">
-              <div className="w-12 h-12 rounded-xl bg-accent-cyan/10 flex items-center justify-center mb-6">
-                <MessageSquare className="w-6 h-6 text-accent-cyan" />
-              </div>
-              <h3 className="text-xl font-bold text-dark-50 mb-2">Community</h3>
-              <p className="text-dark-300">
-                Public Discord and other community channels will be linked here when they are officially launched. Until then,
-                please use email for feedback and support.
-              </p>
-            </div>
+    <div className="tn-info flex-grow px-5 py-12">
+      <div className="mx-auto max-w-2xl">
+        <header className="text-center">
+          <h1 className="font-bold">Contact TryhardNames</h1>
+          <p>Questions about a name, a public profile or your account? Email our team.</p>
+          <a href={'mailto:' + support} className="inline-flex items-center gap-2 py-5 font-bold underline underline-offset-4">
+            <Mail size={18} aria-hidden="true"/>{support}
+          </a>
+        </header>
+        <section className="tn-legal mt-6 space-y-6 leading-7">
+          <div>
+            <h2 className="mb-2 text-lg font-bold">Generator feedback</h2>
+            <p>Include the page link, the game and the style you selected. For copying or display issues, include your browser and device.</p>
           </div>
-
-          {/* Contact Form */}
-          <div className="lg:col-span-2 tn-info-panel">
-            {status === 'success' ? (
-              <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
-                <div className="w-20 h-20 bg-accent-green/10 rounded-full flex items-center justify-center mb-4">
-                  <CheckCircle2 className="w-10 h-10 text-accent-green" />
-                </div>
-                <h3 className="text-2xl font-bold text-dark-50">Message Sent!</h3>
-                <p className="text-dark-300 max-w-md">
-                  Thanks for reaching out. We've received your message and will get back to you shortly.
-                </p>
-                <Button
-                  onClick={() => setStatus('idle')}
-                  variant="outline"
-                  className="mt-8 border-dark-700 tn-info-action tn-secondary"
-                >
-                  Send Another Message
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {status === 'error' && (
-                  <div className="bg-destructive/10 border border-destructive/20 text-destructive p-4 rounded-lg flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-                    <p>{errorMessage}</p>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <label htmlFor="name" className="text-sm font-medium text-dark-300">Your Name</label>
-                    <Input
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="John Doe"
-                      className="bg-dark-700 border-dark-700 text-dark-50 placeholder:text-dark-400 focus-visible:ring-accent-cyan focus-visible:border-accent-cyan"
-                      disabled={status === 'loading'}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="email" className="text-sm font-medium text-dark-300">Email Address</label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      placeholder="john@example.com"
-                      className="bg-dark-700 border-dark-700 text-dark-50 placeholder:text-dark-400 focus-visible:ring-accent-cyan focus-visible:border-accent-cyan"
-                      disabled={status === 'loading'}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="subject" className="text-sm font-medium text-dark-300">Subject</label>
-                  <Input
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    placeholder="How can we help?"
-                    className="bg-dark-700 border-dark-700 text-dark-50 placeholder:text-dark-400 focus-visible:ring-accent-cyan focus-visible:border-accent-cyan"
-                    disabled={status === 'loading'}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="message" className="text-sm font-medium text-dark-300">Message</label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Type your message here..."
-                    className="min-h-[150px] bg-dark-700 border-dark-700 text-dark-50 placeholder:text-dark-400 focus-visible:ring-accent-cyan focus-visible:border-accent-cyan resize-y"
-                    disabled={status === 'loading'}
-                  />
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={status === 'loading'}
-                  className="w-full tn-info-action"
-                >
-                  {status === 'loading' ? (
-                    <span className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      Sending...
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-2">
-                      Send Message <Send className="w-4 h-4" />
-                    </span>
-                  )}
-                </Button>
-              </form>
-            )}
+          <div>
+            <h2 className="mb-2 text-lg font-bold">Gaming Passport and public profiles</h2>
+            <p>For account linking issues, name the platform and describe the step that failed. To report a public profile, include its public link and the content you want us to review.</p>
           </div>
-        </div>
+          <div>
+            <h2 className="mb-2 text-lg font-bold">Privacy requests</h2>
+            <p>Tell us which information you want to access, correct or remove. Never send passwords, sign-in codes, authorization links or API keys.</p>
+            <Link className="inline-block mt-3 underline underline-offset-4" to="/privacy-policy">Privacy policy</Link>
+          </div>
+        </section>
       </div>
     </div>
-    </>
-  );
-};
-
-export default ContactPage;
+  </>;
+}

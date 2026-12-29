@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Gamepad2 } from 'lucide-react';
+import { ArrowRight, Flame, Gamepad2 } from 'lucide-react';
 import { communityEnabled } from '../../config/communityRelease.js';
 import './explore.css';
 
@@ -23,6 +23,7 @@ function ToolIcon({ name }) {
 }
 
 function GameArt({ game }) {
+  if (game === 5) return <Flame aria-hidden="true" strokeWidth={1} fill="currentColor" fillOpacity=".25"/>;
   return <svg viewBox="0 0 120 112" fill="none" stroke="currentColor" strokeWidth="2.1" aria-hidden="true">
     {game===1 ? <path d="M99 3 44 65H68L42 108 103 49H76Z" fill="currentColor" fillOpacity=".33"/>
       :game===2 ? [0,25,50].map(y => <path key={y} transform={'translate(0 '+y+')'} d="m40 51 30-30 30 30V36L70 6 40 36Z" fill="currentColor" fillOpacity=".55"/>)

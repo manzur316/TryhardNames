@@ -49,6 +49,7 @@ export const nameGroups = [
   ]],
   ['Game hubs', [
     ['/league-of-legends', 'League of Legends'],
+    ['/free-fire-tryhard-names', 'Free Fire Names'],
     ['/valorant/sweaty', 'Sweaty Valorant Names'],
     ['/valorant/aesthetic', 'Aesthetic Valorant Names'],
     ['/fortnite/tryhard', 'Tryhard Fortnite Names'],

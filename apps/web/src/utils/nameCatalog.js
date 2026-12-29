@@ -5,6 +5,7 @@ export const games = {
   valorant: 'Valorant', fortnite: 'Fortnite', roblox: 'Roblox', minecraft: 'Minecraft',
   cs2: 'Counter-Strike 2', apex: 'Apex Legends', 'gta-rp': 'GTA RP', cod: 'Call of Duty',
   'league-of-legends': 'League of Legends',
+  'free-fire': 'Free Fire',
 };
 
 export const styles = {
@@ -63,6 +64,7 @@ const palettes = {
 
 // Two directions per game allow both style-led and game-led compounds.
 const worlds = {
+  'free-fire': ['Gloo Rush Drop Peak Clock Cape Booyah Sky Zone Clash Guild Flare', 'Tap Cover Dash Vault Peak Wall Rush Drop Zone Ace Shift Squad'],
   valorant: ['Spike Lotus Split Haven Ascent Breeze Fade Flank Pearl Flash Neon Bind', 'Peek Flick Dash Aim Drift Entry Smoke Tap Clutch Retake Angle Site'],
   fortnite: ['Storm Sky Edit Crank Chug Tilt Loot Drop Glider Coral Rift Island', 'Build Ramp Pump Drop Zone Glide Crown Cone Edit Box Storm Vault'],
   roblox: ['Brick Pixel Stud Blox Obby Build Tower Block Avatar Park Plaza Spawn', 'Obby Blox Tycoon Tower Build Studio Runner Brick Jump Maker Quest Park'],
@@ -77,6 +79,7 @@ const worlds = {
 // Compact handles carry the sounds of the selected world even when a full
 // compound would exceed the letter budget.
 const sounds = {
+  'free-fire': 'Fi Re Bo Ya Fe Ru Ro Ka Al Mi Di Te',
   valorant: 'Va Je Lo Ra Ha Xe Ne Fa Pe Sa Te Ko',
   fortnite: 'Fo Ki Zo Ti Ri Skye Lu Pa So To Fi Gu',
   roblox: 'Ro Bo Ki Pi To Bi Mo Lo Do Jo Po Zu',

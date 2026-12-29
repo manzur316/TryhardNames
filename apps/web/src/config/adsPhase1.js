@@ -5,7 +5,8 @@
  * @see AdSlot in `src/components/ads/AdSlot.jsx`
  */
 
-import { TOPIC_HUB_ROUTES } from '@/seo/programmatic/topicHubRoutes.js';
+import { TOPIC_HUB_ROUTES } from '../seo/programmatic/topicHubRoutes.js';
+import { isValidSlug } from '../utils/pageLoader.js';
 
 export const ADSENSE_ENABLED = false;
 
@@ -44,10 +45,5 @@ export function isProgrammaticSeoPath(pathname) {
   if (!pathname || pathname === '/') return false;
   const p = pathname.replace(/\/+$/, '') || '/';
   if (ADS_ROUTE_DENYLIST.has(p)) return false;
-  const parts = p.split('/').filter(Boolean);
-  if (parts.length !== 2) return false;
-  const [segA] = parts;
-  // Feature sections use the same /a/b shape as programmatic URLs — never treat as ad surfaces here.
-  if (segA === 'roblox-names' || segA === 'gamer-names') return false;
-  return true;
+  return isValidSlug(p);
 }

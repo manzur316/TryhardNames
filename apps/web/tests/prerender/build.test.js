@@ -6,10 +6,54 @@ import { getPrerenderPaths, prerenderDestination } from '../../src/seo/prerender
 import { absoluteUrl } from '../../src/seo/paths.js';
 import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
+import { adsenseVerification } from '../../scripts/adsense.js';
+import { ADSENSE_ENABLED, isProgrammaticSeoPath } from '../../src/config/adsPhase1.js';
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
 const read = file => readFileSync(new URL('../../dist/' + file, import.meta.url), 'utf8');
+
+test('Free Fire has one discoverable canonical page and a permanent legacy alias', () => {
+  const route = '/free-fire-tryhard-names';
+  assert.ok(getPrerenderPaths().includes(route));
+  assert.ok(read('sitemap.xml').includes('<loc>' + absoluteUrl(route) + '</loc>'));
+  assert.ok(read('index.html').includes('href="' + route + '"'));
+  assert.match(read('free-fire-tryhard-names.html'), /GlooShift/);
+  assert.deepEqual(getSeoRouting().redirects.find(r => r.source === '/free-fire-names'),
+    { source: '/free-fire-names', destination: route, permanent: true });
+});
+
+test('AdSense verification is optional and never serves ads or exposes private surfaces', () => {
+  assert.equal(adsenseVerification(), null);
+  for (const id of ['pub-0000000000000000', 'pub-123', 'pub-1234567890123456">']) {
+    assert.throws(() => adsenseVerification(id));
+  }
+  const sample = adsenseVerification('ca-pub-1234567890123456');
+  assert.deepEqual(sample, adsenseVerification('pub-1234567890123456'));
+  assert.equal(sample.adsTxt, 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
+  assert.equal(sample.meta, '<meta name="google-adsense-account" content="ca-pub-1234567890123456">');
+  const configured = adsenseVerification(process.env.ADSENSE_PUBLISHER_ID);
+  assert.equal(existsSync(new URL('../../dist/ads.txt', import.meta.url)), Boolean(configured));
+  const home = read('index.html');
+  assert.equal(home.match(/google-adsense-account/g)?.length || 0, configured ? 1 : 0);
+  if (configured) {
+    assert.ok(home.includes(configured.meta));
+    assert.equal(read('ads.txt'), configured.adsTxt);
+  }
+  assert.doesNotMatch(home, /adsbygoogle/);
+  assert.doesNotMatch(read('_app.html'), /google-adsense-account|adsbygoogle/);
+  assert.equal(ADSENSE_ENABLED, false);
+  for (const path of ['/account', '/id/sample', '/auth/callback', '/gaming-passport', '/players', '/sign-in']) {
+    assert.equal(isProgrammaticSeoPath(path), false, path);
+  }
+  assert.equal(isProgrammaticSeoPath('/valorant/sweaty'), true);
+});
+
+test('public support points to email, not the retired form endpoint', () => {
+  const html = read('contact.html');
+  assert.match(html, /mailto:support@tryhardnames\.com/);
+  assert.doesNotMatch(html, /<form\b/);
+});
 
 test('every public snapshot has content and unique metadata in the initial HTML', () => {
   for (const route of getPrerenderPaths()) {

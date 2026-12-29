@@ -17,6 +17,7 @@ import { Navigation, Breadcrumbs, LegacyRouteHandler, RouteGuard } from '@/core/
 // Feature Pages
 import { 
   StylishTextGeneratorPage,
+  FreeFireNamesPage,
   NicknameSymbolsPage,
   HomePage,
   AboutPage,
@@ -108,6 +109,7 @@ function App({ router: AppRouter = Router, location }) {
                             ))}
 
                             <Route path="/league-of-legends" element={<LeagueOfLegendsHubPage />} />
+                            <Route path="/free-fire-tryhard-names" element={<FreeFireNamesPage />} />
                             
                             {/* Lazy Loaded Roblox Routes */}
                             <Route path="/roblox-names" element={<Suspense fallback={<PageLoader />}><RobloxNamesMainPage /></Suspense>} />
