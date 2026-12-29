@@ -19,9 +19,9 @@ const games = {
   steam: { name: 'Steam', art: '/passport/backgrounds/neon-gateway.webp' },
 };
 
-export default function PublicPassportProfile({ passport, community, progress }) {
+export default function PublicPassportProfile({ passport, community, progress, countVisit = false }) {
   return <div className="gp-profile-presentation">
-    <PassportIdentityScene key={passport.slug} progress={progress?.shared === true ? progress : null}
+    <PassportIdentityScene key={passport.slug} countVisit={countVisit} progress={progress?.shared === true ? progress : null}
       alias={passport.alias} avatarUrl={passport.avatarUrl} bio={passport.bio} scene={passport.scene}
       slug={passport.slug} updatedAt={passport.updatedAt} isPublished publicPresentation community={community} gameHighlights={publicGameHighlights(passport.games)} />
     {passport.games.length > 0 && <section className="gp-public-content" id="gp-linked-games" tabIndex={-1}>

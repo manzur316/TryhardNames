@@ -91,6 +91,13 @@
 .gp-private-state > svg { color: #edc77c; }
 .gp-private-state span + span { border-left: 1px solid #746979; padding-left: 9px; }
 .gp-share-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 24px; }
+.gp-view-count { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 500 14px/1.5 'DM Sans',system-ui,sans-serif; font-variant-numeric: tabular-nums; }
+.gp-view-count span { white-space: nowrap; }
+.gp-view-count svg { color: var(--gp-cyan); }
+.gp-workspace > .gp-view-count { margin-bottom: 16px; color: var(--gp-muted); }
+.gp-workspace > .gp-view-count strong { color: var(--gp-text); }
+.gp-share-row .gp-view-count { color: #fff; text-shadow: 0 1px 4px #000; }
+.gp-share-row .gp-view-count svg { color: #80dce7; }
 .gp-button-glass { border-color: #ae94dd; background: #211c35c9; color: #f2eefa; }
 .gp-button-glass:hover:not(:disabled) { background: #413055; }
 .gp-scene-date { color: #c2becc; font-size: 11px; }

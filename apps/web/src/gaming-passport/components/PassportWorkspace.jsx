@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { ArrowRight, Check, Download, Eye, Gamepad2, LockKeyhole, Palette, Pencil, RotateCcw, Save, UserRound } from 'lucide-react';
 import { useAuth } from '@/core/hooks/useAuth.js';
 import { recordEvent } from '@/community/metrics.js';
+import ProfileViews from '@/community/ProfileViews.jsx';
 import { getSupabaseRuntime } from '@/lib/supabase/client.js';
 import { exportNodeToPng, downloadDataUrl } from '@/utils/imageExport.js';
 import { getOrCreatePrivateDraft, mapPassportToPresentationForm, updatePassportPresentation, validatePresentationInput } from '../data/passportRepository.js';
@@ -255,6 +256,7 @@ function OwnerWorkspace({ auth, community }) {
       </header>
 
       <div className="gp-save-status" aria-live="polite" data-dirty={dirty}><span className="gp-status-dot" /><span>{loading ? 'Loading your Passport...' : dirty ? 'Unsaved changes' : ownerId ? 'Account workspace' : 'Local workspace'}</span>{passport?.status === 'published' && <><span className="gp-status-divider" />Saved changes update your public profile.</>}</div>
+      {ownerId && passport?.status === 'published' && passport.slug && <ProfileViews key={passport.slug} slug={passport.slug} owner/>}
       {message && <p role="status" className="gp-feedback"><Check size={16} />{message}</p>}
       {error && <div role="alert" className="gp-feedback gp-error">{error}{ownerId && !passport && <button className="gp-button" onClick={() => setRetry((value) => value + 1)}>Retry</button>}</div>}
 

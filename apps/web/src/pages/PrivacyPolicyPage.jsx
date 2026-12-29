@@ -194,6 +194,13 @@ const PrivacyPolicyPage = () => {
           <section>
             <h2 className="text-2xl font-bold text-dark-50 mb-4">7. Analytics</h2>
             <p className="text-dark-300 leading-relaxed mb-4">
+              Published Passports show a total view count. Owners also see today and the last seven days.
+              For each profile, a random browser token limits repeat views to one per UTC day. We replace
+              these local storage tokens on the next day of use and clear earlier server tokens on the next
+              counted visit after midnight UTC. We keep daily totals, not a visitor list. Signed-in owners,
+              previews and browsers with Do Not Track or Global Privacy Control enabled do not add views.
+            </p>
+            <p className="text-dark-300 leading-relaxed mb-4">
               Our Gaming Passport counters record daily totals by action, including views of the homepage
               banner, opens from the banner or navigation, visits to public profiles and use of a suggested
               alias. The counters contain no names, search terms or account IDs. A shared link can set

@@ -5,6 +5,7 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { resolveAvatarFrame } from '../data/avatarFrames.js';
 import { resolveProfileBackground } from '../data/profileBackgrounds.js';
 import PrivateGameHighlights from './PrivateGameHighlights.jsx';
+import ProfileViews from '../../community/ProfileViews.jsx';
 import '../passport.css';
 import './privateIdentityScene.css';
 import './passportPanorama.css';
@@ -24,7 +25,7 @@ export function equippedLook(progress) {
 }
 
 export default function PassportIdentityScene({
-  progress, previewBase = false,
+  progress, previewBase = false, countVisit = false,
   alias, avatarUrl, bio, scene = {}, slug, updatedAt, privatePreview = false, publicPresentation = false, localOnly = false, isPublished = false, gameHighlights = [], probeHighlights = [], onEditAvatar, community,
 }) {
   const [brokenAvatar, setBrokenAvatar] = useState('');
@@ -81,6 +82,7 @@ export default function PassportIdentityScene({
     ) : (
       <div className="gp-share-row">
         <button className="gp-button gp-button-glass" onClick={share}><Share2 size={16} aria-hidden="true" />Share profile</button>
+        {slug && <ProfileViews slug={slug} visit={countVisit}/>}
         {updatedAt && <span className="gp-scene-date">Updated {formatSceneDate(updatedAt)}</span>}
       </div>
     )}

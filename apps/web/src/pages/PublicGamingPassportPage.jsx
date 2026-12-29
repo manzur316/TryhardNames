@@ -126,9 +126,9 @@ function PublicPassportLoaded({ passport, indexable, progress }) {
         jsonLd={indexable ? [profileSchema(passport)] : []}
       />
       <main className="gp-public bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-white">
-        {passport.schemaVersion === 2 ? <><PublicPassportProfile passport={passport} progress={progress} community={
+        {passport.schemaVersion === 2 ? <><PublicPassportProfile countVisit passport={passport} progress={progress} community={
           communityEnabled && <React.Suspense fallback={null}><CommunityPanel key={passport.slug} passport={passport} progress={progress}/></React.Suspense>
-        }/><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard passport={passport} />}
+        }/><div className="gp-public-content"><PublicProfileReportDialog slug={passport.slug} /></div></> : <PublicPassportCard countVisit passport={passport} />}
 
         {passport.schemaVersion !== 2 && <section className="gp-public-content">
           {passport.featuredProofs.length > 0 && <div>
