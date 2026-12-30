@@ -1,0 +1,76 @@
+export const brazilGuides = {
+  examples: 'Nicks para copiar',
+  faq: 'Dúvidas frequentes',
+  home: {
+    title: 'Gerador de nicks para jogos',
+    intro: 'Crie um nick curto, engraçado ou tryhard. Escolha o estilo e copie o seu favorito.',
+    description: 'Gere nicks para Free Fire, Roblox, Fortnite e Valorant. Compare dez opções, escolha o tamanho e teste versões com números ou símbolos.',
+    heading: 'Como criar um nick que a galera vai lembrar',
+    tip: 'Comece pelo apelido que você usaria na call. Se todo mundo já te chama de Lua, experimente LuaVeloz ou LuaRush. Para jogar em dupla, combine o final e mude o começo: LuaRush e SolRush ficam fáceis de distinguir mesmo no meio da partida.',
+    names: 'LuaRush SolRush Brasa Nevoa Zica VentoSul Pingo MiraBoa',
+    questions: [
+      ['Como gerar um nick de três letras?', 'Selecione 3 letras nos filtros e desligue os números e os símbolos. Use “Gerar 10” para comparar várias opções do mesmo tamanho.'],
+      ['Por que não consigo ativar os símbolos?', 'Quando você escolhe um jogo, o gerador prioriza letras e números. Volte para “Qualquer jogo” para testar enfeites e confira se o campo de destino aceita o resultado.'],
+    ],
+  },
+  'free-fire': {
+    title: 'Gerador de nicks para Free Fire',
+    intro: 'Monte um nome para o FF e teste como ele fica com a tag da sua guilda.',
+    description: 'Crie nicks tryhard para Free Fire com ideias de capa, gelo e rush. Copie nomes curtos, combine a tag da guilda e compare opções para o seu duo.',
+    heading: 'Onde colocar a tag da guilda no nick do FF',
+    tip: 'Separe o nick da tag antes de decidir. Com a tag BR, por exemplo, GeloSeco vira BRGeloSeco. Se o resultado ficar apertado, encurte a base para BRGelo. Leia o nome na tela do celular antes de confirmar a troca.',
+    names: 'GeloSeco CapaFino RushSul MiraAlta SemRecuo GeloRapido SoCapa BrasaFF',
+    questions: [
+      ['Como combinar nicks para um duo no Free Fire?', 'Escolham duas jogadas que tenham a ver com vocês. Se um segura a posição e o outro avança, experimentem GeloSul e RushSul. O final igual identifica a dupla.'],
+      ['Posso usar letras diferentes no meu nick do FF?', 'Copie a base e teste uma versão na ferramenta Letras. Confira a prévia no jogo antes de confirmar: se aparecer um quadrado ou faltar uma letra, volte à versão simples.'],
+    ],
+  },
+  roblox: {
+    title: 'Gerador de nomes para Roblox',
+    intro: 'Crie um nome de usuário fácil de digitar e um apelido para usar com os amigos.',
+    description: 'Encontre nomes para Roblox com estilos fofos, engraçados ou competitivos. Gere dez nicks por vez e aprenda a variar um nome que já está em uso.',
+    heading: 'Transforme um apelido em nome de usuário',
+    tip: 'Junte uma palavra curta a uma ação. Pipa pode virar PipaVoa, PipaGira ou PipaSobe. Se alguém já usa a primeira opção, troque o verbo antes de acrescentar números. Assim, seus amigos conseguem digitar o nome depois de ouvi-lo uma vez.',
+    names: 'PipaVoa NuvemPop BoloLunar ModoPulo CuboDoce TintaAzul PuloDuplo FitaRoxa',
+    questions: [
+      ['O gerador verifica se o nome está disponível no Roblox?', 'Não. Copie a opção que você gostou e confira a disponibilidade no próprio Roblox. Anote uma segunda ideia para o caso de a primeira já estar em uso.'],
+      ['Preciso colocar meu nome real no nick?', 'Não use dados pessoais para diferenciar seu nome. Em vez de sobrenome, escola ou ano de nascimento, combine uma cor com um objeto, como FitaRoxa.'],
+    ],
+  },
+  'roblox-rivals': {
+    title: 'Nicks tryhard para Roblox Rivals',
+    intro: 'Gere nomes curtos para o x1 ou combine nicks com seu duo no Rivals.',
+    description: 'Ache um nick para Roblox Rivals inspirado em mira, movimento e duelos. Compare nomes de poucas letras e monte uma dupla com a mesma assinatura.',
+    heading: 'Dois nicks que não se confundem na call',
+    tip: 'Mira01 e Mira02 parecem uma dupla na tela, mas os dois jogadores podem responder quando alguém chamar “Mira”. Experimente MiraX e GiroX. As primeiras sílabas distinguem os jogadores e o X no fim une o time.',
+    names: 'MiraX GiroX TiroZen PicoAlto ViraRush AlvoZ SaltoX FocoMax',
+    questions: [
+      ['Que nome combina com quem joga de sniper?', 'Escolha uma ideia ligada à precisão, como Foco ou Alvo, e teste uma terminação curta: FocoMax ou AlvoZ. Para um estilo mais discreto, experimente o filtro Minimalista.'],
+      ['Como criar um nick de x1 sem números?', 'Desative “Números”, escolha o estilo Competitivo e gere uma lista. Compare as opções em tamanho pequeno e descarte as que forem difíceis de ler.'],
+    ],
+  },
+  fortnite: {
+    title: 'Gerador de nicks tryhard para Fortnite',
+    intro: 'Encontre um nick para jogar em dupla, treinar edição ou cair no Construção Zero.',
+    description: 'Crie nomes tryhard para Fortnite com ideias de edição, rotação e fim de partida. Gere opções curtas para solo e combine nicks para seu duo.',
+    heading: 'Um nick para cada jeito de jogar Fortnite',
+    tip: 'Pense na jogada que seus amigos reconhecem de longe. Se você sempre abre a parede primeiro, teste EditNaHora. Se prefere ganhar espaço no fim da partida, experimente GiroFinal. Encurte para Edit ou Giro e veja qual soa melhor na call.',
+    names: 'EditNaHora GiroFinal ZonaSul PuxaBox PicoFrio QuedaLivre RotaZen SobeCapa',
+    questions: [
+      ['Que nick usar no Construção Zero?', 'Experimente nomes ligados à movimentação ou ao terreno, como RotaZen e PicoFrio. Assim, o nome combina com seu estilo sem depender de referências à construção.'],
+      ['Como fazer nicks combinando para duo no Fortnite?', 'Usem uma palavra em comum e duas funções diferentes. PicoSul e ZonaSul, por exemplo, formam um par sem exigir números para distinguir os jogadores.'],
+    ],
+  },
+  valorant: {
+    title: 'Gerador de nicks para Valorant',
+    intro: 'Crie um nick para a ranqueada inspirado na sua função no time.',
+    description: 'Teste nomes para Valorant com ideias de entrada, suporte e clutch. Filtre nicks por tamanho e estilo e escolha uma base para o seu Riot ID.',
+    heading: 'Escolha um nome que funcione na comunicação do time',
+    tip: 'Imagine ouvir “segura, Eco” no meio de um round. Eco também pode ser uma instrução de compra. Para evitar confusão, transforme o termo em um apelido distinto, como EcoLuz, ou escolha uma referência à sua jogada favorita, como ViraClutch.',
+    names: 'EcoLuz ViraClutch Pulso SalvaRound OndaFria MiraZen Breu FlancoSul',
+    questions: [
+      ['O gerador também cria a tag do Riot ID?', 'As sugestões são para a parte do nome antes do #. Escolha a tag separadamente na sua conta Riot e confira a combinação antes de salvar.'],
+      ['Como escolher um nick para jogar de controlador?', 'Use referências à visão e ao espaço, como Breu ou OndaFria. Se preferir algo que sirva para vários agentes, filtre por nomes curtos e teste o estilo Minimalista.'],
+    ],
+  },
+};

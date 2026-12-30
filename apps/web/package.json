@@ -6,7 +6,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --host :: --port 3000",
-    "build": "node scripts/generate-seo-routing.js --check && node scripts/generate-sitemap.js && node tools/generate-llms.js && vite build && vite build --ssr src/entry-prerender.jsx --outDir .prerender && node scripts/prerender.js && node --test tests/prerender/build.test.js",
+    "build": "node scripts/generate-seo-routing.js --check && node scripts/generate-sitemap.js && vite build && vite build --ssr src/entry-prerender.jsx --outDir .prerender && node scripts/prerender.js && node --test tests/prerender/build.test.js",
     "start": "vite preview --outDir ../../dist/apps/web --host :: --port 3000",
     "audit:tool-containers": "node ../../scripts/audit-tool-containers.mjs",
     "lint": "eslint . --quiet",
@@ -16,7 +16,9 @@
     "test:passport": "node --test tests/gaming-passport/domain.test.js tests/gaming-passport/cosmetics.test.js tests/gaming-passport/trust-safety.test.js tests/gaming-passport/workspace.test.js tests/gaming-passport/steam-publication.test.js",
     "test:auth": "node --test tests/auth/unit.test.js tests/auth/theme-copy.test.js tests/auth/account-dashboard-v2.test.js tests/auth/saved-names-persistence.test.js tests/auth/private-passport-editor-v2.test.js tests/auth/publish-runtime-commands.test.js tests/auth/provider-runtime-foundation.test.js tests/auth/passport-cosmetics-foundation.test.js tests/auth/trust-safety-controls.test.js",
     "test:auth:local": "node --test tests/auth/local.test.js",
-    "test:indexability": "node --test tests/seo/indexability.test.js"
+    "test:indexability": "node --test tests/seo/indexability.test.js tests/ai-entrances.test.js",
+    "report:ai": "node scripts/ai-entrances.js",
+    "indexnow": "node scripts/notify-indexnow.js"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

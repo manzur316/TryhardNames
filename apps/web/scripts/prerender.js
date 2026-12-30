@@ -6,6 +6,7 @@ import { getPrerenderPaths, prerenderDestination } from '../src/seo/prerender.js
 import { absoluteUrl } from '../src/seo/paths.js';
 import { adsenseVerification } from './adsense.js';
 import { indexNowKey } from './indexnow.js';
+import { buildLlmsTxt } from './llms.js';
 
 process.env.NODE_ENV = 'production';
 // Rendering is offline and anonymous; provider APIs must never run at build time.
@@ -32,6 +33,7 @@ function append(parent, nodes) {
 }
 
 const paths = getPrerenderPaths();
+const pages = [];
 for (const route of paths) {
   const rendered = await renderPage(route);
   const document = parse(template);
@@ -51,10 +53,18 @@ for (const route of paths) {
   const robots = find(head, node => attr(node, 'name') === 'robots');
   if (attr(canonical, 'href') !== absoluteUrl(route) || attr(robots, 'content') !== 'index, follow'
     || !find(root, node => node.tagName === 'h1')) throw new Error('Invalid prerender output: ' + route);
+  pages.push({
+    route,
+    url: attr(canonical, 'href'),
+    lang: rendered.lang,
+    title: find(head, node => node.tagName === 'title')?.childNodes[0]?.value,
+    description: attr(find(head, node => attr(node, 'name') === 'description'), 'content'),
+  });
   // Initial entrance animations must not hide static content when JS is disabled.
   append(head, parseFragment('<style id="prerender-visibility">#root[data-prerendered] [style*="opacity:0"]{opacity:1!important}</style>').childNodes);
   const destination = path.join(dist, prerenderDestination(route).slice(1));
   await mkdir(path.dirname(destination), {recursive:true});
   await writeFile(destination, serialize(document));
 }
-console.log('Prerendered ' + paths.length + ' public pages. Private routes use _app.html.');
+await writeFile(path.join(dist, 'llms.txt'), buildLlmsTxt(pages));
+console.log('Prerendered and listed ' + paths.length + ' public pages. Private routes use _app.html.');

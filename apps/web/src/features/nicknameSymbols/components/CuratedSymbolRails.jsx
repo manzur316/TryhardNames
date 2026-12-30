@@ -3,6 +3,7 @@ import { ToolResult } from '../../ToolResult.jsx';
 import { Copy, Check } from 'lucide-react';
 import { CURATED_GLYPHS } from '../utils/symbolCatalog.js';
 import { SYMBOL_DISCOVERY_RAILS } from '../data/symbolDiscovery.js';
+import { copyAction, symbolLocale } from '../data/symbolLocales.js';
 
 const glyphById = Object.fromEntries(CURATED_GLYPHS.map((g) => [g.id, g]));
 
@@ -10,11 +11,13 @@ const glyphById = Object.fromEntries(CURATED_GLYPHS.map((g) => [g.id, g]));
  * Editorial symbol rails — appears before the full explorer.
  */
 export const CuratedSymbolRails = ({
+  lang = 'en',
   combos = [],
   onCopy,
   copiedId,
   isDarkMode
 }) => {
+  const copy = symbolLocale(lang);
   const muted = isDarkMode ? 'text-dark-500' : 'text-slate-500';
   const card = isDarkMode ? 'bg-dark-900/80 border-dark-700' : 'bg-white border-slate-200';
 
@@ -29,7 +32,7 @@ export const CuratedSymbolRails = ({
             if (!g) return null;
             return {
               key: `g-${ref.id}`,
-              label: g.label,
+              label: copy.glyphNames?.[g.char] ?? g.label,
               display: g.char,
               copyText: g.char,
               kind: 'glyph'
@@ -46,9 +49,9 @@ export const CuratedSymbolRails = ({
           };
         })
         .filter(Boolean);
-      return { ...rail, items };
+      return { ...rail, ...copy.rails?.[rail.id], items };
     }).filter((r) => r.items.length > 0);
-  }, [comboById]);
+  }, [comboById, copy]);
 
   if (rails.length === 0) return null;
 
@@ -59,10 +62,10 @@ export const CuratedSymbolRails = ({
           id="symbol-curated-heading"
           className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-dark-500 mb-1"
         >
-          Curated picks
+          {copy.picks}
         </h2>
         <p className={`text-sm ${muted} max-w-2xl`}>
-          Select a framed name or a single symbol to copy it.
+          {copy.picksHint}
         </p>
       </div>
 
@@ -82,9 +85,12 @@ export const CuratedSymbolRails = ({
               const copyKey = `curated-${item.key}`;
               const isCopied = copiedId === copyKey;
               const isGlyph = item.kind === 'glyph';
+              const action = copyAction(copy, item.label);
+              const copyLabel = lang === 'en' ? undefined : `${action}: ${item.display}`;
 
               if (!isGlyph) return (
-                <ToolResult key={item.key} text={item.display} label={item.label} category={rail.id}
+                <ToolResult key={item.key} lang={lang} text={item.display} label={item.label} category={rail.id}
+                  copyLabel={copyLabel}
                   copied={isCopied} onCopy={()=>onCopy(item.copyText, copyKey)}/>
               );
               return (
@@ -92,12 +98,13 @@ export const CuratedSymbolRails = ({
                   key={item.key}
                   type="button"
                   onClick={() => onCopy(item.copyText, copyKey)}
-                  title="Copy"
+                  title={lang === 'en' ? copy.copy : action}
+                  aria-label={copyLabel}
                   className={`snap-start shrink-0 rounded-xl border p-3 text-left transition-colors active:scale-[0.99] flex flex-col justify-between gap-2 ${card} ${
-                    isGlyph ? 'w-[min(5.5rem,18vw)] min-h-[88px] items-center text-center' : 'w-[min(11rem,72vw)] min-h-[88px]'
+                    lang === 'en' ? 'w-[min(5.5rem,18vw)] min-h-[88px] items-center text-center' : 'w-28 min-h-[88px] items-center text-center'
                   } ${isCopied ? 'ring-2 ring-green-500/45 border-green-500/40' : 'hover:border-accent-purple/45'}`}
                 >
-                  <span className={`text-[10px] font-semibold uppercase tracking-wide line-clamp-2 ${muted}`}>
+                  <span className={`text-[10px] font-semibold uppercase tracking-wide ${lang === 'en' ? 'line-clamp-2' : 'max-w-full break-words'} ${muted}`}>
                     {item.label}
                   </span>
                   <span
@@ -110,11 +117,11 @@ export const CuratedSymbolRails = ({
                   <span className="flex items-center gap-1 text-[10px] text-accent-purple font-medium mt-auto">
                     {isCopied ? (
                       <>
-                        <Check className="w-3 h-3" aria-hidden /> Copied
+                        <Check className="w-3 h-3" aria-hidden /> {copy.copied}
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3 h-3 opacity-70" aria-hidden /> Copy
+                        <Copy className="w-3 h-3 opacity-70" aria-hidden /> {copy.copy}
                       </>
                     )}
                   </span>

@@ -13,7 +13,7 @@ export const HOME_PAGE_FAQS = [
   {
     question: 'Will my generated name be unique everywhere?',
     answer:
-      'You can draw names from handpicked collections, invented syllables and word pairs. Check the final name in your game before committing to it. Availability and platform rules vary.',
+      'No. TryhardNames suggests names but cannot check or reserve them. Try the plain version in your game first. If RushLens is taken, swap one word for a backup like RushFlare or FrostLens.',
   },
   {
     question: 'Can I use these names on console (PlayStation / Xbox)?',
@@ -28,12 +28,12 @@ export const HOME_PAGE_FAQS = [
   {
     question: 'What do people mean by a “sweaty” or tryhard name?',
     answer:
-      'Usually a competitive-sounding alias: intense verbs, clean spelling, esports-adjacent shorthand—styled to read serious in a lobby or killfeed.',
+      'Players use both terms for names that sound competitive. A short handle like Flux is easy to call out, while a name like QuickEdit hints at a play style. Neither tells you a player\'s actual rank.',
   },
   {
-    question: 'Is the stylish text tool safe to use?',
+    question: 'Why do some letters turn into boxes in my game?',
     answer:
-      'Yes—it renders styled Unicode text you can copy. No installs, no cheats; paste anywhere your platform allows Unicode.',
+      'Stylish text uses Unicode characters, not a font you install. If your game cannot display a character, try a single symbol beside a plain name instead. Keep a copy without symbols for platforms that reject them.',
   },
   {
     question: 'Is TryhardNames free?',

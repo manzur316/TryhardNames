@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { ToolResult } from '../../ToolResult.jsx';
 import { textStyles } from '@/utils/textStyleConverter.js';
 import { STYLISH_DISCOVERY_RAILS } from '../data/stylishDiscovery.js';
+import { stylishCopy } from '../data/stylishLocales.js';
 
 /**
  * Compact horizontal rails — editorial “best picks” before the full catalog.
@@ -11,8 +12,10 @@ export const CuratedStyleRails = ({
   generateStylishText,
   onCopy,
   copiedId,
-  isDarkMode
+  isDarkMode,
+  lang = 'en'
 }) => {
+  const copy = stylishCopy(lang);
   const sample = inputText || 'Tryhard';
   const muted = isDarkMode ? 'text-dark-500' : 'text-slate-500';
 
@@ -27,15 +30,15 @@ export const CuratedStyleRails = ({
           return {
             styleId,
             category: def.category,
-            name: def.name,
+            name: copy.names[styleId] ?? def.name,
             text: out.text,
             copyKey: `curated-${rail.id}-${styleId}`
           };
         })
         .filter(Boolean);
-      return { ...rail, items };
+      return { ...rail, ...copy.rails[rail.id], items };
     }).filter((r) => r.items.length > 0);
-  }, [sample, generateStylishText]);
+  }, [sample, generateStylishText, copy]);
 
   if (rails.length === 0) return null;
 
@@ -46,7 +49,7 @@ export const CuratedStyleRails = ({
           id="stylish-curated-heading"
           className="text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500 dark:text-dark-500 mb-1"
         >
-          Curated picks
+          {copy.curated}
         </h2>
       </div>
 
@@ -63,7 +66,8 @@ export const CuratedStyleRails = ({
             aria-label={rail.title}
           >
             {rail.items.map(item => (
-              <ToolResult key={item.copyKey} text={item.text} label={item.name} category={item.category}
+              <ToolResult key={item.copyKey} lang={lang} text={item.text} label={item.name} category={item.category}
+                copyLabel={copy.copyPick?.(item.name)}
                 copied={copiedId===item.copyKey} onCopy={()=>onCopy(item.text,item.copyKey)}/>
             ))}
           </div>

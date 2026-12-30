@@ -166,8 +166,24 @@
       "destination": "/de/fortnite.html"
     },
     {
+      "source": "/de/free-fire",
+      "destination": "/de/free-fire.html"
+    },
+    {
+      "source": "/de/roblox",
+      "destination": "/de/roblox.html"
+    },
+    {
       "source": "/de/roblox-rivals",
       "destination": "/de/roblox-rivals.html"
+    },
+    {
+      "source": "/de/schriftgenerator",
+      "destination": "/de/schriftgenerator.html"
+    },
+    {
+      "source": "/de/symbole",
+      "destination": "/de/symbole.html"
     },
     {
       "source": "/de/valorant",
@@ -190,8 +206,24 @@
       "destination": "/es/fortnite.html"
     },
     {
+      "source": "/es/free-fire",
+      "destination": "/es/free-fire.html"
+    },
+    {
+      "source": "/es/letras-bonitas",
+      "destination": "/es/letras-bonitas.html"
+    },
+    {
+      "source": "/es/roblox",
+      "destination": "/es/roblox.html"
+    },
+    {
       "source": "/es/roblox-rivals",
       "destination": "/es/roblox-rivals.html"
+    },
+    {
+      "source": "/es/simbolos",
+      "destination": "/es/simbolos.html"
     },
     {
       "source": "/es/valorant",
@@ -254,8 +286,24 @@
       "destination": "/fr/fortnite.html"
     },
     {
+      "source": "/fr/free-fire",
+      "destination": "/fr/free-fire.html"
+    },
+    {
+      "source": "/fr/roblox",
+      "destination": "/fr/roblox.html"
+    },
+    {
       "source": "/fr/roblox-rivals",
       "destination": "/fr/roblox-rivals.html"
+    },
+    {
+      "source": "/fr/symboles",
+      "destination": "/fr/symboles.html"
+    },
+    {
+      "source": "/fr/texte-stylise",
+      "destination": "/fr/texte-stylise.html"
     },
     {
       "source": "/fr/valorant",
@@ -354,6 +402,70 @@
       "destination": "/gta-rp/street.html"
     },
     {
+      "source": "/id-id",
+      "destination": "/id-id.html"
+    },
+    {
+      "source": "/id-id/font-keren",
+      "destination": "/id-id/font-keren.html"
+    },
+    {
+      "source": "/id-id/fortnite",
+      "destination": "/id-id/fortnite.html"
+    },
+    {
+      "source": "/id-id/free-fire",
+      "destination": "/id-id/free-fire.html"
+    },
+    {
+      "source": "/id-id/roblox",
+      "destination": "/id-id/roblox.html"
+    },
+    {
+      "source": "/id-id/roblox-rivals",
+      "destination": "/id-id/roblox-rivals.html"
+    },
+    {
+      "source": "/id-id/simbol",
+      "destination": "/id-id/simbol.html"
+    },
+    {
+      "source": "/id-id/valorant",
+      "destination": "/id-id/valorant.html"
+    },
+    {
+      "source": "/it",
+      "destination": "/it.html"
+    },
+    {
+      "source": "/it/fortnite",
+      "destination": "/it/fortnite.html"
+    },
+    {
+      "source": "/it/free-fire",
+      "destination": "/it/free-fire.html"
+    },
+    {
+      "source": "/it/roblox",
+      "destination": "/it/roblox.html"
+    },
+    {
+      "source": "/it/roblox-rivals",
+      "destination": "/it/roblox-rivals.html"
+    },
+    {
+      "source": "/it/scritte-particolari",
+      "destination": "/it/scritte-particolari.html"
+    },
+    {
+      "source": "/it/simboli",
+      "destination": "/it/simboli.html"
+    },
+    {
+      "source": "/it/valorant",
+      "destination": "/it/valorant.html"
+    },
+    {
       "source": "/league-of-legends",
       "destination": "/league-of-legends.html"
     },
@@ -446,8 +558,72 @@
       "destination": "/nickname-symbols.html"
     },
     {
+      "source": "/pl",
+      "destination": "/pl.html"
+    },
+    {
+      "source": "/pl/fortnite",
+      "destination": "/pl/fortnite.html"
+    },
+    {
+      "source": "/pl/free-fire",
+      "destination": "/pl/free-fire.html"
+    },
+    {
+      "source": "/pl/generator-czcionek",
+      "destination": "/pl/generator-czcionek.html"
+    },
+    {
+      "source": "/pl/roblox",
+      "destination": "/pl/roblox.html"
+    },
+    {
+      "source": "/pl/roblox-rivals",
+      "destination": "/pl/roblox-rivals.html"
+    },
+    {
+      "source": "/pl/symbole",
+      "destination": "/pl/symbole.html"
+    },
+    {
+      "source": "/pl/valorant",
+      "destination": "/pl/valorant.html"
+    },
+    {
       "source": "/privacy-policy",
       "destination": "/privacy-policy.html"
+    },
+    {
+      "source": "/pt-br",
+      "destination": "/pt-br.html"
+    },
+    {
+      "source": "/pt-br/fortnite",
+      "destination": "/pt-br/fortnite.html"
+    },
+    {
+      "source": "/pt-br/free-fire",
+      "destination": "/pt-br/free-fire.html"
+    },
+    {
+      "source": "/pt-br/letras-estilizadas",
+      "destination": "/pt-br/letras-estilizadas.html"
+    },
+    {
+      "source": "/pt-br/roblox",
+      "destination": "/pt-br/roblox.html"
+    },
+    {
+      "source": "/pt-br/roblox-rivals",
+      "destination": "/pt-br/roblox-rivals.html"
+    },
+    {
+      "source": "/pt-br/simbolos",
+      "destination": "/pt-br/simbolos.html"
+    },
+    {
+      "source": "/pt-br/valorant",
+      "destination": "/pt-br/valorant.html"
     },
     {
       "source": "/roblox-names",
@@ -528,6 +704,38 @@
     {
       "source": "/terms-of-service",
       "destination": "/terms-of-service.html"
+    },
+    {
+      "source": "/tr",
+      "destination": "/tr.html"
+    },
+    {
+      "source": "/tr/fortnite",
+      "destination": "/tr/fortnite.html"
+    },
+    {
+      "source": "/tr/free-fire",
+      "destination": "/tr/free-fire.html"
+    },
+    {
+      "source": "/tr/roblox",
+      "destination": "/tr/roblox.html"
+    },
+    {
+      "source": "/tr/roblox-rivals",
+      "destination": "/tr/roblox-rivals.html"
+    },
+    {
+      "source": "/tr/sekilli-yazi",
+      "destination": "/tr/sekilli-yazi.html"
+    },
+    {
+      "source": "/tr/semboller",
+      "destination": "/tr/semboller.html"
+    },
+    {
+      "source": "/tr/valorant",
+      "destination": "/tr/valorant.html"
     },
     {
       "source": "/valorant/aesthetic",
@@ -776,6 +984,31 @@
       "permanent": true
     },
     {
+      "source": "/pt-br.html",
+      "destination": "/pt-br",
+      "permanent": true
+    },
+    {
+      "source": "/it.html",
+      "destination": "/it",
+      "permanent": true
+    },
+    {
+      "source": "/tr.html",
+      "destination": "/tr",
+      "permanent": true
+    },
+    {
+      "source": "/id-id.html",
+      "destination": "/id-id",
+      "permanent": true
+    },
+    {
+      "source": "/pl.html",
+      "destination": "/pl",
+      "permanent": true
+    },
+    {
       "source": "/fr/fortnite.html",
       "destination": "/fr/fortnite",
       "permanent": true
@@ -788,6 +1021,31 @@
     {
       "source": "/es/fortnite.html",
       "destination": "/es/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/fortnite.html",
+      "destination": "/pt-br/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/it/fortnite.html",
+      "destination": "/it/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/tr/fortnite.html",
+      "destination": "/tr/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/fortnite.html",
+      "destination": "/id-id/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/pl/fortnite.html",
+      "destination": "/pl/fortnite",
       "permanent": true
     },
     {
@@ -806,6 +1064,31 @@
       "permanent": true
     },
     {
+      "source": "/pt-br/roblox-rivals.html",
+      "destination": "/pt-br/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/it/roblox-rivals.html",
+      "destination": "/it/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/tr/roblox-rivals.html",
+      "destination": "/tr/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/roblox-rivals.html",
+      "destination": "/id-id/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/pl/roblox-rivals.html",
+      "destination": "/pl/roblox-rivals",
+      "permanent": true
+    },
+    {
       "source": "/fr/valorant.html",
       "destination": "/fr/valorant",
       "permanent": true
@@ -818,6 +1101,191 @@
     {
       "source": "/es/valorant.html",
       "destination": "/es/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/valorant.html",
+      "destination": "/pt-br/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/it/valorant.html",
+      "destination": "/it/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/tr/valorant.html",
+      "destination": "/tr/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/valorant.html",
+      "destination": "/id-id/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/pl/valorant.html",
+      "destination": "/pl/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/fr/free-fire.html",
+      "destination": "/fr/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/de/free-fire.html",
+      "destination": "/de/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/es/free-fire.html",
+      "destination": "/es/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/free-fire.html",
+      "destination": "/pt-br/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/it/free-fire.html",
+      "destination": "/it/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/tr/free-fire.html",
+      "destination": "/tr/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/free-fire.html",
+      "destination": "/id-id/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/pl/free-fire.html",
+      "destination": "/pl/free-fire",
+      "permanent": true
+    },
+    {
+      "source": "/fr/roblox.html",
+      "destination": "/fr/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/de/roblox.html",
+      "destination": "/de/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/es/roblox.html",
+      "destination": "/es/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/roblox.html",
+      "destination": "/pt-br/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/it/roblox.html",
+      "destination": "/it/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/tr/roblox.html",
+      "destination": "/tr/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/roblox.html",
+      "destination": "/id-id/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/pl/roblox.html",
+      "destination": "/pl/roblox",
+      "permanent": true
+    },
+    {
+      "source": "/fr/texte-stylise.html",
+      "destination": "/fr/texte-stylise",
+      "permanent": true
+    },
+    {
+      "source": "/de/schriftgenerator.html",
+      "destination": "/de/schriftgenerator",
+      "permanent": true
+    },
+    {
+      "source": "/es/letras-bonitas.html",
+      "destination": "/es/letras-bonitas",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/letras-estilizadas.html",
+      "destination": "/pt-br/letras-estilizadas",
+      "permanent": true
+    },
+    {
+      "source": "/it/scritte-particolari.html",
+      "destination": "/it/scritte-particolari",
+      "permanent": true
+    },
+    {
+      "source": "/tr/sekilli-yazi.html",
+      "destination": "/tr/sekilli-yazi",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/font-keren.html",
+      "destination": "/id-id/font-keren",
+      "permanent": true
+    },
+    {
+      "source": "/pl/generator-czcionek.html",
+      "destination": "/pl/generator-czcionek",
+      "permanent": true
+    },
+    {
+      "source": "/fr/symboles.html",
+      "destination": "/fr/symboles",
+      "permanent": true
+    },
+    {
+      "source": "/de/symbole.html",
+      "destination": "/de/symbole",
+      "permanent": true
+    },
+    {
+      "source": "/es/simbolos.html",
+      "destination": "/es/simbolos",
+      "permanent": true
+    },
+    {
+      "source": "/pt-br/simbolos.html",
+      "destination": "/pt-br/simbolos",
+      "permanent": true
+    },
+    {
+      "source": "/it/simboli.html",
+      "destination": "/it/simboli",
+      "permanent": true
+    },
+    {
+      "source": "/tr/semboller.html",
+      "destination": "/tr/semboller",
+      "permanent": true
+    },
+    {
+      "source": "/id-id/simbol.html",
+      "destination": "/id-id/simbol",
+      "permanent": true
+    },
+    {
+      "source": "/pl/symbole.html",
+      "destination": "/pl/symbole",
       "permanent": true
     },
     {

@@ -8,7 +8,7 @@ import { languages, localeForPath, localizedRoutes } from '../../src/seo/locales
 import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
 import { adsenseClient, adsenseVerification } from '../../scripts/adsense.js';
-import { indexNowKey, indexNowUrls } from '../../scripts/indexnow.js';
+import { assertIndexable, indexNowKey, indexNowUrls } from '../../scripts/indexnow.js';
 import { allowsCollectionAds } from '../../src/config/adsPhase1.js';
 import { gameGuides } from '../../src/seo/programmatic/gameGuides.js';
 import { clanTag, rosterOptions, drawRoster, teamGames, teamStyles } from '../../src/utils/teamNames.js';
@@ -22,9 +22,16 @@ test('translated pages and their originals have reciprocal language links and se
   const titles = new Set();
   const descriptions = new Set();
   const { rewrites } = getSeoRouting();
-  assert.equal(localizedRoutes.length, 12);
+  assert.deepEqual(Object.keys(languages).sort(), ['de', 'en', 'es', 'fr', 'id', 'it', 'pl', 'pt-BR', 'tr']);
+  assert.equal(localizedRoutes.length, 64);
+  assert.equal(localeForPath('/id/roblox'), undefined);
+  assert.equal(localeForPath('/id-id/roblox')?.lang, 'id');
+  assert.deepEqual(localizedRoutes.filter(route => route.lang === 'pt-BR').map(r => r.path).sort(), [
+    '/pt-br', '/pt-br/fortnite', '/pt-br/free-fire', '/pt-br/letras-estilizadas',
+    '/pt-br/roblox', '/pt-br/roblox-rivals', '/pt-br/simbolos', '/pt-br/valorant',
+  ]);
   const paths = new Set(localizedRoutes.flatMap(route => Object.values(route.paths)));
-  assert.equal(paths.size, 16);
+  assert.equal(paths.size, 72);
   for (const path of paths) {
     const route = localeForPath(path);
     const elements = nodes(parse(read(prerenderDestination(path).slice(1))));
@@ -32,7 +39,8 @@ test('translated pages and their originals have reciprocal language links and se
     assert.equal(attr(elements.find(n => attr(n, 'property') === 'og:locale'), 'content'), languages[route.lang].locale);
     assert.deepEqual(elements.filter(n => attr(n, 'rel') === 'canonical').map(n => attr(n, 'href')), [absoluteUrl(path)]);
     const links = elements.filter(n => n.tagName === 'link' && attr(n, 'rel') === 'alternate');
-    assert.equal(links.length, 5, path);
+    assert.equal(links.length, 10, path);
+    assert.deepEqual(Object.keys(route.paths), Object.keys(languages), path);
     for (const [lang, url] of Object.entries({ ...route.paths, 'x-default': route.paths.en })) {
       assert.equal(attr(links.find(n => attr(n, 'hreflang') === lang), 'href'), absoluteUrl(url), path);
       assert.ok(elements.some(n => n.tagName === 'a' && attr(n, 'href') === url), path);
@@ -48,7 +56,20 @@ test('translated pages and their originals have reciprocal language links and se
     titles.add(title);
     descriptions.add(description);
     const schemas = elements.filter(n => attr(n, 'type') === 'application/ld+json').map(n => JSON.parse(n.childNodes[0].value));
-    assert.ok(schemas.some(s => s['@type'] === 'FAQPage' && s.inLanguage === route.lang && s.mainEntity.length === 2));
+    const faq = schemas.find(s => s['@type'] === 'FAQPage' && s.inLanguage === route.lang);
+    assert.ok(faq?.mainEntity.length >= 2, path);
+    const main = nodes(elements.find(n => n.tagName === 'main'));
+    const visible = main.map(n => n.value).join('');
+    for (const question of faq.mainEntity) {
+      assert.ok(visible.includes(question.name) && visible.includes(question.acceptedAnswer.text), path + ': ' + question.name);
+    }
+    const tabs = elements.find(n => attr(n, 'class')?.split(' ').includes('tn-local-tabs'));
+    const hrefs = nodes(tabs).filter(n => n.tagName === 'a').map(n => attr(n, 'href'));
+    assert.deepEqual(hrefs.sort(), localizedRoutes.filter(r => r.lang === route.lang).map(r => r.path).sort(), path);
+    for (const link of main.filter(n => n.tagName === 'a')) {
+      const href = attr(link, 'href');
+      if (href?.startsWith('/') && localeForPath(href)) assert.equal(localeForPath(href).lang, route.lang, href);
+    }
   }
   assert.doesNotMatch(read('about.html'), /hreflang=/i);
 });
@@ -106,6 +127,20 @@ test('IndexNow is opt-in and limited to canonical public sitemap URLs', () => {
     assert.throws(() => indexNowUrls(['/es', bad]));
   }
   assert.deepEqual(indexNowUrls(['/fr', '/fr', '/duo-name-generator']), [absoluteUrl('/fr'), absoluteUrl('/duo-name-generator')]);
+});
+
+test('IndexNow rejects soft errors, wrong canonicals and robots exclusions before submitting', async () => {
+  const target = absoluteUrl('/duo-name-generator');
+  const html = read('duo-name-generator.html');
+  const response = (body, headers = {}, status = 200) =>
+    new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', ...headers } });
+  await assertIndexable(target, response(html));
+  for (const bad of [response(html, {}, 404), response('challenge'), response(read('index.html')),
+    response(html, { 'X-Robots-Tag': 'noindex' }), response(html, { 'Content-Type': 'text/plain' }),
+    response(html.replace('</head>', '<meta name="bingbot" content="none"></head>')),
+    response(html.replace('index, follow', 'noindex, follow'))]) {
+    await assert.rejects(assertIndexable(target, bad));
+  }
 });
 
 test('team tools replace legacy redirects with linked, indexable tools', () => {
@@ -209,6 +244,81 @@ test('public support points to email, not the retired form endpoint', () => {
   const html = read('contact.html');
   assert.match(html, /mailto:support@tryhardnames\.com/);
   assert.doesNotMatch(html, /<form\b/);
+});
+
+test('llms.txt lists only live static canonicals once, with the same metadata as the public HTML', () => {
+  const file = read('llms.txt');
+  assert.match(file, /^# TryhardNames\n\n> /);
+  assert.doesNotMatch(file, /No description available|\/tryhardmetrics|\/comingsoon|\/id\/|\/account\b|\/auth\/|\/api\//i);
+  const entries = file.split('\n').filter(line => line.startsWith('- '));
+  const routes = getPrerenderPaths();
+  const sitemap = read('sitemap.xml');
+  const { rewrites, redirects } = getSeoRouting();
+  assert.equal(entries.length, routes.length);
+  const urls = new Set();
+  for (const entry of entries) {
+    const match = entry.match(/^- \[(.+)\]\((https:\/\/www\.tryhardnames\.com\/[a-z0-9/-]*)\): (.+)$/);
+    assert.ok(match, entry);
+    const [, title, url, description] = match;
+    const route = new URL(url).pathname;
+    assert.ok(!urls.has(url) && routes.includes(route) && sitemap.includes('<loc>' + url + '</loc>'), url);
+    urls.add(url);
+    assert.ok(!redirects.some(r => r.source === route), url);
+    const destination = prerenderDestination(route);
+    if (route !== '/') assert.equal(rewrites.find(r => r.source === route)?.destination, destination);
+    const html = parse(read(destination.slice(1)));
+    const head = html.childNodes.find(n => n.tagName === 'html').childNodes.find(n => n.tagName === 'head');
+    const meta = name => attr(head.childNodes.find(n => attr(n, 'name') === name), 'content');
+    const plain = text => text.replace(/\\([\\[\]<>])/g, '$1');
+    assert.equal(plain(title), head.childNodes.find(n => n.tagName === 'title').childNodes[0].value, route);
+    assert.equal(plain(description), meta('description').trim().replace(/\s+/g, ' '), route);
+    assert.equal(meta('robots'), 'index, follow', route);
+    assert.equal(attr(head.childNodes.find(n => attr(n, 'rel') === 'canonical'), 'href'), url);
+  }
+  assert.deepEqual(urls, new Set(routes.map(absoluteUrl)));
+  for (const { lang, path } of localizedRoutes) {
+    const section = file.split('## ' + languages[lang].name + '\n')[1].split('\n## ')[0];
+    assert.ok(section.includes('(' + absoluteUrl(path) + ')'), path);
+  }
+});
+
+test('public discovery allows crawling and the home verification remains site-specific', () => {
+  const rules = read('robots.txt').split(/\r?\n/).filter(line => /^(User-agent|Disallow|Allow):/i.test(line));
+  assert.deepEqual(rules, ['User-agent: *', 'Allow: /']);
+  assert.ok(read('robots.txt').includes('Sitemap: ' + absoluteUrl('/sitemap.xml')));
+  assert.equal(read('index.html').match(/name="msvalidate\.01"/g)?.length, 1);
+  assert.doesNotMatch(read('_app.html'), /msvalidate\.01|application\/ld\+json/);
+});
+
+test('website and tool entities refer to the visible content, language and canonical page', () => {
+  const tools = ['/', '/stylish-text-generator', '/nickname-symbols', '/gamer-bio-generator',
+    '/duo-name-generator', '/clan-name-generator', ...localizedRoutes.map(r => r.path)];
+  for (const route of tools) {
+    const all = nodes(parse(read(prerenderDestination(route).slice(1))));
+    const text = el => nodes(el).map(n => n.value).join('');
+    const schema = all.filter(n => attr(n, 'type') === 'application/ld+json').map(n => JSON.parse(text(n)));
+    const apps = schema.filter(s => s['@type'] === 'WebApplication');
+    assert.equal(apps.length, 1, route);
+    const [app] = apps;
+    assert.equal(app.name, text(all.find(n => n.tagName === 'h1')), route);
+    assert.equal(app.url, absoluteUrl(route));
+    assert.equal(app.inLanguage, attr(all.find(n => n.tagName === 'html'), 'lang'));
+    assert.equal(app.description, attr(all.find(n => attr(n, 'name') === 'description'), 'content'));
+    assert.equal(app.publisher.name, 'TryhardNames');
+    const sites = schema.filter(s => s['@type'] === 'WebSite');
+    assert.equal(sites.length, route === '/' ? 1 : 0);
+    if (route === '/') {
+      assert.equal(sites[0].url, absoluteUrl('/'));
+      assert.equal(sites[0].name, app.publisher.name);
+    }
+    if (route === '/' || route === '/duo-name-generator' || route === '/clan-name-generator') {
+      const faq = schema.find(s => s['@type'] === 'FAQPage');
+      const details = all.filter(n => n.tagName === 'details').map(text);
+      for (const question of faq.mainEntity) {
+        assert.ok(details.includes(question.name + question.acceptedAnswer.text), question.name);
+      }
+    }
+  }
 });
 
 test('every public snapshot has content and unique metadata in the initial HTML', () => {

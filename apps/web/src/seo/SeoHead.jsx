@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet';
 import { absoluteUrl, normalizePath } from './paths.js';
 import { languages, localeForPath } from './locales.js';
 import { DEFAULT_OG_IMAGE, DEFAULT_SITE_NAME } from './constants.js';
+import { webApplicationSchema } from './schema.js';
 
 /**
  * Single source for title, description, canonical, OG/Twitter, and optional JSON-LD blocks.
@@ -10,6 +11,7 @@ import { DEFAULT_OG_IMAGE, DEFAULT_SITE_NAME } from './constants.js';
  * @param {object} props
  * @param {string} props.title
  * @param {string} props.description
+ * @param {string} [props.toolName] - Visible name of a free public web tool
  * @param {string} [props.path='/'] - URL pathname for canonical (e.g. /roblox-names/cool)
  * @param {string} [props.lang='en']
  * @param {string} [props.ogType='website'] - website | article
@@ -22,6 +24,7 @@ import { DEFAULT_OG_IMAGE, DEFAULT_SITE_NAME } from './constants.js';
 const SeoHead = ({
   title,
   description,
+  toolName,
   path = '/',
   lang = 'en',
   ogType = 'website',
@@ -35,6 +38,9 @@ const SeoHead = ({
   const variants = !skipCanonical && !noIndex && localeForPath(path)?.paths;
   const image = ogImage || DEFAULT_OG_IMAGE;
   const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
+  const schemas = toolName && !noIndex && !skipCanonical
+    ? [webApplicationSchema(toolName, canonical, description, lang), ...jsonLd]
+    : jsonLd;
 
   return (
     <Helmet htmlAttributes={{ lang }}>
@@ -60,7 +66,7 @@ const SeoHead = ({
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
 
-      {jsonLd.filter(Boolean).map((obj, i) => (
+      {schemas.filter(Boolean).map((obj, i) => (
         <script key={i} type="application/ld+json">
           {JSON.stringify(obj).replaceAll('<', '\\u003c')}
         </script>

@@ -28,6 +28,14 @@
 .tn-intro p {font-size:clamp(1rem,1.75vw,1.45rem);color:var(--tool-muted);margin-top:12px;text-wrap:balance}
 .tn-tools-body {width:min(84.7%,1344px);margin:auto;padding-bottom:64px}
 .tn-tools #tool-library {scroll-margin-top:100px}
+.tn-tool-notice {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 30;
+  max-width: calc(100% - 32px);
+  pointer-events: none;
+}
 .tn-tools #tool-library button {min-height:44px}
 .tn-tools #tool-library button[aria-pressed=true] {color:var(--tool-on);background:var(--tool-primary)}
 .tn-preview,.tn-style-panel {

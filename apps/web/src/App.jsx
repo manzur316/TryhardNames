@@ -5,6 +5,7 @@ import NameHighlightsPage from './pages/NameHighlightsPage.jsx';
 import { Route, Routes, BrowserRouter as Router, useLocation } from 'react-router-dom';
 import { localeForPath, localizedRoutes } from './seo/locales.js';
 import './pages/localizedGenerator.css';
+import './features/toolPreview.css';
 import { LanguageLinks, LocalHeader, LocalFooter } from './core/components/LocaleNavigation.jsx';
 import { ErrorBoundary } from '@/components/ErrorBoundary.jsx';
 import ScrollToTop from '@/components/ScrollToTop.jsx';
@@ -18,21 +19,16 @@ import { AuthProvider, DataProvider, DataCacheProvider } from '@/core/context/in
 import { Navigation, Breadcrumbs, LegacyRouteHandler, RouteGuard } from '@/core/components/index.js';
 
 // Feature Pages
-import { 
-  StylishTextGeneratorPage,
-  FreeFireNamesPage,
-  NicknameSymbolsPage,
-  HomePage,
-  AboutPage,
-  ContactPage,
-  PrivacyPolicyPage,
-  TermsOfServicePage,
-  GamerBioGeneratorPage,
-  ClanNameGeneratorPage,
-  DuoNameGeneratorPage,
-  FavoritesPage,
-  LeaderboardsPage,
-} from '@/features/index.js';
+import FreeFireNamesPage from './pages/FreeFireNamesPage.jsx';
+import HomePage from './pages/HomePage.jsx';
+import AboutPage from './pages/AboutPage.jsx';
+import ContactPage from './pages/ContactPage.jsx';
+import PrivacyPolicyPage from './pages/PrivacyPolicyPage.jsx';
+import TermsOfServicePage from './pages/TermsOfServicePage.jsx';
+import GamerBioGeneratorPage from './pages/GamerBioGeneratorPage.jsx';
+import { ClanNameGeneratorPage, DuoNameGeneratorPage } from './pages/TeamNameGeneratorPage.jsx';
+import FavoritesPage from './pages/FavoritesPage.jsx';
+import LeaderboardsPage from './pages/LeaderboardsPage.jsx';
 import NotFoundPage from '@/pages/NotFoundPage.jsx';
 import DynamicPage from '@/pages/DynamicPage.jsx';
 import TopicHubPage from '@/pages/TopicHubPage.jsx';
@@ -44,6 +40,8 @@ import MinimalFavoritesPeek from '@/components/MinimalFavoritesPeek.jsx';
 
 // Lazy Loaded Routes
 const LocalizedGeneratorPage = lazy(() => import('./pages/LocalizedGeneratorPage.jsx'));
+const StylishTextGeneratorPage = lazy(() => import('./features/stylishText/pages/StylishTextGeneratorPage.jsx'));
+const NicknameSymbolsPage = lazy(() => import('./features/nicknameSymbols/pages/NicknameGeneratorPage.jsx'));
 const RobloxNamesMainPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesPage })));
 const RobloxNamesCoolPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesCoolPage })));
 const RobloxNamesFunnyPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesFunnyPage })));
@@ -104,11 +102,15 @@ function App({ router: AppRouter = Router, location }) {
                             <Route path="/" element={<HomePage />} />
                             {localizedRoutes.map(route => (
                               <Route key={route.path} path={route.path} element={
-                                <Suspense fallback={null}><LocalizedGeneratorPage key={route.key} route={route} /></Suspense>
+                                <Suspense fallback={null}>
+                                  {route.key === 'stylish' ? <StylishTextGeneratorPage key={route.lang} lang={route.lang} />
+                                    : route.key === 'symbols' ? <NicknameSymbolsPage key={route.lang} lang={route.lang} />
+                                    : <LocalizedGeneratorPage key={route.path} route={route} />}
+                                </Suspense>
                               } />
                             ))}
-                            <Route path="/stylish-text-generator" element={<StylishTextGeneratorPage />} />
-                            <Route path="/nickname-symbols" element={<NicknameSymbolsPage />} />
+                            <Route path="/stylish-text-generator" element={<Suspense fallback={null}><StylishTextGeneratorPage /></Suspense>} />
+                            <Route path="/nickname-symbols" element={<Suspense fallback={null}><NicknameSymbolsPage /></Suspense>} />
                             <Route path="/identity-kit" element={<IdentityKitPage />} />
                             <Route path="/gaming-passport" element={<GamingPassportPage />} />
                             <Route path="/sign-in" element={<Suspense fallback={<PageLoader />}><SignInPage /></Suspense>} />

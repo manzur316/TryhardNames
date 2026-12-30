@@ -3,6 +3,7 @@
  * Glyphs are curated for gaming/social use (readable, copy-safe BMP-heavy).
  */
 import { nicknameSymbols } from '@/utils/textStyleConverter.js';
+import { symbolLocale } from '../data/symbolLocales.js';
 
 export const SYMBOL_CATEGORIES = ['All', 'Competitive', 'Decorative', 'Discord', 'Combos'];
 
@@ -136,11 +137,14 @@ export const CURATED_GLYPHS = [
 /**
  * Wrapper patterns from shared `nicknameSymbols` — preview updates with tag.
  */
-export function buildComboRows(previewTag) {
-  const tag = previewTag?.trim?.() || 'tag';
+export function buildComboRows(previewTag, lang = 'en') {
+  const { frameNames, fallback } = symbolLocale(lang);
+  const tag = previewTag?.trim?.() || fallback;
   return nicknameSymbols.map(({ id, name, pattern }) => {
     const preview = pattern.replace(/\{name\}/g, () => tag);
-    return { id, name, pattern, copyText: preview, preview };
+    // ToolResult uses the original name to pick the card color.
+    const label = frameNames?.[id] ?? name;
+    return { id, name: label, category: name, pattern, copyText: preview, preview };
   });
 }
 

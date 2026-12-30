@@ -1,0 +1,68 @@
+import { categoriesPtBR, railsPtBR, styleNamesPtBR, styleQueryPtBR } from '../stylishPtBR.js';
+
+export default {
+  toolName: 'Gerador de letras estilizadas',
+  title: 'Gerador de letras estilizadas para nick e bio | TryhardNames',
+  description: 'Digite seu nick ou sua bio e compare letras diferentes para copiar e colar. Teste fontes tryhard, letras góticas, cursivas e em negrito antes de mudar o perfil.',
+  intro: 'Compare fontes tryhard para o seu nick e letras cursivas para a bio.',
+
+  input: 'Seu texto',
+  inputHint: 'Digite seu nick ou texto aqui...',
+  inputLabel: 'Seu texto para estilizar',
+  clear: 'Limpar texto',
+  limit: (max) => `O limite é de ${max} caracteres.`,
+  copyFailed: 'Não foi possível copiar o texto.',
+  copied: 'Texto copiado!',
+  copiedAll: 'Todos os estilos foram copiados!',
+  file: 'letras-estilizadas.txt',
+  downloaded: 'Download do arquivo TXT iniciado.',
+  shareText: 'Confira este gerador de letras estilizadas!',
+
+  examples: 'Copie um nick tryhard',
+  copyExample: (tag, style) => `Copiar ${tag} no estilo ${style}`,
+  plain: 'Teste um nick sem enfeites',
+  recent: 'Recentes (toque para usar de novo)',
+  remove: 'Remover do histórico',
+  copyAllLabel: 'Copiar todos os estilos visíveis',
+  copyAll: 'Copiar todos',
+  more: 'Mais',
+  download: 'Baixar .txt',
+  share: 'Compartilhar no X',
+
+  filterHint: 'Filtrar estilos por nome…',
+  filter: 'Filtrar estilos',
+  clearFilter: 'Limpar filtro',
+  matches: 'Estilos que correspondem aos filtros',
+  categoryFilter: 'Filtrar por categoria',
+  unavailable: 'Não há estilos para exibir. Tente novamente em instantes.',
+
+  curated: 'Estilos em destaque',
+  copyPick: (style) => `Copiar destaque: ${style}`,
+  warning: 'Compatibilidade parcial',
+  empty: 'Nenhum estilo encontrado com esses filtros.',
+  results: 'Estilos de texto gerados',
+  copyStyle: (style) => `Copiar texto no estilo ${style}`,
+  error: 'Não foi possível aplicar este estilo. Tente outro texto.',
+
+  gameIdeas: 'Ideias de nicks para jogos',
+  gameLink: (game) => `Nicks para ${game}`,
+  faqTitle: 'Perguntas frequentes',
+  tools: 'Outras ferramentas',
+  symbolsLink: 'Símbolos para nick',
+  homeLink: 'Gerador de nicks',
+  countLabel: n => n === 1 ? 'estilo' : 'estilos',
+
+  guideTitle: 'Qual estilo tryhard combina com um nick curto?',
+  guide: 'Com o estilo Pontos centrais, ZIP vira Z·I·P. São só dois pontos a mais. Já em TapDebt, são seis. Se o espaço na lista do time for curto, o estilo Negrito forte mantém as letras juntas. Guarde o nick sem enfeites para facilitar a busca e a leitura por quem usa leitor de tela.',
+  faqs: [
+    { q: 'Como deixar meu nick com estilo tryhard?', a: 'Digite um nick curto, como TapDebt. Compare os estilos Negrito forte e Pontos centrais. O primeiro mantém as letras juntas e o segundo coloca um ponto entre elas. Guarde também uma versão sem enfeites.' },
+    { q: 'Preciso instalar uma fonte para copiar e colar as letras?', a: 'Não. Você copia caracteres Unicode, não um arquivo de fonte. A aparência do texto depende do aplicativo e do aparelho de quem lê.' },
+    { q: 'Por que o jogo não aceita meu nick estilizado?', a: 'O nome de usuário pode ter regras mais rígidas que o nome de exibição ou a bio. Confira o limite de caracteres e teste uma versão simples no próprio jogo. O gerador não verifica se o nick está disponível.' },
+    { q: 'Por que aparecem quadradinhos no lugar das letras?', a: 'O aplicativo ou aparelho pode não conseguir exibir alguns caracteres. Tente um estilo mais simples e confira o resultado em outro dispositivo antes de mudar o perfil.' },
+  ],
+
+  categories: categoriesPtBR,
+  rails: railsPtBR,
+  names: styleNamesPtBR,
+  query: styleQueryPtBR,
+};

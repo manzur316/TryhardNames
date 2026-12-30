@@ -14,6 +14,7 @@ const GamerBioGeneratorPage = () => {
   return (
     <>
     <SeoHead
+      toolName="Gamer Bio Generator"
       title="Gamer Bio Generator – Discord, Twitch & Social Bios | TryhardNames"
       description="Short gaming bios for Discord, Twitch, and profiles—tryhard, aesthetic, and clean tones with copy-ready lines."
       path="/gamer-bio-generator"

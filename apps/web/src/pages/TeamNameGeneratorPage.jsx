@@ -15,25 +15,25 @@ const guides = {
   duo: {
     title: 'Duo Name Generator',
     seo: 'Matching Duo Name Generator for Friends & Couples',
-    description: 'Generate matching usernames for two players. Pick a game, try short or funny pairs, and copy both names together or one at a time.',
-    intro: 'Two matching usernames for friends, couples or ranked partners.',
-    heading: 'Matching names that work in voice chat',
-    tip: 'DawnFrost and DuskFrost share an ending, so the first syllable tells you who is calling. Prefer the same opening? Try FrostDawn and FrostDusk and use Dawn and Dusk on voice chat.',
+    description: 'Generate matching duo names for friends or couples. Choose a shared start or ending, limit each username to 8 or 12 letters and copy both names together.',
+    intro: 'Compare six pairs of usernames with the same start or ending.',
+    heading: 'Duo names you can tell apart in voice chat',
+    tip: 'With DawnFrost and DuskFrost, teammates hear Dawn or Dusk first. If you prefer FrostDawn and FrostDusk, shorten them to Dawn and Dusk for quick callouts.',
     faq: [
-      { question: 'How can we match a pair if one name is taken?', answer: 'Keep the contrast and swap the common word. If DashFrost is taken, try DashNova and HoldNova together. Check both accounts before changing either name.' },
-      { question: 'What are good short duo names?', answer: 'Try DaySky and NightSky, or LagBox and PingBox. Short mode keeps each username at eight letters or fewer, with no spaces or symbols.' },
+      { question: 'How can we match a pair if one name is taken?', answer: 'Swap the shared word in both names. If DashFrost is taken, replace Frost with Nova to get DashNova and HoldNova. Check both names in your game before changing either one.' },
+      { question: 'What are good short duo names?', answer: 'Try DaySky and NightSky for a minimal pair, or LagBox and PingBox for a funny Fortnite duo. The 8-letter limit applies to each username, not the pair.' },
     ],
   },
   clan: {
     title: 'Clan Name Generator',
-    seo: 'Clan Name Generator with 2, 3 or 4 Letter Tags',
-    description: 'Create a clan name and matching tag for your squad. Use your own word or choose a game and style, then copy a two, three or four letter team tag.',
-    intro: 'A team name and matching tag for your squad, guild or esports roster.',
-    heading: 'A tag your whole squad can use',
-    tip: 'Frost Relay becomes FR, FRR or FRRO. Compare FR Nova and FR Kiro in a small lobby list. If the two-letter version is easy to confuse with another team, keep the name and extend the tag.',
+    seo: 'Clan Name Generator with Tags (2 to 4 Letters)',
+    description: 'Generate clan names with matching tags of 2, 3 or 4 letters. Start with your own word or a game theme, then copy the tag alone or with the clan name.',
+    intro: 'Compare six two-word clan names, each with a matching tag.',
+    heading: 'How clan tags are formed',
+    tip: 'The initials of Frost Relay give you FR. Longer tags add letters from Frost to make FRR or FRRO. You can compare all three lengths without changing the clan names.',
     faq: [
-      { question: 'Can we keep our current clan prefix?', answer: 'Yes. An optional first word replaces the game theme. For example, enter Ember to compare Ember Relay, Ember Circuit and Ember Guard without losing your identity.' },
-      { question: 'Can we use these clan tags in any game?', answer: 'These are ideas, not reservations. Check the available tag length and character rules in your game before your teammates rename their accounts.' },
+      { question: 'Can we keep our current clan prefix?', answer: 'Yes, as the first word of the name, not as a fixed tag. Use up to 10 letters (A-Z) with no spaces. Ember replaces the game theme and can give you Ember Relay (ER) or Ember Guard (EG).' },
+      { question: 'Can we use these clan tags in any game?', answer: 'Not necessarily. The generator does not check availability or reserve tags. Check the length and character rules in your game. If it has a separate tag field, copy just the letters, such as FR.' },
     ],
   },
 };
@@ -112,7 +112,7 @@ function TeamNameGenerator({ mode }) {
   }
 
   return <div className="tn-team">
-    <SeoHead path={path} title={guide.seo + ' | TryhardNames'} description={guide.description}
+    <SeoHead toolName={guide.title} path={path} title={guide.seo + ' | TryhardNames'} description={guide.description}
       jsonLd={[faqPageSchema(guide.faq)]}/>
     <header><h1>{guide.title}</h1><p>{guide.intro}</p></header>
     <form onSubmit={e => { e.preventDefault(); if (!invalid) refresh(filters); }}>

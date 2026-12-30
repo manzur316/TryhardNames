@@ -1,0 +1,76 @@
+export const polishGuides = {
+  examples: 'Nicki do skopiowania',
+  faq: 'Częste pytania',
+  home: {
+    title: 'Generator nicków do gier',
+    intro: 'Wolisz krótki nick czy coś z przymrużeniem oka? Wybierz styl i porównaj kilka pomysłów na nazwę gracza.',
+    description: 'Wygeneruj nicki do gier takich jak Fortnite, Roblox, Free Fire i Valorant. Sprawdź, jak skrócić długą nazwę i wymyślić nick, który łatwo zapada w pamięć.',
+    heading: 'Zamień ulubione powiedzonko w nick',
+    tip: 'Mówisz „jeszcze jedna”, a potem gracie do północy? Zrób z tego nick JeszczeJedna. Krótsza wersja to Dogrywka. Przypomnij sobie też, co mówisz tuż po przegranej. Może właśnie stąd weźmie się nick TrudnoGramDalej.',
+    names: 'JeszczeJedna Dogrywka TrudnoGramDalej BezSpiny Pyk7 ZimnyKompot NocnyTryb KtoMaPlan',
+    questions: [
+      ['Jak wymyślić nick na trzy litery?', 'Zacznij od dźwięku, na przykład Pyk, albo od pierwszych sylab ksywki. Przeczytaj nick na głos i sprawdź, czy da się go wymówić bez literowania.'],
+      ['Jak dodać cyfrę, żeby pasowała do nazwy?', 'Spróbuj zastąpić cyfrą całe słowo. Zamiast PlanNaDwieRundy możesz użyć PlanNa2Rundy. Jeśli wolisz krótki nick, zobacz, jak brzmi Pyk7.'],
+    ],
+  },
+  'free-fire': {
+    title: 'Generator nicków do Free Fire',
+    intro: 'Wymyśl nick do FF dla siebie lub dobierz parę nazw dla graczy z jednej gildii.',
+    description: 'Wygeneruj nicki do Free Fire inspirowane szybkimi starciami i osłoną drużyny. Porównaj nazwy z tagiem gildii i sprawdź ich czytelność na telefonie.',
+    heading: 'Jak odróżnić graczy z tym samym tagiem gildii?',
+    tip: 'Zapisz nicki jeden pod drugim, tak jak na liście drużyny. Przy wspólnym tagu KR nazwy KRSzybkiCel i KRSzybkiStrzal zaczynają się niemal identycznie. Zamień drugą na KRIskra. Teraz wystarczy rzut oka na litery tuż za tagiem.',
+    names: 'SzybkiCel Iskra ZaMurem CichyDesant OstrySkok PierwszyStrzal Dymek8 ZimnaKrew',
+    questions: [
+      ['Jaki nick pasuje do gracza, który osłania ekipę?', 'Wykorzystaj miejsce, z którego pomagasz innym, albo swój sposób gry. ZaMurem kojarzy się z osłoną, a ZimnaKrew ze spokojem w trudnej sytuacji.'],
+      ['Jak skrócić nick do FF, gdy razem z tagiem wygląda za długo?', 'Zacznij od usunięcia przymiotnika. Zamiast CichyDesant wpisz sam Desant i dodaj tag z przodu. Porównaj obie wersje na ekranie telefonu.'],
+    ],
+  },
+  roblox: {
+    title: 'Generator nicków do Robloxa',
+    intro: 'Znajdź nick, który pasuje do twojego awatara i który łatwo podyktujesz znajomym.',
+    description: 'Wymyśl nazwę użytkownika i nazwę wyświetlaną na platformie Roblox. Połącz zwykłe przedmioty z nietypowymi zajęciami i stwórz własną postać.',
+    heading: 'Kim byłby twój awatar po godzinach?',
+    tip: 'Wyobraź sobie, że kubek z twojego biurka prowadzi pociąg. Tak powstaje KubekMaszynista. Zamień kubek na budzik, a pociąg na samolot i masz BudzikPilot. Do zabawy wystarczą dwie listy: rzeczy, które widzisz wokół siebie, i zawodów, które przychodzą ci do głowy.',
+    names: 'KubekMaszynista BudzikPilot PaczkaKredek FioletowyKlocek KaktusDJ LodyNaMarsie PanParasol KredkaDetektyw',
+    questions: [
+      ['Czy nazwa wyświetlana może nawiązywać do nazwy użytkownika?', 'Tak. Dla nazwy użytkownika KredkaDetektyw wypróbuj krótszą nazwę wyświetlaną Kredka. Znajomi od razu wiedzą, jak się do ciebie zwracać.'],
+      ['Co dodać do nicku zamiast nazwiska lub roku urodzenia?', 'Wymyśl miejsce, w którym twoja postać spędza czas. Zamiast dopisywać do nicku Lody informacje o sobie, przenieś akcję w kosmos i sprawdź, jak brzmi LodyNaMarsie.'],
+    ],
+  },
+  'roblox-rivals': {
+    title: 'Generator nicków do Roblox Rivals',
+    intro: 'Dobierz krótki nick do pojedynków 1 na 1 albo wymyśl dwie pasujące do siebie nazwy na mecze w duecie.',
+    description: 'Szukasz nicku w stylu tryhard do Roblox Rivals? Porównaj krótkie nazwy związane z unikiem, celowaniem i zmianą tempa w pojedynku.',
+    heading: 'Który ruch najlepiej opisuje twoją grę?',
+    tip: 'Opowiedz w jednym zdaniu, jak udało ci się zaskoczyć rywala. Z „robię unik i od razu odpowiadam strzałem” możesz wyciągnąć dwa nicki: Unik i Kontra. Jeśli gracie razem, podzielcie się nimi i dopiszcie tę samą cyfrę na końcu.',
+    names: 'Unik5 Kontra5 Zwod CelnyPyk Rykoszet NaglyStop BezPudla SkokWBok',
+    questions: [
+      ['Jak stworzyć nick do Rivals bez cyfr?', 'Połącz ruch z kierunkiem, jak w SkokWBok, albo wybierz jedno mocne słowo, na przykład Rykoszet. Porównaj oba zapisy małymi literami, żeby ocenić, który łatwiej odczytać.'],
+      ['Jaki nick pasuje do gry ze snajperką?', 'Jeśli lubisz cierpliwie czekać na okazję, spróbuj SpokojnyCel. Gdy wolisz żartobliwą nazwę, postaw na CelnyPyk i zobacz, czy znajomi podchwycą skrót Pyk.'],
+    ],
+  },
+  fortnite: {
+    title: 'Generator nicków do Fortnite',
+    intro: 'Wybierz nick do Fortnite na podstawie ulubionej miejscówki, szybkich edycji albo przygód twojego duetu.',
+    description: 'Grasz w Fortnite solo czy w duecie? Wypróbuj nicki związane z budowaniem, lądowaniem i walką o pozycję w trybie Zero Budowania.',
+    heading: 'Zamień waszą miejscówkę w parę nicków',
+    tip: 'Gdzie lądujecie, gdy nikt nie ma lepszego pomysłu? Jeśli jedno z was zawsze zajmuje dach, a drugie przeszukuje piwnicę, wypróbujcie Dachowy i Piwniczny. Taka para przypomni wam wspólne mecze nawet po zmianie miejsca lądowania.',
+    names: 'Dachowy Piwniczny SzybkiEdit RampaDoNieba SkrajStrefy LotNaStyk BezDrabiny WysokiGrunt',
+    questions: [
+      ['Jaki nick wybrać do trybu Zero Budowania?', 'Pomyśl, gdzie najchętniej czekasz na kolejne starcie. SkrajStrefy pasuje do gry na obrzeżach, a WysokiGrunt do zajmowania pozycji na wzgórzach.'],
+      ['Jak wymyślić zabawny nick związany z budowaniem?', 'Przypomnij sobie, kiedy ostatnio poniosła cię fantazja przy budowaniu. W planach była skrzynka na piętrze, a wyszły schody do chmur? Masz gotowy nick: RampaDoNieba.'],
+    ],
+  },
+  valorant: {
+    title: 'Generator nicków do Valoranta',
+    intro: 'Znajdź pomysł na Riot ID i sprawdź, jak twój nick brzmi w krótkich komunikatach drużyny.',
+    description: 'Grasz w Valorant i szukasz nowego nicku? Porównaj pomysły dla graczy, którzy wchodzą pierwsi na punkt, stawiają zasłony dymne lub pilnują flanki.',
+    heading: 'Co usłyszy drużyna, gdy ktoś skróci twój nick?',
+    tip: 'Poproś znajomego, żeby zawołał cię w trakcie rundy. Z nicku DymNaWejsciu może zostać samo „dym”, a wtedy trudno rozpoznać, czy ktoś woła ciebie, czy prosi o zasłonę. Spróbuj AksamitnaMgla. Skrót Aksamit brzmi już jak ksywka.',
+    names: 'AksamitnaMgla Wartownik7 CichyKrok Przeblysk DrugiPlan SzaryWelon OstatniAs Zryw',
+    questions: [
+      ['Jaki nick pasuje do gracza, który pierwszy wchodzi na punkt?', 'Postaw na krótki wyraz kojarzący się z ruchem, na przykład Zryw. Jeśli zwykle wchodzisz zaraz za pierwszą osobą i pomagasz jej w walce, rozważ DrugiPlan.'],
+      ['Jak wybrać nick, który pasuje do kilku agentów?', 'Zamiast nazwy konkretnej umiejętności wykorzystaj swój ulubiony sposób rozgrywania rundy. CichyKrok pasuje do skradania się, a SzaryWelon do ograniczania widoczności przeciwnikom.'],
+    ],
+  },
+};

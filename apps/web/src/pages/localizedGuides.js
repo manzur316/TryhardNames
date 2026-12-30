@@ -1,6 +1,41 @@
+import { brazilGuides } from './brazilGuides.js';
+import { italianGuides } from './italianGuides.js';
+import { turkishGuides } from './turkishGuides.js';
+import { indonesianGuides } from './indonesianGuides.js';
+import { polishGuides } from './polishGuides.js';
+
 export const guides = {
+  'pt-BR': brazilGuides,
+  it: italianGuides,
+  tr: turkishGuides,
+  id: indonesianGuides,
+  pl: polishGuides,
   fr: {
     examples: 'Pseudos à copier', faq: 'Questions fréquentes',
+    'free-fire': {
+      title: 'Générateur de pseudos Free Fire',
+      intro: 'Choisis un pseudo court pour jouer en escouade ou porter les couleurs de ta guilde.',
+      description: 'Crée un pseudo Free Fire pour le rush, le duel ou le jeu en équipe. Compare dix idées et trouve un nom facile à lire avec ton tag de guilde.',
+      heading: 'Fais le test du tag sur mobile',
+      tip: 'Place le tag de ta guilde devant deux versions du même pseudo. Avec le tag AX, BrumeBleue devient AXBrumeBleue. AXBrume garde le même son et laisse plus de place sur un petit écran. Demande à ton équipe quelle version elle repère en premier.',
+      names: 'Brume Rafale PicNord Givre HautVol VifArgent PareFeu OndeBleue',
+      questions: [
+        ['Comment assortir deux pseudos pour un duo ?', 'Garde une terminaison commune, comme dans PicNord et VentNord. Les premières syllabes restent distinctes quand un coéquipier vous appelle.'],
+        ['Comment décorer un pseudo FF ?', 'Copie ton nom dans la rubrique Symboles et choisis un cadre léger. Vérifie le rendu dans le jeu avant de confirmer et garde une copie sans décoration.'],
+      ],
+    },
+    roblox: {
+      title: 'Générateur de pseudos Roblox',
+      intro: 'Trouve un nom Roblox que tes amis pourront écrire après l’avoir entendu une seule fois.',
+      description: 'Génère des idées de pseudos Roblox courts, drôles ou discrets. Compare les styles et découvre comment adapter un nom déjà pris sans utiliser ta date de naissance.',
+      heading: 'Une idée de pseudo à partir de ton univers préféré',
+      tip: 'Pars d’un objet que tu aimes construire et ajoute une action. Un pont peut donner PontVolant, PontSecret ou PontQuiRit. Essaie ensuite de le dire à voix haute : si tu dois préciser chaque chiffre, simplifie la fin.',
+      names: 'PontVolant LutinCube BulleRose MiniPiste CielCarre PlumePop QuaiBleu MurQuiRit',
+      questions: [
+        ['Le générateur vérifie-t-il les noms disponibles ?', 'Non. Vérifie le nom sur Roblox et garde une deuxième proposition. Remplacer un seul mot permet souvent de garder le même thème.'],
+        ['Comment créer un nom court sans chiffres ?', 'Désactive les chiffres, sélectionne une longueur de trois à cinq lettres et compare une série. Écarte les noms qui se ressemblent quand on les lit en minuscules.'],
+      ],
+    },
     home: {
       title: 'Générateur de pseudos tryhard',
       intro: 'Trouve un pseudo court ou stylé pour tes jeux, avec ou sans symboles.',
@@ -49,6 +84,30 @@ export const guides = {
   },
   de: {
     examples: 'Namen zum Kopieren', faq: 'Häufige Fragen',
+    'free-fire': {
+      title: 'Free Fire Namensgenerator',
+      intro: 'Finde einen kurzen Spielernamen für dein Duo oder deine Gilde in Free Fire.',
+      description: 'Erstelle Free Fire Namen für dein Team. Vergleiche zehn Vorschläge, teste verschiedene Längen und passe deinen Nick an das Kürzel deiner Gilde an.',
+      heading: 'So bleibt dein Name neben dem Gildenkürzel lesbar',
+      tip: 'Schreib das Kürzel einmal vor den ganzen Namen und einmal vor die Kurzform. Aus Nordlicht wird mit dem Kürzel NX zuerst NXNordlicht und dann NXNord. Wenn dein Team dich ohnehin Nord nennt, ist die kurze Variante oft die bessere Wahl.',
+      names: 'Nordlicht Eiswand Blitzflug Sturmrot Zielklar Nebelpfad Glutkern Funkstille',
+      questions: [
+        ['Welche Namen passen für ein Free Fire Duo?', 'Verbinde zwei unterschiedliche Wörter mit demselben Schluss. Eisflug und Blitzflug klingen zusammengehörig, lassen sich aber schon am Anfang unterscheiden.'],
+        ['Was tun, wenn ein Zeichen im Spiel fehlt?', 'Entferne zuerst die Verzierung und teste nur den Namen. Füge danach die Zeichen einzeln wieder ein und prüfe die Anzeige im Spiel.'],
+      ],
+    },
+    roblox: {
+      title: 'Roblox Namen generieren',
+      intro: 'Finde einen Roblox-Benutzernamen, der zu deiner Spielidee passt.',
+      description: 'Entdecke kurze, lustige und kreative Namen für Roblox. Filtere nach Stil und Länge und finde Alternativen, wenn dein Wunschname schon vergeben ist.',
+      heading: 'Vom Lieblingsspiel zum eigenen Namen',
+      tip: 'Überleg dir, was du in Roblox am liebsten machst. Für einen Hindernisparcours passen Sprung und Turm, für eine Stadt eher Hafen und Bahn. Kombiniere die Begriffe mit einer Farbe oder Tageszeit: RotSprung, NachtTurm oder BlauHafen.',
+      names: 'NachtTurm KeksBahn BlauHafen Mondstein BauKiste PixelWerk LuftPost WolkenTor',
+      questions: [
+        ['Kann ich sehen, ob der Roblox-Name noch frei ist?', 'Nein, die Verfügbarkeit prüfst du direkt bei Roblox. Speichere mehrere Varianten, damit du bei Bedarf gleich die nächste ausprobieren kannst.'],
+        ['Wie vermeide ich persönliche Daten im Namen?', 'Nimm statt Geburtsjahr oder Wohnort eine Eigenschaft deiner Figur. Aus einer schnellen Figur und dem Begriff Post wird zum Beispiel BlitzPost.'],
+      ],
+    },
     home: {
       title: 'Tryhard-Namen-Generator',
       intro: 'Finde kurze Gaming-Namen mit oder ohne Zahlen und Symbole.',
@@ -97,6 +156,30 @@ export const guides = {
   },
   es: {
     examples: 'Nombres para copiar', faq: 'Preguntas frecuentes',
+    'free-fire': {
+      title: 'Generador de nombres para Free Fire',
+      intro: 'Crea un nick para FF que se lea bien en el celular y combine con tu escuadra.',
+      description: 'Prueba nombres para Free Fire con ideas para dúos, clanes y partidas clasificatorias. Filtra por estilo, compara diez nicks y copia el que más te guste.',
+      heading: 'Deja espacio para la etiqueta del clan',
+      tip: 'Prueba el nombre junto a las iniciales de tu clan. Si usas MX y te gusta RayoRojo, compara MXRayoRojo con MXRayo. Pídele a un compañero que lo lea en voz alta: si solo dice Rayo, ya tienes una versión corta para jugar.',
+      names: 'RayoRojo MuroAzul PulsoFino DobleHielo SinRuido ZonaSur TiroNube FuegoLento',
+      questions: [
+        ['¿Cómo hago nombres que combinen para mi dúo de FF?', 'Elijan una terminación en común y dos inicios distintos. MuroSur y RayoSur comparten una firma, pero es fácil saber a quién llaman durante la partida.'],
+        ['¿Cómo le pongo símbolos a mi nick de Free Fire?', 'Copia el nombre y pruébalo en la herramienta Símbolos. Comprueba cómo se ve dentro del juego antes de confirmar el cambio. Si falta algún carácter, usa la versión sin adornos.'],
+      ],
+    },
+    roblox: {
+      title: 'Generador de nombres para Roblox',
+      intro: 'Busca un nombre de usuario para Roblox que tus amigos puedan recordar y escribir.',
+      description: 'Crea nombres para Roblox cortos, divertidos o de estilo aesthetic. Compara ideas, guarda tus favoritas y prueba alternativas sin revelar tus datos personales.',
+      heading: 'Convierte un apodo en un nombre de usuario',
+      tip: 'Empieza con una palabra que te guste y añade una acción. Si eliges Nube, prueba NubeSalta, NubeGira o NubeVuela. Si ya usas un apodo para jugar con amigos, ponlo al principio para que te reconozcan.',
+      names: 'NubeSalta CuboLunar TorreMenta SaltoDoble IslaPixel FresaPop TintaSol RisaNeon',
+      questions: [
+        ['¿Estos nombres están disponibles en Roblox?', 'El generador propone ideas, pero no consulta cuentas de Roblox. Comprueba la disponibilidad allí y conserva otra opción por si la primera ya está en uso.'],
+        ['¿Cómo puedo variar un nombre sin añadir mi año de nacimiento?', 'Cambia una palabra por un color, una textura o un movimiento. CuboLunar puede convertirse en CuboAzul o CuboGira sin incluir datos personales.'],
+      ],
+    },
     home: {
       title: 'Generador de nombres tryhard',
       intro: 'Crea un nombre corto para jugar, con o sin números y símbolos.',

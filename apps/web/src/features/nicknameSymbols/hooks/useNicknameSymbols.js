@@ -1,13 +1,14 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useData } from '@/core/hooks/useData.js';
+import { symbolLocale } from '../data/symbolLocales.js';
 import { filterGlyphs, buildComboRows, SYMBOL_CATEGORIES } from '../utils/symbolCatalog.js';
 
 /**
  * Local-first nickname symbols — catalog ships with the bundle (no symbol API round-trip).
  */
-export const useNicknameSymbols = (initialTag = 'Shadow') => {
+export const useNicknameSymbols = (initialTag, lang = 'en') => {
   const { nicknames } = useData();
-  const [previewTag, setPreviewTag] = useState(initialTag);
+  const [previewTag, setPreviewTag] = useState(initialTag ?? symbolLocale(lang).example);
   const [activeCategory, setActiveCategory] = useState('All');
   const [savedNicknames, setSavedNicknames] = useState([]);
 
@@ -28,7 +29,7 @@ export const useNicknameSymbols = (initialTag = 'Shadow') => {
 
   const glyphs = useMemo(() => filterGlyphs(activeCategory), [activeCategory]);
 
-  const combos = useMemo(() => buildComboRows(previewTag), [previewTag]);
+  const combos = useMemo(() => buildComboRows(previewTag, lang), [previewTag, lang]);
 
   const deleteNickname = useCallback(
     async (id) => {

@@ -1,0 +1,76 @@
+export const italianGuides = {
+  examples: 'Nickname da copiare',
+  faq: 'Domande frequenti',
+  home: {
+    title: 'Generatore di nickname per giochi',
+    intro: 'Cerchi un nick da usare in più giochi? Prova stili diversi e confronta i nomi che ti suonano meglio.',
+    description: 'Genera nickname per Fortnite, Roblox, Valorant e Free Fire. Parti da un soprannome, prova varianti corte e trova un nick facile da dire in chat vocale.',
+    heading: 'Parti da come ti chiamano gli amici',
+    tip: 'Se per tutti sei già Teo, prova a completare il soprannome con un verbo. TeoVola ha un suono leggero, TeoTuona è più deciso. Per scegliere, immagina di sentire «Teo, tocca a te!» in cuffia. Ti verrebbe naturale rispondere?',
+    names: 'TeoVola TeoTuona RimaBlu Zefiro7 LampoLento KiwiNero Sottosopra PixelPino',
+    questions: [
+      ['Come invento un nick divertente senza fare una battuta lunga?', 'Accosta due parole che si contraddicono, come in LampoLento. Prova a invertirle e tieni la versione che fa sorridere già alla prima lettura.'],
+      ['Come faccio a farmi riconoscere se cambio gioco?', 'Conserva la parte del nick che gli amici usano per chiamarti. Se ti chiamano Rima, puoi passare da RimaBlu a RimaPop senza cambiare soprannome.'],
+    ],
+  },
+  'free-fire': {
+    title: 'Generatore di nomi per Free Fire',
+    intro: 'Crea un nick per FF e prova ad affiancarlo alla sigla della tua gilda.',
+    description: 'Trova nomi per Free Fire ispirati ai muri di ghiaccio, ai colpi alla testa e agli assalti. Confronta nick brevi da leggere sul telefono anche con la tag.',
+    heading: 'Fai spazio alla tag della gilda',
+    tip: 'Scrivi il nick con la sigla davanti e guardalo sul telefono. Con la tag RX, ScattoRosso diventa RXScattoRosso. Se a colpo d’occhio fai fatica a trovare il tuo nome, prova RXScatto. Hai ancora la tag e la parte del nick che si sente in cuffia.',
+    names: 'ScattoRosso GeloVivo ColpoSecco Brace9 MiraSalda MuroLampo FumoBasso PuntaNord',
+    questions: [
+      ['Che nome scelgo se copro la squadra con i muri di ghiaccio?', 'Pensa al momento in cui piazzi il muro. MuroLampo ricorda un riparo al volo, mentre GeloVivo richiama il ghiaccio senza legarti a un ruolo preciso.'],
+      ['Come capisco se un numero rende il nick meno leggibile?', 'Scrivi le due versioni in piccolo. Confronta Brace9 e Brac3: nel primo caso leggi subito la parola, nel secondo devi riconoscere una lettera nel numero.'],
+    ],
+  },
+  roblox: {
+    title: 'Generatore di nomi per Roblox',
+    intro: 'Dai un nome al tuo avatar o inventa un nome utente che gli amici possano scrivere al primo tentativo.',
+    description: 'Crea nomi per Roblox abbinando colori, oggetti e dettagli del tuo avatar. Trova varianti per il nome utente e idee per il nome visualizzato.',
+    heading: 'Trasforma un dettaglio del tuo avatar in un nome',
+    tip: 'Un cappello a forma di fungo può suggerire FungoBlu. Se cambi spesso look, tieni Fungo e inventa un piccolo personaggio: FungoPostino, per esempio. Ora puoi cambiare cappello e avere ancora un nome con una storia.',
+    names: 'FungoBlu FungoPostino BollaKiwi TazzaCosmica DadoViola GelatoPop MatitaLuna NuvolaTascabile',
+    questions: [
+      ['Come abbino il nome visualizzato al nome utente?', 'Scegli una parola che si riconosca in entrambi. Per esempio, con TazzaCosmica come nome utente puoi usare Tazza come nome visualizzato e presentarti così agli amici.'],
+      ['Come creo una variante senza aggiungere la mia data di nascita?', 'Cambia il dettaglio che descrive l’oggetto. DadoViola può diventare DadoMenta o DadoDiVetro. Evita anche di aggiungere il cognome o il nome della scuola.'],
+    ],
+  },
+  'roblox-rivals': {
+    title: 'Generatore di nick per Roblox Rivals',
+    intro: 'Trova un nick per i duelli 1v1 o una coppia di nomi per giocare in 2v2 su Rivals.',
+    description: 'Genera nick tryhard per Roblox Rivals. Prendi spunto dai tuoi movimenti nei duelli e abbina due nomi che si distinguono anche in chat vocale.',
+    heading: 'Scegli il gesto che ti viene meglio in duello',
+    tip: 'Ripensa a come hai vinto l’ultimo 1v1. Hai aspettato il momento giusto per tirare o hai sorpreso l’avversario di lato? Prova MirinoFermo nel primo caso e Scarto nel secondo. Se preferisci un nick corto, riduci MirinoFermo a Miro.',
+    names: 'MirinoFermo Scarto Miro TaglioZ VettaZ Rimbalzo PuntoUno DoppioPasso',
+    questions: [
+      ['Come abbiniamo i nostri nick per il 2v2?', 'Provate TaglioZ e VettaZ. La lettera finale fa coppia sullo schermo e le prime sillabe restano diverse anche quando vi chiamate di fretta.'],
+      ['Come scelgo tra due nick simili per Rivals?', 'Dettali a un amico senza farglieli vedere. Se per Punto1 devi sempre precisare che il finale è una cifra, prova PuntoUno e ripeti il test.'],
+    ],
+  },
+  fortnite: {
+    title: 'Generatore di nomi per Fortnite',
+    intro: 'Inventa un nick tryhard per Fortnite a partire dal tuo atterraggio, da un edit o da una vittoria in coppia.',
+    description: 'Crea nomi per Fortnite e Zero costruzioni. Confronta nick ispirati agli edit, alle rotazioni e agli ultimi cerchi, con idee coordinate per il tuo duo.',
+    heading: 'Racconta una partita in due parole',
+    tip: 'Pensa a una scena che si ripete quando giochi con gli amici. Se arrivi sempre a terra prima degli altri, prova PrimoTuffo. Se aspetti l’ultimo secondo per uscire dalla tempesta, prova ZonaStretta. Scegli la scena che i tuoi compagni associano subito a te.',
+    names: 'PrimoTuffo ZonaStretta EditPulito RampaFlash CrestaAlta RottaEst VoloGemello TuffoGemello',
+    questions: [
+      ['Che nick posso usare in Zero costruzioni?', 'Parti dal terreno o dal percorso che scegli per entrare in zona. CrestaAlta richiama una posizione in quota, RottaEst una direzione di marcia.'],
+      ['Come troviamo due nomi a tema per Fortnite?', 'Dividete un’azione in due momenti, come il volo e il tuffo dal bus. Con VoloGemello e TuffoGemello avete un finale in comune e due soprannomi brevi, Volo e Tuffo.'],
+    ],
+  },
+  valorant: {
+    title: 'Generatore di nickname per Valorant',
+    intro: 'Prova un nick per le ranked e ascolta come suona tra una chiamata e l’altra.',
+    description: 'Trova un nickname per Valorant da usare come base per il tuo Riot ID. Confronta idee per chi apre il round, copre gli angoli o gioca in silenzio.',
+    heading: 'Un nome che non sembri un ordine',
+    tip: 'Se ti chiami Flash, un compagno che grida «Flash!» potrebbe cercare te o avvertire la squadra. Prova invece un’immagine legata alla luce, come Prisma o NeonDiVetro. Poi accorcia il nick come farebbero gli altri: se resta solo Neon, rischi di confonderti con l’agente.',
+    names: 'Prisma NeonDiVetro VeloGrigio PassoMuto VarcoBlu UltimaEco Scheggia Riflesso',
+    questions: [
+      ['Che nick scelgo se cambio spesso agente?', 'Prendi spunto da un’abitudine che mantieni con più agenti. PassoMuto funziona se ami aggirare gli avversari, VarcoBlu se preferisci aprire la strada alla squadra.'],
+      ['Come provo un nome insieme alla tagline del Riot ID?', 'Scrivi il nick seguito da # e dalla tua tagline. Leggi la combinazione completa, poi il nome da solo: è la parte che userai più spesso per presentarti in voce.'],
+    ],
+  },
+};

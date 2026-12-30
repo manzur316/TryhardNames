@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import ToolPreview from '../../ToolPreview.jsx';
+import { toolNameFromState } from '../../toolName.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
 import { Link, useLocation } from 'react-router-dom';
@@ -17,6 +18,8 @@ import { CuratedStyleRails } from '../components/CuratedStyleRails.jsx';
 import { useStylishText } from '../hooks/useStylishText.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { textStyles, exportAsText } from '../utils/textStyleConverter.js';
+import { stylishCopy, styleFilter } from '../data/stylishLocales.js';
+import { localizedPath } from '@/seo/locales.js';
 
 const CATEGORIES = ['All', 'Competitive', 'Unicode', 'Decorative', 'Bio', 'Symbols', 'Identity'];
 const PRESETS = ['Tryhard', 'PearlCut', 'TapDebt', 'BakerLily', 'LootTax'];
@@ -25,17 +28,16 @@ const NAME_EXAMPLES = [
   { tag: 'PearlCut', style: 'mathFraktur' },
   { tag: 'LootTax', style: 'comp_dotRun' },
 ];
-const SEARCH_ALIASES = new Map([
-  ['tryhard', 'competitive'], ['tryhard name style', 'competitive'],
-  ['tryhard name styles', 'competitive'], ['tryhard stylish name', 'competitive'],
-  ['gothic', 'fraktur'],
-]);
+const GAMES = { roblox: 'Roblox', 'roblox-rivals': 'Roblox Rivals', fortnite: 'Fortnite', valorant: 'Valorant', 'free-fire': 'Free Fire' };
 const MAX_INPUT_LENGTH = 500;
 
-const StylishTextGeneratorPage = () => {
+const StylishTextGeneratorPage = ({ lang = 'en' }) => {
+  const copy = stylishCopy(lang);
+  const { faqs, toolName } = copy;
+  const localized = lang !== 'en';
   const { isDarkMode } = useTheme();
   const name = useLocation().state?.styleName;
-  const initialText = typeof name === 'string' && /^[a-z0-9]{1,32}$/i.test(name) ? name : '';
+  const initialText = toolNameFromState(name) ?? '';
   const { 
     inputText, 
     setInputText, 
@@ -61,9 +63,9 @@ const StylishTextGeneratorPage = () => {
     if (val.length <= MAX_INPUT_LENGTH) {
       setInputText(val);
     } else {
-      showToast(`Maximum length is ${MAX_INPUT_LENGTH} characters`, 'error');
+      showToast(copy.limit(MAX_INPUT_LENGTH), 'error');
     }
-  }, [setInputText, showToast]);
+  }, [setInputText, showToast, copy]);
 
   const transformCacheRef = useRef(new Map());
 
@@ -72,27 +74,26 @@ const StylishTextGeneratorPage = () => {
   const handleCopy = useCallback((text, id) => {
     copyTextToClipboard(text, { preventRepeatMs: 450, vibrateMs: 12 }).then((res) => {
       if (!res.ok) {
-        showToast('Copy failed', 'error');
+        showToast(copy.copyFailed, 'error');
         return;
       }
       setCopiedId(id);
       saveText(text, 'copied');
-      showToast('Copied to clipboard!');
+      showToast(copy.copied);
       setTimeout(() => setCopiedId(null), 1200);
     });
-  }, [saveText, showToast]);
+  }, [saveText, showToast, copy]);
 
   const searchFilteredStyles = useMemo(() => {
     if (!styles?.length) return [];
 
     const textToTransform = inputText || 'Tryhard';
-    const query = searchQuery.trim().toLowerCase().replace(/\s+/g, ' ')
-      .replace(/^try hard\b/, 'tryhard').replace(/ fonts?$/, '');
-    const q = SEARCH_ALIASES.get(query) ?? query;
+    const matches = styleFilter(searchQuery, copy);
     const cache = transformCacheRef.current;
     const cacheKeyPrefix = `${textToTransform}\u0001`;
 
     return styles
+      .filter(style => (selectedStyle === 'All' || style.category === selectedStyle) && matches(style))
       .map((style) => {
         const localStyle = textStyles[style.id] || textStyles[style.name?.toLowerCase()] || Object.values(textStyles)[0];
         const ck = cacheKeyPrefix + style.id;
@@ -102,16 +103,10 @@ const StylishTextGeneratorPage = () => {
           cache.set(ck, computed);
           if (cache.size > 1200) cache.clear();
         }
-        return { ...style, ...computed };
-      })
-      .filter((style) => {
-        const matchesCategory = selectedStyle === 'All' || style.category === selectedStyle;
-        const matchesSearch = q === 'cursive'
-          ? /\bscript\b/i.test(style.name)
-          : !q || style.name.toLowerCase().includes(q) || style.category?.toLowerCase().includes(q);
-        return matchesCategory && matchesSearch;
+        const name = copy.names[style.id] ?? style.name;
+        return { ...style, ...computed, name };
       });
-  }, [styles, inputText, selectedStyle, searchQuery, generateStylishText]);
+  }, [styles, inputText, selectedStyle, searchQuery, generateStylishText, copy]);
 
   const availableCategories = useMemo(() => {
     const fromData = new Set(categorySource.map((s) => s.category).filter(Boolean));
@@ -145,10 +140,10 @@ const StylishTextGeneratorPage = () => {
     const allText = searchFilteredStyles.filter(s => s.success).map(s => s.text).join('\n');
     copyTextToClipboard(allText, { preventRepeatMs: 650, vibrateMs: 12 }).then((res) => {
       if (!res.ok) {
-        showToast('Copy failed', 'error');
+        showToast(copy.copyFailed, 'error');
         return;
       }
-      showToast('All styles copied to clipboard!');
+      showToast(copy.copiedAll);
     });
   };
 
@@ -158,40 +153,36 @@ const StylishTextGeneratorPage = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'stylish-text.txt';
+    a.download = copy.file;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Downloaded as TXT file');
+    showToast(copy.downloaded);
   };
 
   const shareOnSocial = () => {
-    const textToShare = searchFilteredStyles.length > 0 ? searchFilteredStyles[0].text : 'Check out this stylish text generator!';
+    const fallback = copy.shareText;
+    const textToShare = searchFilteredStyles.length > 0 ? searchFilteredStyles[0].text : fallback;
     const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(textToShare)}&url=${encodeURIComponent(window.location.href)}`;
     window.open(url, '_blank');
   };
-
-  const faqs = [
-    { q: 'How do I make a tryhard name style?', a: 'Start with a short tag like TapDebt. Compare Hard Sans with Dot Run: bold letters keep the words together, while dots separate every letter. Keep a plain version for restricted fields.' },
-    { q: 'Are these fonts or symbols I can copy and paste?', a: 'The result is Unicode text, not a font file. Copying the letters carries their appearance into apps that support those characters. No font installation is needed.' },
-    { q: 'Why does a game reject my stylish name?', a: 'An account username may allow fewer characters than a bio or display name. Try plain letters for the username and save the styled version for a supported profile field.' },
-    { q: 'Why do I see boxes instead of letters?', a: 'The device or app may lack a matching glyph. Try a simpler style and check the result on another screen before changing your profile.' },
-  ];
 
   const faqJsonLd = faqPageSchema(faqs.map((f) => ({ question: f.q, answer: f.a })));
 
   return (
     <>
       <SeoHead
-        title="Stylish Text Generator - Tryhard Fonts &amp; Name Styles"
-        description="Make a stylish gaming name with tryhard fonts. Compare bold, gothic and dotted versions of your tag, then copy and paste the Unicode text into your profile."
-        path="/stylish-text-generator"
-        jsonLd={[faqJsonLd]}
+        lang={lang}
+        toolName={toolName}
+        title={copy.title}
+        description={copy.description}
+        path={localizedPath(lang, 'stylish')}
+        jsonLd={[localized ? { ...faqJsonLd, inLanguage: lang } : faqJsonLd]}
       />
 
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
-          <h1>Stylish text generator</h1>
-          <p>Compare tryhard name styles, from bold tags to cursive bios.</p>
+          <h1>{toolName}</h1>
+          <p>{copy.intro}</p>
         </section>
 
         <AdPlaceholderZone position="top" />
@@ -200,9 +191,10 @@ const StylishTextGeneratorPage = () => {
           <div className="tn-stack space-y-6">
             
             <div className="tn-style-panel">
-              <ToolPreview primary={inputText} onCopy={handleCopy} copiedId={copiedId}
+              <ToolPreview lang={lang} primary={inputText} onCopy={handleCopy} copiedId={copiedId}
                 choices={searchFilteredStyles.filter(style=>style.success && style.text)}>
                 <TextInput
+                  lang={lang}
                   value={inputText}
                   onChange={handleInputChange}
                   onClear={() => setInputText('')}
@@ -211,17 +203,18 @@ const StylishTextGeneratorPage = () => {
                 />
               </ToolPreview>
               <div className="tn-presets">
-                <div role="group" aria-label="Copy a tryhard name">
-                  <p className="font-semibold uppercase">Copy a tryhard name</p>
+                <div role="group" aria-label={copy.examples}>
+                  <p className="font-semibold uppercase">{copy.examples}</p>
                   <div className="flex flex-wrap gap-2">
                     {NAME_EXAMPLES.map(({ tag, style }) => {
                       const { name, transform } = textStyles[style];
+                      const label = copy.copyExample(tag, copy.names[style] ?? name);
                       const text = transform(tag);
                       const id = 'example-' + style;
                       const Icon = copiedId === id ? Check : Copy;
                       return (
                         <button key={id} type="button" className="inline-flex items-center gap-2 rounded-lg px-3"
-                          aria-label={`Copy ${tag} in ${name}`} title={`Copy ${tag} in ${name}`}
+                          aria-label={label} title={label}
                           onClick={() => handleCopy(text, id)}>
                           {text}<Icon size={16} aria-hidden="true" />
                         </button>
@@ -233,7 +226,7 @@ const StylishTextGeneratorPage = () => {
               <div className="tn-presets space-y-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-500 mb-2">
-                    Try a plain name
+                    {copy.plain}
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {PRESETS.map((preset) => (
@@ -252,7 +245,7 @@ const StylishTextGeneratorPage = () => {
                 {savedTexts.length > 0 && (
                   <div>
                     <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-500 mb-2">
-                      Recent (tap to reuse)
+                      {copy.recent}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {savedTexts.map((item) => (
@@ -272,7 +265,7 @@ const StylishTextGeneratorPage = () => {
                             type="button"
                             onClick={() => deleteText(item.id)}
                             className="p-2 rounded-md text-slate-400 hover:text-red-500 hover:bg-red-500/10 shrink-0"
-                            aria-label="Remove from history"
+                            aria-label={copy.remove}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -291,13 +284,13 @@ const StylishTextGeneratorPage = () => {
                     disabled={searchFilteredStyles.filter((s) => s.success).length === 0}
                     variant="outline"
                     className="border-slate-200 dark:border-dark-700 min-h-[44px] font-medium"
-                    aria-label="Copy all visible styles"
+                    aria-label={copy.copyAllLabel}
                   >
-                    <Copy className="w-4 h-4 mr-2" /> Copy all rows
+                    <Copy className="w-4 h-4 mr-2" /> {copy.copyAll}
                   </Button>
                   <details className="relative group min-h-[44px] flex items-center">
                     <summary className="list-none cursor-pointer flex items-center gap-1.5 px-4 py-2 rounded-lg border border-slate-200 dark:border-dark-700 text-sm font-medium text-slate-600 dark:text-dark-300 hover:bg-slate-50 dark:hover:bg-dark-800 min-h-[44px] [&::-webkit-details-marker]:hidden">
-                      More
+                      {copy.more}
                       <ChevronDown className="w-4 h-4 opacity-70" aria-hidden />
                     </summary>
                     <div className="absolute left-0 top-full z-20 mt-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-dark-700 bg-white dark:bg-dark-900 py-1 shadow-lg">
@@ -307,7 +300,7 @@ const StylishTextGeneratorPage = () => {
                         className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-dark-800"
                       >
                         <Download className="w-4 h-4 shrink-0" aria-hidden />
-                        Download .txt
+                        {copy.download}
                       </button>
                       <button
                         type="button"
@@ -315,7 +308,7 @@ const StylishTextGeneratorPage = () => {
                         className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-sm hover:bg-slate-100 dark:hover:bg-dark-800"
                       >
                         <Share2 className="w-4 h-4 shrink-0" aria-hidden />
-                        Share on X
+                        {copy.share}
                       </button>
                     </div>
                   </details>
@@ -324,6 +317,7 @@ const StylishTextGeneratorPage = () => {
             </div>
 
             <CuratedStyleRails
+              lang={lang}
               inputText={inputText}
               generateStylishText={generateStylishText}
               onCopy={handleCopy}
@@ -337,28 +331,29 @@ const StylishTextGeneratorPage = () => {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 dark:text-dark-400 pointer-events-none" />
                   <input 
                     type="text" 
-                    placeholder="Filter styles by name…" 
+                    placeholder={copy.filterHint}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    aria-label="Filter styles"
+                    aria-label={copy.filter}
                     className="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-dark-800 border border-slate-200 dark:border-dark-700 text-sm focus:ring-2 focus:ring-accent-cyan/40 focus:border-accent-cyan outline-none transition-all"
                   />
                   {searchQuery && (
-                    <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-slate-200/80 dark:hover:bg-dark-700" aria-label="Clear filter">
+                    <button type="button" onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-slate-200/80 dark:hover:bg-dark-700" aria-label={copy.clearFilter}>
                       <X className="w-4 h-4 text-slate-500 dark:text-dark-400" />
                     </button>
                   )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500 dark:text-dark-400">
-                  <span className="tabular-nums" title="Styles matching filters">
-                    {stats.total} styles
+                  <span className="tabular-nums" title={copy.matches}>
+                    {stats.total} {copy.countLabel(stats.total)}
                   </span>
                 </div>
               </div>
 
               {availableCategories.length > 1 && (
-                <div className="flex flex-wrap gap-2" aria-label="Category filters">
+                <div className="flex flex-wrap gap-2" role={localized ? 'group' : undefined}
+                  aria-label={copy.categoryFilter}>
                   {availableCategories.map((cat) => (
                     <button
                       key={cat}
@@ -371,7 +366,7 @@ const StylishTextGeneratorPage = () => {
                           : 'bg-white dark:bg-dark-900 text-slate-600 dark:text-dark-400 hover:bg-slate-100 dark:hover:bg-dark-800 border border-slate-200 dark:border-dark-700'
                       }`}
                     >
-                      {cat === 'Competitive' ? 'Tryhard fonts' : cat}
+                      {copy.categories[cat] ?? cat}
                     </button>
                   ))}
                 </div>
@@ -380,7 +375,8 @@ const StylishTextGeneratorPage = () => {
 
             <div>
               {styles.length > 0 ? (
-                <StyleGrid 
+                <StyleGrid
+                  lang={lang}
                   styles={searchFilteredStyles} 
                   copiedId={copiedId} 
                   onCopy={handleCopy} 
@@ -388,26 +384,30 @@ const StylishTextGeneratorPage = () => {
                 />
               ) : (
                 <div className="rounded-xl border border-dashed border-slate-300 dark:border-dark-700 py-14 px-4 text-center text-slate-500 dark:text-dark-400 text-sm">
-                  No styles to display. Try again shortly.
+                  {copy.unavailable}
                 </div>
               )}
             </div>
 
             <section className="mt-16 max-w-4xl mx-auto">
-              <h2 className="text-2xl font-bold mb-4">Which tryhard name style fits a short tag?</h2>
-              <p className="mb-4 leading-relaxed">
-                Dot Run turns ZIP into Z·I·P with just two extra marks. On a longer tag like TapDebt,
-                it adds six. Hard Sans keeps the letters together for narrow team lists. Keep the plain
-                spelling for friends who search for your tag or use a screen reader.
-              </p>
-              <nav aria-label="Gaming name ideas" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold underline">
-                <Link to="/minecraft/pvp">Minecraft PvP names</Link>
-                <Link to="/roblox/rp">Roblox RP names</Link>
-                <Link to="/valorant/sweaty">Sweaty Valorant names</Link>
-                <Link to="/cod/funny">Funny COD names</Link>
+              <h2 className="text-2xl font-bold mb-4">
+                {copy.guideTitle}
+              </h2>
+              <p className="mb-4 leading-relaxed">{copy.guide}</p>
+              <nav aria-label={copy.gameIdeas} className="flex flex-wrap gap-x-5 gap-y-3 font-semibold underline">
+                {localized ? Object.entries(GAMES).map(([key, game]) => (
+                  <Link key={key} to={localizedPath(lang, key)}>{copy.gameLink(game)}</Link>
+                )) : (
+                  <>
+                    <Link to="/minecraft/pvp">Minecraft PvP names</Link>
+                    <Link to="/roblox/rp">Roblox RP names</Link>
+                    <Link to="/valorant/sweaty">Sweaty Valorant names</Link>
+                    <Link to="/cod/funny">Funny COD names</Link>
+                  </>
+                )}
               </nav>
               <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50 mt-12">
-                Frequently Asked Questions
+                {copy.faqTitle}
               </h2>
               <div className="space-y-4 mb-12">
                 {faqs.map((faq, i) => (
@@ -420,13 +420,15 @@ const StylishTextGeneratorPage = () => {
               
               {/* CTA Section */}
               <div className="mt-12 pt-8 border-t border-slate-200 dark:border-dark-800">
-                <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50">Explore More Tools</h2>
+                <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50">
+                  {copy.tools}
+                </h2>
                 <div className="flex flex-wrap gap-3">
-                  <Link to="/roblox-names" className="px-5 py-2.5 rounded-lg font-medium border border-slate-300 dark:border-dark-600 text-slate-800 dark:text-dark-100 hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors">
-                    Roblox Names
+                  <Link to={localized ? localizedPath(lang, 'symbols') : '/roblox-names'} className="px-5 py-2.5 rounded-lg font-medium border border-slate-300 dark:border-dark-600 text-slate-800 dark:text-dark-100 hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors">
+                    {copy.symbolsLink}
                   </Link>
-                  <Link to="/gamer-names" className="px-5 py-2.5 rounded-lg font-medium border border-slate-300 dark:border-dark-600 text-slate-800 dark:text-dark-100 hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors">
-                    Gamer Names
+                  <Link to={localized ? localizedPath(lang, 'home') : '/gamer-names'} className="px-5 py-2.5 rounded-lg font-medium border border-slate-300 dark:border-dark-600 text-slate-800 dark:text-dark-100 hover:bg-slate-100 dark:hover:bg-dark-800 transition-colors">
+                    {copy.homeLink}
                   </Link>
                 </div>
               </div>
@@ -440,12 +442,10 @@ const StylishTextGeneratorPage = () => {
         <div 
           aria-live="polite" 
           aria-atomic="true"
-          className={`fixed bottom-24 right-4 z-50 transition-all duration-300 transform ${toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}
+          className={toast.visible && toast.message !== copy.copied ? 'tn-tool-notice' : 'sr-only'}
         >
           <div className={`px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 font-medium ${
-            toast.type === 'error' ? 'bg-red-500 text-white' : 
-            toast.type === 'warning' ? 'bg-yellow-500 text-white' : 
-            'bg-green-500 text-white'
+            toast.type === 'error' ? 'bg-red-800 text-white' : 'bg-green-800 text-white'
           }`}>
             {toast.type === 'error' ? <AlertCircle className="w-5 h-5" /> : <Check className="w-5 h-5" />}
             {toast.message}

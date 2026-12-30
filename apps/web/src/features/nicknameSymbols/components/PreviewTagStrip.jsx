@@ -1,7 +1,9 @@
 import React from 'react';
+import { symbolLocale } from '../data/symbolLocales.js';
 
 /** Preview tag for framed nicknames — placed at top of tool so users set context first. */
-export const PreviewTagStrip = ({ previewTag, onPreviewChange, isDarkMode }) => {
+export const PreviewTagStrip = ({ previewTag, onPreviewChange, isDarkMode, lang = 'en' }) => {
+  const copy = symbolLocale(lang);
   const muted = isDarkMode ? 'text-dark-400' : 'text-slate-500';
   const card = isDarkMode ? 'bg-dark-900 border-dark-700' : 'bg-white border-slate-200';
 
@@ -14,14 +16,14 @@ export const PreviewTagStrip = ({ previewTag, onPreviewChange, isDarkMode }) => 
           htmlFor="preview-tag"
           className={`block text-xs font-semibold uppercase tracking-wide mb-1.5 ${muted}`}
         >
-          Your nickname
+          {copy.nickname}
         </label>
         <input
           id="preview-tag"
           type="text"
           value={previewTag}
           onChange={(e) => onPreviewChange(e.target.value)}
-          placeholder="e.g. Shadow"
+          placeholder={copy.placeholder}
           maxLength={32}
           autoComplete="off"
           className={`w-full max-w-lg rounded-xl px-4 py-2.5 text-base border outline-none focus:ring-2 focus:ring-accent-purple/40 transition-shadow ${
@@ -30,7 +32,7 @@ export const PreviewTagStrip = ({ previewTag, onPreviewChange, isDarkMode }) => 
         />
       </div>
       <p className={`text-xs sm:max-w-xs shrink-0 leading-snug ${muted}`}>
-        Solo glyphs ignore this field. Wrappers update live.
+        {copy.hint}
       </p>
     </div>
   );

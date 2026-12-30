@@ -72,7 +72,9 @@ export default function HeroIdentitySection({
   intro = 'Generate unique, stylish nicknames for any game.', example = firstPick, source,
 }) {
   const lengths = { '': t.anyLength, three: '3', four: '4', short: '3–5', medium: '6–8', long: '9–12' };
-  for (const id of Object.keys(lengths)) if (id) lengths[id] += ' ' + t.letters;
+  for (const id of Object.keys(lengths)) {
+    if (id) lengths[id] += ' ' + (['three', 'four'].includes(id) && t.shortLetters ? t.shortLetters : t.letters);
+  }
   const defaults = { game, keyword, style: '', length: '' };
   const [picks, setPicks] = useState(() => typeof window === 'undefined' ? [example] : drawPicks(false, null, defaults));
   const [numbers, setNumbers] = useState(false);

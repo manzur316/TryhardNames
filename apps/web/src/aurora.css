@@ -46,7 +46,7 @@ body .tn-site {
 .tn-questions details{border-top:1px solid var(--tn-line);padding-block:8px}
 .tn-questions summary{font-size:clamp(16px,1.4vw,21px);color:var(--tn-ink);cursor:pointer;font-weight:650;padding-block:14px}
 .tn-questions summary::marker{color:var(--tn-accent)}
-.tn-questions p{max-width:78ch;padding:0 18px 16px}
+.tn-questions p{max-width:78ch;padding:10px 18px 16px}
 @media(max-width:540px){
   .tn-tools .tn-actions>div:first-child{width:100%;position:relative}
   .tn-tools .tn-actions details{position:static}

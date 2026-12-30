@@ -4,6 +4,7 @@ import { mkdir } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectionBases } from '../src/utils/nameCatalog.js';
+import { verifyLocales } from './locales.offline.mjs';
 
 const { chromium } = await import(process.argv[2] || 'playwright-core');
 const out = process.argv[3];
@@ -18,10 +19,12 @@ try {
   // Exercise copy without touching the developer's system clipboard.
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText: async text => { window.copiedName = text; } },
+      value: { writeText: async text => { window.copiedName = text; window.lastCopyAt = Date.now(); } },
     });
   });
   page.on('pageerror', error => errors.push(error.message));
+  // The clipboard guard applies across client-side language and tool switches.
+  const readyToCopy = () => page.waitForFunction(() => Date.now() - (window.lastCopyAt || 0) >= 450);
   await page.route('**/*', route => {
     const request = route.request();
     const url = new URL(request.url());
@@ -201,13 +204,18 @@ try {
   assert.equal(await page.evaluate(() => window.copiedName), await page.locator('.tn-sample output').innerText());
 
   async function responsive(label, selector = 'h1') {
-    for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
+    const sizes = [[390,844],[768,1024],[1440,900]];
+    if (label === 'br' || label === 'language-picker') sizes.unshift([320,740], [720,900], [1200,800]);
+    for (const [width, height] of sizes) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => document.fonts.ready);
       await page.locator(selector).first().evaluate(el => {
         window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 140), behavior: 'instant' });
       });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
+      if (await page.locator('.tn-local-tabs').count()) {
+        assert.ok(await page.locator('.tn-local-tabs').evaluate(el => el.scrollWidth <= el.clientWidth), label + ' tabs at ' + width);
+      }
       if (['rivals', 'four', 'cs2'].includes(label)) {
         const copy = await page.locator('#names .tn-cluster-copy').first().boundingBox();
         assert.ok(copy.y + copy.height <= height, label + ' first copy button below fold at ' + width);
@@ -219,6 +227,14 @@ try {
   await page.locator('#root:not([data-prerendered]) .tn-output-name').waitFor();
   await responsive('home');
   await responsive('home-tools', '.ex-tools');
+  async function reviewQuestions(label, selector) {
+    const answers = page.locator(selector + ' details');
+    await answers.first().locator('summary').press('Enter');
+    await answers.first().locator('p').waitFor();
+    await responsive(label + '-faq', label === 'home' ? '.tn-home-guide h2' : '.team-guide h2');
+    await answers.first().locator('summary').press('Enter');
+  }
+  await reviewQuestions('home', '.tn-home-guide .tn-questions');
   await page.locator('.tn-filter-toggle').click();
   await page.getByRole('switch', { name: 'Symbols' }).click();
   for (const [length, size] of [['three', 3], ['four', 4]]) {
@@ -281,17 +297,25 @@ try {
   await page.getByRole('button', { name: '10 pseudos' }).click();
   assert.equal(await page.locator('#generator bdi').count(), 10);
   await page.locator('.tn-local-tabs a[href="/fr/roblox-rivals"]').click();
-  for (const [lang, path] of [['fr', '/fr/roblox-rivals'], ['de', '/de/roblox-rivals'], ['es', '/es/roblox-rivals'], ['en', '/roblox/rivals']]) {
-    if (lang !== 'fr') await page.locator('.tn-languages a[lang="' + lang + '"]').click();
+  const languageButton = page.locator('.tn-languages summary');
+  async function switchLanguage(lang) {
+    await languageButton.click();
+    await page.locator('.tn-languages a[lang="' + lang + '"]').click();
+    await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
+    assert.equal(await page.locator('.tn-languages details[open]').count(), 0);
+  }
+  for (const [lang, path] of [['fr', '/fr/roblox-rivals'], ['de', '/de/roblox-rivals'], ['es', '/es/roblox-rivals'], ['pt-BR', '/pt-br/roblox-rivals'], ['en', '/roblox/rivals']]) {
+    if (lang !== 'fr') await switchLanguage(lang);
     await page.waitForURL(origin + path);
     await page.waitForFunction(({ lang, path }) => document.documentElement.lang === lang &&
       document.querySelector('link[rel="canonical"]')?.href === 'https://www.tryhardnames.com' + path, { lang, path });
     assert.equal(await page.locator('link[rel="canonical"]').count(), 1);
-    assert.equal(await page.locator('link[hreflang]').count(), 5);
+    assert.equal(await page.locator('link[hreflang]').count(), 10);
     if (lang === 'en') break;
     await responsive('rivals-' + lang, '.tn-languages');
     assert.equal(await page.locator('#tn-filters select').first().inputValue(), 'roblox');
     const first = page.locator('.tn-local-guide li').first();
+    await readyToCopy();
     await first.locator('.tn-copy').click();
     assert.equal(await page.evaluate(() => window.copiedName), await first.locator('bdi').innerText());
     const save = first.locator('.tn-save');
@@ -300,7 +324,39 @@ try {
     await save.click();
     await first.locator('.tn-save[aria-pressed="false"]').waitFor();
   }
-  await page.locator('.tn-languages a[lang="es"]').click();
+  await switchLanguage('pt-BR');
+  await page.locator('.tn-local-tabs a[href="/pt-br"]').click();
+  await page.getByRole('heading', { name: 'Gerador de nicks para jogos' }).waitFor();
+  await responsive('br', '.tn-languages');
+  for (const game of ['roblox', 'free-fire']) {
+    await page.locator('.tn-local-tabs a[href="/pt-br/' + game + '"]').click();
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    assert.equal(await page.locator('#tn-filters select').first().inputValue(), game);
+    assert.equal(await page.locator('link[hreflang]').count(), 10);
+    await page.getByLabel('Tamanho da base').selectOption('four');
+    await page.getByRole('button', { name: 'Gerar 10' }).click();
+    const names = await page.locator('#generator bdi').allTextContents();
+    assert.equal(new Set(names).size, 10);
+    assert.ok(names.every(name => name.length === 4));
+    if (game === 'free-fire') await responsive('br-ff', '.tn-languages');
+  }
+  await page.locator('.tn-local-tabs a[href="/pt-br/letras-estilizadas"]').click();
+  await input.fill('Brasa');
+  await responsive('br-letras', '.tn-languages');
+  assert.ok(await page.locator('.tn-result-card[title^="Copiar "]').count() > 0);
+  await page.locator('.tn-sample .tn-tool-copy').click();
+  assert.equal(await page.evaluate(() => window.copiedName), await page.locator('.tn-sample output').innerText());
+  await page.locator('.tn-crosslinks a[href="/pt-br/simbolos"]').click();
+  assert.equal(await tag.inputValue(), 'Brasa');
+  await responsive('br-simbolos', '.tn-languages');
+  assert.ok(await page.locator('.tn-result-card[title^="Copiar "]').count() > 0);
+  await page.getByRole('searchbox', { name: 'Buscar símbolos' }).fill('estrela');
+  const stars = page.getByRole('button', { name: /^Copiar símbolo ★/ });
+  await readyToCopy();
+  await stars.first().press('Enter');
+  assert.equal(await page.evaluate(() => window.copiedName), '★');
+  await page.locator('.tn-local-tabs a[href="/pt-br/roblox-rivals"]').click();
+  await switchLanguage('es');
   for (const game of ['fortnite', 'valorant']) {
     await page.locator('.tn-local-tabs a[href="/es/' + game + '"]').click();
     await page.getByRole('button', { name: 'Filtros', exact: true }).click();
@@ -311,6 +367,7 @@ try {
     assert.equal(new Set(names).size, 10);
     assert.ok(names.every(name => name.length === 4));
   }
+  await verifyLocales(page, { responsive, switchLanguage, readyToCopy });
   await page.locator('.tn-local-footer a[href="/about"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.querySelector('link[hreflang]'));
   for (const mode of ['duo', 'clan']) {
@@ -318,6 +375,7 @@ try {
     const stage = page.locator('#root:not([data-prerendered]) .team-stage');
     await stage.waitFor();
     await responsive(mode, '.tn-team');
+    await reviewQuestions(mode, '.team-guide .tn-questions');
     const labels = () => stage.locator('bdi').allTextContents();
     const before = await labels();
     await page.locator('.team-generate').press('Enter');

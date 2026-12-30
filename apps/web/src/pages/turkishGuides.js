@@ -1,0 +1,76 @@
+export const turkishGuides = {
+  examples: 'Kopyalayabileceğin nickler',
+  faq: 'Sıkça sorulan sorular',
+  home: {
+    title: 'Oyun Nicki Oluşturucu',
+    intro: 'Kısa, komik ya da iddialı bir nick bul. Tarzını seç, önerileri karşılaştır ve en sevdiğini kopyala.',
+    description: 'Fortnite, Valorant, Free Fire ve Roblox için oyun nickleri oluştur. Uzunluğu ve tarzı değiştirerek arkadaşlarının kolayca söyleyebileceği bir isim bul.',
+    heading: 'Kulağa iyi gelen bir oyun nicki nasıl bulunur?',
+    tip: 'Arkadaşlarının sana nasıl sesleneceğini düşün. Mesela “Koz, buraya gel!” demek kolaysa Koz ile başla. Tek hece biraz kısa geldiyse KozKaya ve KozBulut gibi iki seçenek dene. İkisini de bir arkadaşına söyle ve hangisini ilk seferde doğru yazdığına bak.',
+    names: 'KozKaya KozBulut MorFener GeceTreni KiviTozu MinikVolkan AyRengi SonBilet',
+    questions: [
+      ['Farklı oyunlarda benzer nickleri nasıl kullanırım?', 'Her oyunda aynı kalmasını istediğin kısa bir kelime seç. Mesela Fener kelimesini koruyup MorFener, BuzFener ve FenerRuhu gibi seçenekler deneyebilirsin.'],
+      ['Nickime sayı eklerken nelere dikkat etmeliyim?', 'Önce ismi sayısız yaz. Sonra sonuna bir rakam ekleyip iki hâlini küçük yazıyla karşılaştır. O harfiyle 0 rakamı yan yana geliyorsa rakamı değiştirmeyi dene.'],
+    ],
+  },
+  'free-fire': {
+    title: 'Free Fire Nick Oluşturucu',
+    intro: 'Free Fire için kısa bir nick seç ve lonca etiketinle yan yana nasıl göründüğüne bak.',
+    description: 'Free Fire için lonca etiketine yakışan FF nickleri bul. Telefonda rahat okunan isimleri karşılaştır ve ikilinle uyumlu bir çift seç.',
+    heading: 'Lonca etiketiyle birlikte okunabilen bir nick seç',
+    tip: 'Lonca etiketin AY ise AyAlev ile birleştirdiğinde ortaya AYAyAlev çıkar. Tekrarı önlemek için ilk kelimeyi değiştirip AYKumAlev yazmayı dene. Sonra etiketi parmağınla kapat. Geriye kalan KumAlev de hoşuna gidiyorsa loncadan ayrı oynarken de kullanabileceğin bir nick buldun.',
+    names: 'KumAlev MaviSis KuruAyaz TekKalkan PusluTepe DarAlan BuzPerde SonKule',
+    questions: [
+      ['İki kişilik takım için nasıl uyumlu FF nickleri buluruz?', 'Aynı manzaradan iki farklı ayrıntı seçin. Biri PusluTepe, diğeri SonKule olsun. İki isim de aynı yeri çağrıştırır ama sesli sohbette ilk heceleri farklı duyulur.'],
+      ['Şekilli nick telefonda zor okunuyorsa ne yapabilirim?', 'Önce harflerin arasındaki süsleri kaldır. Bir işareti korumak istiyorsan sona taşı ve değişikliği onaylamadan önce ismin oyunda nasıl göründüğünü kontrol et.'],
+    ],
+  },
+  roblox: {
+    title: 'Roblox Kullanıcı Adı Oluşturucu',
+    intro: 'Roblox için arkadaşlarının kolayca yazabileceği eğlenceli bir kullanıcı adı bul.',
+    description: 'Roblox için renklerden, eşyalardan ve sevdiğin oyun türlerinden ilham alan kullanıcı adları oluştur. Kişisel bilgi eklemeden yeni isimler dene.',
+    heading: 'Sıradan bir eşyaya beklenmedik bir özellik ver',
+    tip: 'Masanda duran bir eşyayı seç. Diyelim ki bir kalem buldun. Bu kalem bir Roblox parkurunda ne yapardı? Zıplıyorsa ZiplayanKalem, havada süzülüyorsa UcanKalem olabilir. Daha kısa bir isim için aynı fikri JetKalem diye yazmayı dene.',
+    names: 'JetKalem UcanKalem LimonKutu PikselKavanoz KaykayBot BalonKaptan MorPaten TostRoketi',
+    questions: [
+      ['Beğendiğim Roblox kullanıcı adının boşta olduğunu nasıl anlarım?', 'Bu araç bir adın daha önce alınıp alınmadığını kontrol etmez. Seçtiğin adı Roblox’ta dene. Başka bir seçenek gerekirse aynı fikri farklı bir eşyaya uyarla. Örneğin JetKalem yerine JetSilgi yaz.'],
+      ['Gerçek adımı kullanmadan arkadaşlarımın beni tanımasını nasıl sağlarım?', 'Birlikte oynarken sık yaptığın bir şakayı ya da avatarının bir özelliğini kullan. Mesela mor patenlerinle tanınıyorsan MorPaten yeterli. Soyadını veya okulunun adını ekleme.'],
+    ],
+  },
+  'roblox-rivals': {
+    title: 'Roblox Rivals Nick Oluşturucu',
+    intro: 'Rivals’ta bire bir düellolar için kısa bir nick bul ya da takım arkadaşınla uyumlu nickler seç.',
+    description: 'Roblox Rivals için nişan, hareket ve düello temalı nickler oluştur. Kısa isimleri karşılaştır ve ikili maçlarda birbirine karışmayan bir çift bul.',
+    heading: 'En sevdiğin düello anını iki kelimeyle anlat',
+    tip: 'Son düellonu nasıl kazandığını bir cümleyle anlat. “Yana kaydım, tek atışta vurdum” diyorsan hareketi öne çıkarmak için YanaKay, son vuruşu hatırlatmak için TekVurus kullanabilirsin. Şimdi ikisini de küçük harflerle yazıp hangisini daha çabuk okuduğuna bak.',
+    names: 'YanaKay TekVurus SeriYay KeskinOk IzTakip HedefNet TersAdim AniSekme',
+    questions: [
+      ['Rivals’ta keskin nişancıya hangi nick yakışır?', 'Nişan alırken en çok neye odaklandığını düşün. Rakibin hareketini izlemeyi seviyorsan IzTakip, temiz bir atışı vurgulamak istiyorsan HedefNet deneyebilirsin.'],
+      ['Rakam kullanmadan nasıl uyumlu iki nick buluruz?', 'Birbirini tamamlayan iki nesne bulun. SeriYay ve KeskinOk gibi bir çift seçerseniz kimin kim olduğunu anlamak için ismin sonundaki rakamı beklemeniz gerekmez.'],
+    ],
+  },
+  fortnite: {
+    title: 'Fortnite Nick Oluşturucu',
+    intro: 'Fortnite’ta iniş yerinden son çembere kadar en sevdiğin anı yansıtan bir nick bul.',
+    description: 'Fortnite için kısa ve iddialı nickler oluştur. İnşasız modda izlediğin rotadan ya da hızlı düzenlemelerinden yola çıkarak kendi oyun adını seç.',
+    heading: 'İniş rotandan bir Fortnite nicki çıkar',
+    tip: 'Otobüsten atladığında ilk baktığın noktayı düşün. Hep kıyıya süzülüyorsan KiyiRotasi, yüksek bir yere inmeyi seviyorsan ZirveInis iyi bir başlangıç olabilir. İkilinle aynı yere iniyorsanız biriniz KiyiRotasi, diğeriniz LimanRotasi adını deneyebilir.',
+    names: 'KiyiRotasi ZirveInis LimanRotasi SonCember HizliEdit DarPencere SessizPlanor SisliVadi',
+    questions: [
+      ['İnşasız mod için nasıl bir nick seçebilirim?', 'Siper aldığın bir yerden veya maçın en sevdiğin bölümünden yola çık. SisliVadi araziyi, SonCember ise maçın sonundaki heyecanı hatırlatır.'],
+      ['Uzun bir Fortnite nickini nasıl kısaltabilirim?', 'Önce sıfatı çıkar. SessizPlanor ismini Planor diye kısalttığında uçuş fikri hâlâ orada. Senin için önemli olan rakibe fark ettirmeden yaklaşmaksa bu kez Sessiz kısmını koru.'],
+    ],
+  },
+  valorant: {
+    title: 'Valorant Nick Oluşturucu',
+    intro: 'Valorant için takımının sesli sohbette hemen ayırt edebileceği bir nick seç.',
+    description: 'Valorant için oyun tarzına uygun nickler bul. Takım içi iletişimde kolay anlaşılan isimleri karşılaştır ve Riot ID için bir oyun adı seç.',
+    heading: 'Nickini bir tur boyunca duyacağın cümlelerle dene',
+    tip: 'Takım arkadaşın “Kısa, arkana bak!” dediğinde KisaFitil adlı oyuncuya mı sesleniyor, yoksa bir konum mu söylüyor? İkisi de akla geliyorsa nickin ikinci yarısını dene. “Fitil, arkana bak!” daha net duyuluyorsa takımdan sana Fitil diye seslenmesini iste.',
+    names: 'AyDongusu MorGolge GeceNobeti SonHamle KisaFitil YankiTozu KorNokta DerinSes',
+    questions: [
+      ['Riot ID için bu nickin hangi kısmını kullanacağım?', 'Öneriyi # işaretinden önceki oyun adı için düşün. Etiketi ayrı seç ve ikisini birlikte Riot hesabında kontrol et.'],
+      ['Sık sık ajan değiştiriyorsam nasıl bir nick seçeyim?', 'Ajanın yeteneği yerine her maçta üstlendiğin bir işi düşün. Takımın arkasını kolluyorsan GeceNobeti, son ana kadar sabırla bekliyorsan SonHamle deneyebilirsin.'],
+    ],
+  },
+};

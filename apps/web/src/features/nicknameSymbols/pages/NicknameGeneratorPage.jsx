@@ -1,7 +1,10 @@
 import React, { useState, useCallback } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { localizedPath } from '@/seo/locales.js';
+import { copyAction, symbolLocale } from '../data/symbolLocales.js';
 import { faqPageSchema } from '@/seo/schema.js';
 import ToolPreview from '../../ToolPreview.jsx';
+import { toolNameFromState } from '../../toolName.js';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { Check, AlertCircle, History, Trash2 } from 'lucide-react';
 import AdPlaceholderZone from '@/components/AdPlaceholderZone.jsx';
@@ -12,20 +15,17 @@ import { PreviewTagStrip } from '../components/PreviewTagStrip.jsx';
 import { useNicknameSymbols } from '../hooks/useNicknameSymbols.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 
-const quickSymbols = [
-  ['★', 'star'], ['♔', 'crown'], ['♡', 'heart'], ['✦', 'sparkle'],
-  ['【】', 'bracket pair'], ['「」', 'corner brackets'],
-];
+const games = {
+  roblox: 'Roblox', 'roblox-rivals': 'Roblox Rivals', fortnite: 'Fortnite', valorant: 'Valorant', 'free-fire': 'Free Fire',
+};
 
-const symbolFaqs = [
-  { question: 'What symbols look good with a short gaming name?', answer: 'Compare ZIP★, ✦ZIP✦ and 【ZIP】. One star keeps the start of the name clear. A matching pair makes the name stand apart in a bio. Plain ZIP is easiest to search.' },
-  { question: 'Can I use these symbols in every username?', answer: 'No. A game may accept a star in a profile but reject it in a username. Check the exact field before saving and keep a version with letters only.' },
-  { question: 'Why does a symbol look different on another device?', answer: 'Fonts and emoji rendering vary. A filled star might look heavier or appear as an empty box. Compare the result on a second screen, or try a plain dash instead.' },
-];
-
-const NicknameGeneratorPage = () => {
+const NicknameGeneratorPage = ({ lang = 'en' }) => {
+  const copy = symbolLocale(lang);
+  const { toolName, faqs } = copy;
+  const faqSchema = faqPageSchema(faqs);
+  const isEnglish = lang === 'en';
   const name = useLocation().state?.styleName;
-  const initialTag = typeof name === 'string' && /^[a-z0-9]{1,32}$/i.test(name) ? name : undefined;
+  const initialTag = toolNameFromState(name);
   const { isDarkMode } = useTheme();
   const {
     previewTag,
@@ -37,7 +37,7 @@ const NicknameGeneratorPage = () => {
     savedNicknames,
     deleteNickname,
     recordCopy
-  } = useNicknameSymbols(initialTag);
+  } = useNicknameSymbols(initialTag, lang);
 
   const [copiedId, setCopiedId] = useState(null);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'success' });
@@ -51,15 +51,15 @@ const NicknameGeneratorPage = () => {
     async (text, id) => {
       const res = await copyTextToClipboard(text, { preventRepeatMs: 450, vibrateMs: 12 });
       if (!res.ok) {
-        showToast('Copy failed', 'error');
+        showToast(copy.error, 'error');
         return;
       }
       setCopiedId(id);
       await recordCopy(text);
-      showToast('Copied to clipboard!');
+      showToast(copy.success);
       setTimeout(() => setCopiedId(null), 1200);
     },
-    [recordCopy, showToast]
+    [copy, recordCopy, showToast]
   );
 
   const borderCard = isDarkMode ? 'border-dark-700' : 'border-slate-200';
@@ -69,21 +69,24 @@ const NicknameGeneratorPage = () => {
   return (
     <>
       <SeoHead
-        title="Nickname Symbols for Gaming - Copy &amp; Paste Stars and Crowns"
-        description="Copy stars, crowns, hearts and bracket pairs for your gaming name. Preview a nickname like ★ Shadow ★ or 【 Shadow 】 and copy the full name with its symbols."
-        jsonLd={[faqPageSchema(symbolFaqs)]}
-        path="/nickname-symbols"
+        lang={lang}
+        toolName={toolName}
+        title={copy.title}
+        description={copy.description}
+        jsonLd={[isEnglish ? faqSchema : { ...faqSchema, inLanguage: lang }]}
+        path={localizedPath(lang, 'symbols')}
       />
 
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
-          <h1>Nickname symbols</h1>
-          <p>Copy a symbol or frame your gaming name.</p>
-          <div role="group" aria-label="Quick copy symbols and pairs" className="mx-auto mt-4 grid max-w-[196px] grid-cols-3 gap-2 min-[420px]:max-w-[400px] min-[420px]:grid-cols-6">
-            {quickSymbols.map(([symbol, label]) => {
+          <h1>{toolName}</h1>
+          <p>{copy.intro}</p>
+          <div role="group" aria-label={copy.quickGroup} className="mx-auto mt-4 grid max-w-[196px] grid-cols-3 gap-2 min-[420px]:max-w-[400px] min-[420px]:grid-cols-6">
+            {Object.entries(copy.quick).map(([symbol, label]) => {
               const id = 'quick-' + symbol;
+              const action = copyAction(copy, label);
               return (
-                <button key={id} type="button" title={`Copy ${label}`} aria-label={`Copy ${label}: ${symbol}`}
+                <button key={id} type="button" title={action} aria-label={`${action}: ${symbol}`}
                   className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-lg border text-2xl"
                   onClick={() => handleCopy(symbol, id)}>
                   {copiedId === id ? <Check size={20} aria-hidden="true" /> : symbol}
@@ -97,9 +100,10 @@ const NicknameGeneratorPage = () => {
 
         <section className="tn-tools-body">
           <div className="tn-stack space-y-10">
-            <ToolPreview symbols primary={previewTag} copiedId={copiedId} onCopy={handleCopy}
+            <ToolPreview lang={lang} symbols primary={previewTag} copiedId={copiedId} onCopy={handleCopy}
               choices={combos.map(item=>({id:item.id,name:item.name,text:item.copyText}))}>
               <PreviewTagStrip
+                lang={lang}
                 previewTag={previewTag}
                 onPreviewChange={setPreviewTag}
                 isDarkMode={isDarkMode}
@@ -107,6 +111,7 @@ const NicknameGeneratorPage = () => {
             </ToolPreview>
 
             <CuratedSymbolRails
+              lang={lang}
               combos={combos}
               onCopy={handleCopy}
               copiedId={copiedId}
@@ -114,6 +119,7 @@ const NicknameGeneratorPage = () => {
             />
 
             <SymbolExplorer
+              lang={lang}
               glyphs={glyphs}
               combos={combos}
               activeCategory={activeCategory}
@@ -124,13 +130,25 @@ const NicknameGeneratorPage = () => {
             />
 
             <section className="space-y-4">
-              <h2 className="text-xl font-bold">Symbols for short gaming names</h2>
-              <nav aria-label="Short names and symbols" className="flex flex-wrap gap-x-5 font-semibold underline">
-                <Link className="py-3" to="/general/3-letter">3 letter names</Link>
-                <Link className="py-3" to="/general/4-letter">4 letter names</Link>
-                <Link className="py-3" to="/fortnite/symbols">Fortnite symbols</Link>
+              <h2 className="text-xl font-bold">{copy.faqHeading}</h2>
+              <nav aria-label={copy.nav} className="flex flex-wrap gap-x-5 font-semibold underline">
+                {!isEnglish ? (
+                  <>
+                    <Link className="py-3" to={localizedPath(lang, 'home')}>{copy.home}</Link>
+                    {Object.entries(games).map(([key, game]) => (
+                      <Link key={key} className="py-3" to={localizedPath(lang, key)}>{copy.game(game)}</Link>
+                    ))}
+                    <Link className="py-3" to={localizedPath(lang, 'stylish')}>{copy.stylish}</Link>
+                  </>
+                ) : (
+                  <>
+                    <Link className="py-3" to="/general/3-letter">3 letter names</Link>
+                    <Link className="py-3" to="/general/4-letter">4 letter names</Link>
+                    <Link className="py-3" to="/fortnite/symbols">Fortnite symbols</Link>
+                  </>
+                )}
               </nav>
-              {symbolFaqs.map(({ question, answer }) => (
+              {faqs.map(({ question, answer }) => (
                 <details key={question}>
                   <summary className="cursor-pointer font-semibold py-3">{question}</summary>
                   <p className="leading-relaxed">{answer}</p>
@@ -141,7 +159,7 @@ const NicknameGeneratorPage = () => {
               <div className={`${bgCard} border ${borderCard} rounded-xl p-4`}>
                 <h3 className={`text-sm font-semibold uppercase tracking-wide mb-3 flex items-center gap-2 ${textMuted}`}>
                   <History className="w-4 h-4 text-accent-pink shrink-0" aria-hidden />
-                  Recent copies
+                  {copy.history}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {savedNicknames.map((item) => (
@@ -156,6 +174,7 @@ const NicknameGeneratorPage = () => {
                         onClick={() => handleCopy(item.nickname, `hist-${item.id}`)}
                         className="text-sm truncate max-w-[min(280px,70vw)] text-left hover:text-accent-purple"
                         title={item.nickname}
+                        aria-label={isEnglish ? undefined : `${copy.again}: ${item.nickname}`}
                       >
                         {item.nickname}
                       </button>
@@ -163,7 +182,7 @@ const NicknameGeneratorPage = () => {
                         type="button"
                         onClick={() => deleteNickname(item.id)}
                         className="p-2 rounded-md text-slate-400 hover:text-red-500 shrink-0"
-                        aria-label="Remove from history"
+                        aria-label={isEnglish ? copy.remove : `${copy.remove}: ${item.nickname}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -180,13 +199,11 @@ const NicknameGeneratorPage = () => {
         <div
           aria-live="polite"
           aria-atomic="true"
-          className={`fixed bottom-24 right-4 z-50 transition-all duration-300 transform ${
-            toast.visible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'
-          }`}
+          className={toast.visible && toast.type === 'error' ? 'tn-tool-notice' : 'sr-only'}
         >
           <div
             className={`px-6 py-3 rounded-lg shadow-2xl flex items-center gap-3 font-medium ${
-              toast.type === 'error' ? 'bg-red-500 text-white' : 'bg-green-600 text-white'
+              toast.type === 'error' ? 'bg-red-800 text-white' : 'bg-green-800 text-white'
             }`}
           >
             {toast.type === 'error' ? <AlertCircle className="w-5 h-5" /> : <Check className="w-5 h-5" />}

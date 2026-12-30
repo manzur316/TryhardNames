@@ -1,0 +1,76 @@
+export const indonesianGuides = {
+  examples: 'Contoh nama yang bisa kamu salin',
+  faq: 'Pertanyaan yang sering diajukan',
+  home: {
+    title: 'Generator Nama Game',
+    intro: 'Cari nama game yang lucu, simpel, atau keren. Pilih gaya yang kamu suka, lalu salin nama favoritmu.',
+    description: 'Buat nickname untuk Roblox, Free Fire, Valorant, dan Fortnite. Bandingkan nama pendek dan panjang untuk menemukan panggilan yang enak dipakai saat mabar.',
+    heading: 'Mulai dari panggilan saat mabar',
+    tip: 'Bayangkan temanmu mengajak main dengan sapaan “Mabar, Komet?” Kalau kamu suka dipanggil Komet, tambahkan satu kata yang menggambarkan kebiasaanmu. Pilih KometSantai kalau kamu suka menjelajah atau KometNgebut kalau kamu selalu maju duluan.',
+    names: 'KometSantai KometNgebut SakuAwan KopiPagi SinarUngu BaksoTerbang RimaSenja OmbakKecil',
+    questions: [
+      ['Bagaimana cara membuat nama game yang lucu tanpa angka?', 'Pasangkan benda sehari-hari dengan aksi yang tidak terduga. Mulai dari menu makan siangmu, misalnya bakso. Tambahkan kata kerja seperti terbang atau meluncur, lalu bandingkan BaksoTerbang dengan BaksoMeluncur.'],
+      ['Bagaimana cara memilih satu nama dari beberapa pilihan?', 'Sisakan tiga nama, lalu minta teman membacanya sekali. Setelah satu ronde, tanyakan nama mana yang masih dia ingat dan bisa dia ketik tanpa melihat daftar.'],
+    ],
+  },
+  'free-fire': {
+    title: 'Generator Nama FF Keren',
+    intro: 'Buat nickname Free Fire untuk main solo, bareng duo, atau pakai tag guild.',
+    description: 'Cari nama FF pendek untuk rusher atau pemain pendukung. Padukan nickname Free Fire dengan tag guild dan cek apakah namanya mudah dibaca di layar HP.',
+    heading: 'Sisakan ruang untuk tag guild di nama FF',
+    tip: 'Tulis tag guild di depan nama, lalu baca hasilnya di layar HP dari jarak biasa kamu bermain. Misalnya, kalau RXTembokEsBiru terasa terlalu panjang, coba hilangkan warnanya dulu. RXTembokEs masih mengingatkan teman satu tim pada kebiasaanmu memasang gloo wall.',
+    names: 'BaraSore LangitSore TembokEs GasDulu JagaJarak AsapTipis BidikAtas SisaZona',
+    questions: [
+      ['Nama FF apa yang cocok untuk duo rusher dan support?', 'Pilih dua kebiasaan yang saling melengkapi. Pemain yang membuka jalan bisa mencoba GasDulu, sedangkan teman yang siap memasang gloo wall bisa memakai TembokEs.'],
+      ['Bagaimana cara membuat nama FF bergaya tanpa banyak simbol?', 'Gabungkan dua kata dan gunakan huruf kapital di awal setiap kata, seperti AsapTipis. Kalau ingin menambah hiasan, coba satu simbol di ujung dan periksa tampilannya di dalam game sebelum menyimpan.'],
+    ],
+  },
+  roblox: {
+    title: 'Generator Username Roblox',
+    intro: 'Temukan ide username Roblox dari hobi, warna, atau aksesori favorit avatarmu.',
+    description: 'Buat username Roblox yang unik dan mudah diketik. Coba nama lucu untuk obby dan roleplay, lalu siapkan variasi tanpa memakai data pribadi.',
+    heading: 'Buat beberapa username dari satu aksesori avatar',
+    tip: 'Bayangkan avatarmu selalu memakai topi. Pilih warna untuk membuat TopiMint, tambahkan motif untuk membuat TopiPolka, atau ambil ide dari tempat favoritmu untuk membuat TopiBulan. Bacakan nama pilihanmu ke teman tanpa mengejanya, lalu cek hasil ketikannya.',
+    names: 'TopiMint TopiPolka TopiBulan PitaMelon KiosRoti LantaiLava LompatLagi TasPiksel',
+    questions: [
+      ['Apakah username ini masih tersedia di Roblox?', 'Generator ini tidak memeriksa ketersediaan username. Cek langsung di Roblox. Kalau pilihan pertamamu sudah dipakai, coba ganti satu kata, misalnya dari PitaMelon menjadi PitaLeci.'],
+      ['Apa yang bisa dipakai sebagai pengganti tahun lahir di username?', 'Ambil inspirasi dari kegiatan favoritmu di Roblox. Kalau suka membuka toko saat roleplay, coba KiosRoti. Kalau sering mengulang rintangan di obby, coba LompatLagi.'],
+    ],
+  },
+  'roblox-rivals': {
+    title: 'Generator Nama Roblox Rivals',
+    intro: 'Pilih nickname singkat untuk duel 1v1 atau buat pasangan nama untuk main 2v2 di Rivals.',
+    description: 'Temukan nama Roblox Rivals dari gaya membidik dan bergerak saat duel. Bandingkan nickname untuk 1v1 dan nama duo yang mudah dibedakan saat mabar.',
+    heading: 'Bikin nama duo yang serasi tanpa tertukar',
+    tip: 'Kalau kalian memakai MataElang dan MataRajawali, siapa yang harus menjawab saat ada yang memanggil “Mata”? Coba pindahkan bagian yang sama ke belakang, misalnya ElangMalam dan RajawaliMalam. Kalian tetap punya tema yang sama, tapi panggilannya jelas sejak suku kata pertama.',
+    names: 'ElangMalam RajawaliMalam GeserTipis BidikSunyi LintasAtap BalikArah TembakJitu SatuPeluru',
+    questions: [
+      ['Bagaimana cara membuat nama Rivals dari gaya main sniper?', 'Ingat momen sebelum kamu menembak. Kalau kamu suka menunggu lawan muncul, coba BidikSunyi. Kalau kamu lebih ingat satu tembakan penentu, coba SatuPeluru.'],
+      ['Bagaimana cara menyingkat nickname 1v1 yang terlalu panjang?', 'Buang satu kata utuh sebelum menghapus huruf vokal. Dari GeserTipis, coba Geser dulu. Bandingkan dengan GsrTps dan lihat mana yang lebih mudah kamu ucapkan sekali baca.'],
+    ],
+  },
+  fortnite: {
+    title: 'Generator Nama Fortnite',
+    intro: 'Cari nickname Fortnite yang terinspirasi dari tempat mendarat, cara rotasi, atau gaya main Zero Build.',
+    description: 'Buat nama Fortnite untuk solo dan duo. Coba ide dari rute Battle Bus, teknik edit, dan cara mencari perlindungan di Zero Build.',
+    heading: 'Ambil ide dari keputusan pertamamu di Battle Bus',
+    tip: 'Kamu langsung lompat begitu bisa turun atau menunggu sampai ujung rute? Coba TurunAwal untuk pilihan pertama dan UjungRute untuk pilihan kedua. Kalau kalian sering berdebat soal tempat mendarat, dua nama itu bisa jadi lelucon khas duo kalian.',
+    names: 'TurunAwal UjungRute AtapBiru KejarZona EditKilat CelahKecil BalikBatu BukitSepi',
+    questions: [
+      ['Bagaimana cara membuat nama lucu untuk Zero Build?', 'Ingat kejadian yang sering ditertawakan temanmu. Kalau kamu selalu mengajak tim bersembunyi di balik batu sekecil apa pun, coba BalikBatu atau BatuAndalan.'],
+      ['Bagaimana cara membuat nickname dari teknik edit favorit?', 'Pilih satu detail yang paling khas. Kalau kamu sering membuka celah untuk mengintip lawan, coba CelahKecil. Kalau temanmu lebih sering mengomentari kecepatan editmu, coba EditKilat.'],
+    ],
+  },
+  valorant: {
+    title: 'Generator Nama Valorant',
+    intro: 'Buat nama Valorant yang cocok dengan peranmu di tim dan mudah dipanggil lewat voice chat.',
+    description: 'Cari ide nickname Valorant untuk duelist, controller, atau pemain yang sering clutch. Uji panggilan singkatnya sebelum memilih nama untuk Riot ID.',
+    heading: 'Bedakan nama panggilan dari instruksi saat ronde berjalan',
+    tip: 'Kalau namamu MajuTerus, teman setim mungkin memanggilmu “Maju!” saat kamu justru harus menunggu. Coba pakai nama yang menggambarkan aksimu tanpa terdengar seperti perintah, misalnya BaraDepan. Ucapkan “Bara, tunggu dulu!” untuk menguji panggilannya.',
+    names: 'BaraDepan KabutPagi TiraiSenja DetikAkhir LangkahSamar SisaWaktu KilauFajar JejakHening',
+    questions: [
+      ['Apakah nama yang dibuat sudah termasuk tagline Riot ID?', 'Contoh di sini hanya untuk bagian nama sebelum tanda #. Pilih tagline secara terpisah dan periksa kombinasi keduanya di akun Riot milikmu.'],
+      ['Bagaimana cara memilih nama untuk controller tanpa menyebut agen?', 'Ambil ide dari efek smoke yang menutup pandangan lawan. Coba KabutPagi untuk kesan tenang atau TiraiSenja kalau kamu suka membayangkan jalur masuk tertutup tirai.'],
+    ],
+  },
+};

@@ -32,8 +32,9 @@ const HomePage = () => {
   return (
     <div className="tn-home text-slate-900 dark:text-dark-300 flex-grow flex flex-col">
       <SeoHead
+        toolName="Tryhard Name Generator"
         title="Tryhard Name Generator - Gaming Nicknames &amp; Gamertags"
-        description="Generate tryhard names, short usernames and gamertags for Roblox, Fortnite, CS2 and more. Pick a length, compare 10 ideas or copy a nickname with symbols."
+        description="Generate tryhard names and gamertags for Roblox, Fortnite or CS2. Compare 10 ideas by style and base length, or choose Any game to add symbols."
         path="/"
         jsonLd={[...homeSchemas(), faqPageSchema(HOME_PAGE_FAQS)]}
       />
