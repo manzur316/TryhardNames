@@ -1,29 +1,28 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesTryhardPage = () => {
   const faqs = [
-    { q: 'Will a tryhard name make me a target in games?', a: 'Yes, it often will. When you use a highly competitive name, other players expect you to be skilled and may focus their efforts on defeating you. It is a badge of honor that invites a challenge.' },
+    { q: 'What makes a Roblox name sound competitive?', a: 'A short action word like Dash or Peek suggests a play style. Add a second word for contrast: DashScope sounds quick while PeekTempo suggests patience.' },
     { q: 'How do I choose a tryhard name that matches my actual skill level?', a: 'If you are still improving, avoid names that claim absolute dominance (like "AimGod"). Instead, opt for sharp, aggressive names that sound intimidating without making specific claims about your rank or accuracy.' },
-    { q: 'Can tryhard names help me get recruited for gaming teams?', a: 'Absolutely. Clan leaders and competitive teams look for players who take the game seriously. A clean, professional tryhard name signals dedication and makes you look like a viable recruit.' }
+    { q: 'Can I use a matching name with a teammate?', a: 'Pick different first words and a shared ending like Relay. AimRelay and DashRelay look like a pair but still have separate callouts. Check both spellings on Roblox.' }
   ];
 
   return (
     <RobloxNamesLayout
-      title="Tryhard Roblox Names"
-      description="Sweaty, competitive, and intimidating names for serious players."
-      seoTitle="Tryhard Roblox Names – Sweaty & Competitive Tags | TryhardNames"
-      seoDescription="Tryhard Roblox username ideas built for competitive servers: aggressive tone, clean formatting, and naming patterns that read serious on profiles."
+      title="Tryhard Roblox Name Generator"
+      description="Competitive Roblox usernames for fast rounds, movement and teamwork."
+      seoTitle="Tryhard Roblox Name Generator | TryhardNames"
+      seoDescription="Generate competitive Roblox usernames, compare short callouts and find matching names for friends. Explore ideas for Rivals duels and obby speedruns."
       faqs={faqs}
       category="tryhard"
       featuredTitle="Featured Tryhard Roblox Names"
       exampleTitle="Tryhard Roblox Name Examples"
     >
-      <h2>Tryhard Roblox Names - Competitive & Serious Usernames</h2>
-      <p>Establish dominance before the match even begins with a username that projects competitive prowess and dedication. Tryhard Roblox names are designed for players who play to win, whether in intense shooters, fast-paced minigames, or ranked arenas. These names let everyone in the lobby know that you are a serious threat.</p>
-      <h2>What are tryhard Roblox names?</h2>
-      <p>Tryhard names are characterized by their intensity and skill projection. They utilize aggressive terminology, powerful imagery, and specific gaming jargon to create an intimidating persona. You will rarely see numbers or random characters in a true tryhard name, as they aim for a clean, professional esports aesthetic.</p>
-      <p>Common elements include prefixes like "Not" or "Real", references to mechanical skills (like aim, movement, or clutching), and streaming tags like "TTV". The goal is to create a short, punchy name that looks great on a leaderboard and strikes fear into opponents when they see it in the kill feed.</p>
+      <h2>One nickname for two ways to play</h2>
+      <p>Start with the action you enjoy most. For a timing duel, compare QuickParry and PeekTempo in <Link to="/roblox/rivals">Roblox Rivals names</Link>. For precise jumps, compare EdgeWrap and TimerCut in <Link to="/roblox/tryhard">obby and speedrun names</Link>.</p>
+      <p>Playing both? Try a shared word like Dash. Pair it with Scope for a shooter, Tower for a course or Relay for a team name that travels between games.</p>
     </RobloxNamesLayout>
   );
 };

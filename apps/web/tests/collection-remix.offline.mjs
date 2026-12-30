@@ -26,7 +26,7 @@ try {
     const request = route.request();
     const url = new URL(request.url());
     if (request.method() !== 'GET' || url.origin !== origin) return route.abort();
-    const file = resolve(dist, url.pathname.slice(1) + (request.isNavigationRequest() ? '.html' : ''));
+    const file = resolve(dist, (url.pathname.slice(1) || 'index') + (request.isNavigationRequest() ? '.html' : ''));
     if (!file.startsWith(dist + sep)) return route.abort();
     return route.fulfill({ path: file }).catch(() => route.abort());
   });
@@ -195,6 +195,79 @@ try {
   assert.equal(await input.inputValue(), 'PearlCut');
   await page.locator('.tn-tool-copy').first().click();
   assert.equal(await page.evaluate(() => window.copiedName), await page.locator('.tn-sample output').innerText());
+
+  async function responsive(label, selector = 'h1') {
+    for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await page.locator(selector).first().evaluate(el => {
+        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - 140), behavior: 'instant' });
+      });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, label);
+      if (['rivals', 'four', 'cs2'].includes(label)) {
+        const copy = await page.locator('#names .tn-cluster-copy').first().boundingBox();
+        assert.ok(copy.y + copy.height <= height, label + ' first copy button below fold at ' + width);
+      }
+      if (out) await page.screenshot({ path: join(out, label + '-' + width + '.png') });
+    }
+  }
+  await page.goto(origin + '/');
+  await page.locator('#root:not([data-prerendered]) .tn-output-name').waitFor();
+  await responsive('home');
+  await page.locator('.tn-filter-toggle').click();
+  await page.getByRole('switch', { name: 'Symbols' }).click();
+  for (const [length, size] of [['three', 3], ['four', 4]]) {
+    await page.getByLabel('Base length').selectOption(length);
+    await page.getByRole('button', { name: 'Generate 10' }).click();
+    const names = await page.locator('#generator bdi').allTextContents();
+    assert.equal(new Set(names).size, 10);
+    assert.ok(names.every(name => name.length === size));
+  }
+  const homeName = await page.locator('.tn-output-name bdi').innerText();
+  await page.locator('.tn-name-links a[href="/nickname-symbols"]').click();
+  const tag = page.locator('#preview-tag');
+  assert.equal(await tag.inputValue(), homeName);
+  await visit('roblox/rivals');
+  await responsive('rivals');
+  await generate('Another mix');
+  await visit('cs2/cool');
+  await responsive('cs2');
+  await page.locator('.tn-cluster-intro a[href="/cs2/3-letter"]').click();
+  await page.waitForURL(origin + '/cs2/3-letter');
+  await check(/^[a-z]{3}$/i);
+  await visit('general/3-letter');
+  await generate('Another mix', /^[a-z]{3}$/i);
+  await page.locator('.tn-cluster-intro a[href="/general/4-letter"]').click();
+  await page.waitForURL(origin + '/general/4-letter');
+  await check(/^[a-z]{4}$/i);
+  await responsive('four');
+  await generate('Another mix', /^[a-z]{4}$/i);
+  const base = await cards.first().innerText();
+  await page.getByRole('link', { name: 'Add symbols to ' + base, exact: true }).press('Enter');
+  await page.waitForURL(origin + '/nickname-symbols');
+  assert.equal(await tag.inputValue(), base);
+  const searchSymbols = page.getByRole('searchbox', { name: 'Search symbols' });
+  const glyphs = page.getByRole('button', { name: /^Copy symbol / });
+  await searchSymbols.fill('unknown-mark');
+  assert.equal(await glyphs.count(), 0);
+  await page.getByRole('button', { name: 'Show all symbols' }).click();
+  assert.ok(await glyphs.count() > 20);
+  for (const term of ['crowns', 'bracket', 'star']) {
+    await searchSymbols.fill(term);
+    assert.ok(await glyphs.count() > 1, term);
+  }
+  await responsive('symbols', '#tool-library');
+  await searchSymbols.fill('★');
+  assert.equal(await glyphs.count(), 1);
+  await glyphs.press('Enter');
+  assert.equal(await page.evaluate(() => window.copiedName), '★');
+  await tag.fill('A$&B');
+  assert.ok((await page.locator('.tn-sample output').innerText()).includes('A$&B'));
+  await tag.fill(base);
+  await page.locator('.tn-crosslinks a[href="/stylish-text-generator"]').click();
+  assert.equal(await input.inputValue(), base);
+  await page.locator('.tn-crosslinks a[href="/nickname-symbols"]').click();
+  assert.equal(await tag.inputValue(), base);
   assert.deepEqual(errors, []);
   console.log('Collection generation, filters, route isolation, Korean draw and responsive widths passed.');
 } finally {

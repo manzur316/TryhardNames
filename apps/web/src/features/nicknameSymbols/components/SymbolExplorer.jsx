@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ToolResult } from '../../ToolResult.jsx';
-import { Check } from 'lucide-react';
+import { Check, Search } from 'lucide-react';
 import { SYMBOL_CATEGORIES } from '../utils/symbolCatalog.js';
 
 /**
@@ -16,6 +16,13 @@ export const SymbolExplorer = ({
   isDarkMode
 }) => {
   const showGlyphSection = activeCategory !== 'Combos';
+  const [query, setQuery] = useState('');
+  const term = query.trim().toLowerCase();
+  const visibleGlyphs = glyphs.filter(({ label, char }) =>
+    char.includes(term) || label.toLowerCase().includes(term) ||
+    (/^crowns?$/.test(term) && '♔♕♚♛'.includes(char)) ||
+    (/^brackets?$/.test(term) && '「」『』【】〖〗《》〔〕〘〙⟨⟩'.includes(char)) ||
+    (/^stars?$/.test(term) && '★☆✦✧✪'.includes(char)));
   const muted = isDarkMode ? 'text-dark-400' : 'text-slate-500';
   const card = isDarkMode ? 'bg-dark-900 border-dark-700' : 'bg-white border-slate-200';
   const chipOff = isDarkMode
@@ -50,17 +57,26 @@ export const SymbolExplorer = ({
           <div className="flex items-end justify-between gap-4 mb-3">
             <div>
               <h2 id="glyph-heading" className="text-lg font-bold text-slate-900 dark:text-dark-50">
-                Tap to copy
+                {activeCategory === 'All' ? 'Gaming symbols' : activeCategory + ' symbols'}
               </h2>
-              <p className={`text-sm mt-1 ${muted}`}>
-                Single symbols — paste into any tag, bio, or clan field.
-              </p>
             </div>
-            <span className={`text-xs tabular-nums shrink-0 ${muted}`}>{glyphs.length} shown</span>
+            <span role="status" className={`text-xs tabular-nums shrink-0 ${muted}`}>{visibleGlyphs.length} shown</span>
           </div>
+          <label className="relative mb-4 block max-w-md">
+            <Search size={18} className="absolute left-3 top-3.5 pointer-events-none" aria-hidden />
+            <input type="search" aria-label="Search symbols" value={query}
+              placeholder="Search symbols, e.g. star or ★"
+              onChange={event => setQuery(event.target.value)}
+              className={`w-full min-h-11 rounded-lg border pl-10 pr-3 text-base ${card}`} />
+          </label>
+          {!visibleGlyphs.length && <div className="flex flex-wrap items-center gap-x-4">
+            <p>No matching symbols in this category.</p>
+            <button className="underline font-semibold" type="button"
+              onClick={() => { setQuery(''); onCategoryChange('All'); }}>Show all symbols</button>
+          </div>}
 
           <div className="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
-            {glyphs.map((g) => {
+            {visibleGlyphs.map((g) => {
               const isCopied = copiedId === g.id;
               return (
                 <button
@@ -97,9 +113,6 @@ export const SymbolExplorer = ({
         <h2 id="combo-heading" className="text-lg font-bold text-slate-900 dark:text-dark-50 mb-1">
           Framed nicknames
         </h2>
-        <p className={`text-sm mb-5 ${muted}`}>
-          One tap copies the full decorated tag — ready for Discord, Roblox, or clan tags.
-        </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
           {combos.map(row => (

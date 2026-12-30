@@ -1,5 +1,114 @@
 // Each collection keeps its existing URL and name pool. Sibling links use game-local keywords.
 export const gameGuides = {
+  'roblox/rivals': {
+    title: 'Tryhard Names for Roblox Rivals - Solo & Duo Ideas',
+    h1: 'Tryhard Names for Roblox Rivals',
+    description: 'Find a Roblox Rivals name for duels, fast movement or a matching duo. Compare RushLens, QuickParry and SlideTrace, then generate a fresh set.',
+    heading: 'Rivals username ideas',
+    lead: 'RushLens closes the gap, SlideTrace plays the angle and QuickParry waits for the counter. Which sounds like your opening move?',
+    next: ['tryhard', 'cool', 'funny'],
+    sections: [
+      { title: 'Turn a duel into a two-word name', content: [
+        'Fast opener: pair movement with aim. DashScope puts the dash first. Swap Scope for Duel and DashDuel still fits when you change weapons.',
+        'Patient player: name the moment you wait for. PeekTempo is about timing a peek, while LastParry sounds like a save at the end of a close round.',
+        'Aim practice: FlickRoute combines a shot with a path. Use Flick as the short callout and change the second word to suit your partner.',
+      ] },
+      { title: 'Matching names for a Rivals duo', content: 'Try AimRelay and DashRelay. Both end with the same word, but a teammate can call Aim or Dash without confusion. For opposite roles, pair RushAngle with LastParry. One starts the fight and the other finishes it.' },
+    ],
+    faqs: [
+      { question: 'What is a short tryhard name for Roblox Rivals?', answer: 'Try SnapDuel or RushLens for eight letters. For something shorter, take the first word of TapOrbit and pair it with a single syllable, like TapRun.' },
+      { question: 'Does a Rivals name have to include Roblox or RIVALS?', answer: 'A tag like SlideTrace already suggests a play style. Leaving the game out makes the same nickname easier to reuse with friends in another experience.' },
+      { question: 'Are these Roblox usernames available?', answer: 'These are ideas, not live availability checks. Check the exact spelling on Roblox. If RailDash is taken, keep Rail and try RailPeek or RailTrace.' },
+    ],
+  },
+  'general/3-letter': {
+    title: '3 Letter Names - Short Username & Gamertag Generator',
+    h1: '3 Letter Gaming Names',
+    description: 'Generate three-letter usernames and gamertags without numbers or symbols. Compare short names like ZIP, RIO and INK, with matching ideas for duos.',
+    heading: 'Three letters, one callout',
+    lead: 'ZIP has a sharp ending, RIO has two beats and INK sounds like a word. Each base is exactly three letters.',
+    next: ['4-letter', 'cool', 'anime'],
+    sections: [
+      { title: 'Pick a three-letter name you can say', content: [
+        'For a fast call, compare ZIP and JET. Both take one beat, but the P and T give each a distinct finish.',
+        'For something softer, compare RIO and HUE. If friends keep spelling HUE out loud, try a familiar word like SUN.',
+        'For a team abbreviation, start with a phrase. Last Unit X becomes LUX. You can say it as a word or keep the initials on your profile.',
+      ] },
+      { title: 'Matching three-letter tags', content: 'Try AIR and JET for a flight theme or TEA and MUD for a messy duo. Matching the theme instead of the first two letters helps teammates spot the right name quickly.' },
+    ],
+    faqs: [
+      { question: 'How do I keep a username three letters if it is taken?', answer: 'Replace one letter instead of adding a digit. Try ZIP, ZAP or ZEN. Availability depends on the service, so check the final spelling there.' },
+      { question: 'Does a framed name still count as three letters?', answer: 'The base ZIP has three letters. A star on either side adds two more characters. Keep the plain version for a strict three-character field.' },
+    ],
+  },
+  'general/4-letter': {
+    title: '4 Letter Names - Short Username & Gamertag Generator',
+    h1: '4 Letter Gaming Names',
+    description: 'Generate four-letter names for games, profiles and duos. Browse clean usernames like Flux, Mira and Rook, with every base kept to four letters.',
+    heading: 'Four-letter usernames without numbers',
+    lead: 'Compare a one-beat word like Flux with a two-beat name like Mira. Both take the same space in a four-letter field.',
+    next: ['3-letter', 'pro', 'cool'],
+    sections: [
+      { title: 'Choose a rhythm before a spelling', content: [
+        'One beat: Flux, Rook and Volt end on a consonant. Put each into a short call like "Cover Volt" and listen for the last sound.',
+        'Two beats: Zuri, Mira and Nori end on a vowel. Pair Mira with Nori for similar rhythm and different opening sounds.',
+        'Four letters, two meanings: pair Echo with Coda for a music theme, or Rook with Pike for a team that likes strategy games.',
+      ] },
+      { title: 'Expand a three-letter tag by one letter', content: 'Turn AIR into Lair or add an E to the end of COD for Code. A letter at the beginning changes how teammates call you; an ending often keeps the old nickname recognizable.' },
+    ],
+    faqs: [
+      { question: 'What is a clean four-letter gamertag?', answer: 'Try Kite for a familiar word or Kelm for an invented sound. Neither needs digits, a separator or a clan prefix.' },
+      { question: 'Can I make a four-letter name from my initials?', answer: 'Take two initials and insert a vowel pair. RK becomes Rook and VN becomes Vain. Check availability before changing an account name.' },
+    ],
+  },
+  'cs2/cool': {
+    title: 'Cool CS2 Names for Steam & Counter-Strike 2',
+    h1: 'Cool CS2 Names',
+    description: 'Find a Counter-Strike 2 nickname inspired by utility, maps and clutch plays. Compare SmokeRing, ChromeFlash and IronSight for your Steam profile.',
+    heading: 'CS2 nicknames by play style',
+    lead: 'Pick a utility name for a support player, a sightline for an AWPer or a route for a lurker.',
+    next: ['one-word', '3-letter', 'pro'],
+    sections: [
+      { title: 'Try your Steam name in a team call', content: [
+        'Utility: SmokeRing has a natural shortcut, Ring. That leaves "smoke" free for an actual grenade call.',
+        'Long angles: IronSight feels deliberate while LongPeek suggests a fight. Say "Iron has the angle" and compare that with "Long has the angle".',
+        'Lurking: Underpass looks good on a profile, but it can sound like a location. CornerTurn keeps the route theme and shortens to Turn.',
+      ] },
+      { title: 'A matching pair for a CS2 stack', content: 'Try ChromeFlash and SteelMint for a metal theme. Chrome and Mint sound different in a busy round, and the full names still look related on Steam.' },
+    ],
+    faqs: [
+      { question: 'What is a cool CS2 name for a support player?', answer: 'Try PopFlash, QuickKit or SmokeRing. Pick the one with a short form your team does not already use as a callout.' },
+      { question: 'Should I put my CS2 role in my Steam name?', answer: 'A name like WallEcho leaves the role open. If you switch between support and entry, choose a shared detail like a sound or a color instead of naming one weapon.' },
+    ],
+  },
+  'cs2/one-word': {
+    title: 'One-Word CS2 Names for Counter-Strike 2',
+    h1: 'One-Word CS2 Names',
+    description: 'Choose a single-word CS2 nickname for Steam. Compare short calls like Bolt with longer words like Rampart and Vantage, without digits or separators.',
+    heading: 'Single words for a clear voice call',
+    lead: 'A single word can be quick like Sweep or slower like Caliper. Start with how it sounds in a round.',
+    next: ['cool', '3-letter', 'og'],
+    sections: [{ title: 'Separate a name from a command', content: [
+      'Defuse makes a memorable Steam name, but "Defuse now" could be a command or a call to a player. Try Rattle for a sound that rarely comes up in instructions.',
+      'Compare Bolt and Cartridge for a weapon theme. Bolt fits a fast exchange. Cartridge gives friends the option of calling you Cart.',
+      'Vantage and Rampart both suggest holding ground. Pair them if two teammates like the same theme without matching prefixes.',
+    ] }],
+    faqs: [{ question: 'What is a one-word alternative to a long CS2 tag?', answer: 'Trim ChromeFlash to Chrome or turn IronSight into Vantage. Keep the part that describes your play instead of removing random vowels.' }],
+  },
+  'cs2/3-letter': {
+    title: '3 Letter CS2 Names - Short Steam Nicknames',
+    h1: '3 Letter CS2 Names',
+    description: 'Compare three-letter CS2 names such as KIT, FOG and TAP. Generate short tags for your stack and check which ones sound distinct in voice chat.',
+    heading: 'Short CS2 tags for a stack',
+    lead: 'KIT looks compact in a scoreboard. FOG keeps the utility theme without sounding like a request for equipment.',
+    next: ['one-word', 'cool', 'pro'],
+    sections: [{ title: 'Test three letters against common calls', content: [
+      'Say "MID is clear". If your name is MID, the sentence can mean two things. Try RIG for a short tag with a similar vowel.',
+      'For a duo, try MAG and POP. One names the equipment and the other the sound, so the names fit without sharing a syllable.',
+      'For a trio, compare RAM, RED and RIG with TAP, BAY and FOG. The second group has three distinct opening sounds.',
+    ] }],
+    faqs: [{ question: 'Can I use my three-letter team tag as a nickname?', answer: 'You can use it as inspiration. If everyone uses the same initials, give each player a different spoken nickname so calls stay clear.' }],
+  },
   'minecraft/pvp': {
     title: 'Minecraft PvP Names for Duels & Combat',
     h1: 'Minecraft PvP Names for Duels & Combat',
@@ -63,7 +172,7 @@ export const gameGuides = {
     description: 'Find a tryhard Roblox name inspired by jump timing, tower runs and obstacle skips. Copy EdgeWrap or TowerSprint and explore shorter variations.',
     heading: 'Speedrun and obby usernames',
     lead: 'Pick the part of the run you practice most: a wraparound, a shortcut or the last sprint.',
-    next: ['cool', 'funny', 'avatar'],
+    next: ['rivals', 'cool', 'funny'],
     sections: [{
       title: 'Name the jump or the run',
       content: [

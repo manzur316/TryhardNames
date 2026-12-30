@@ -143,6 +143,10 @@ export const collectionPicks = {
     'CopperGear ObbyOrbit PixelShift RailRocket VoltSkater InkRocket CircuitCat RoofSurfer',
     'BrickRunner CyanPulse SkyWorkshop UrbanSpark TurboCuboid ArcadeMoth RuneRacer KitePark'
   ),
+  'roblox/rivals': picks(
+    'RushLens SlideTrace QuickParry PeekTempo DashScope RailDash FlickRoute AimRelay',
+    'JumpRead BlockBurst SnapDuel RushAngle LastParry TapOrbit VolleyRush StrafeLine'
+  ),
   'roblox/tryhard': picks(
     'StageSkip TowerSprint EdgeWrap LavaDodger ObbyDash FirstSpawn VaultClear SpeedPad',
     'ParkourFox Checkpoint HardJump TowerClimb QuickReset TimerCut TightTurn StudLeap'
@@ -366,6 +370,10 @@ export const collectionPicks = {
     'HaruCloud MapleOni InkRonin KoiLantern ShrineMoon YoruRain PlumBlade KumoTide',
     'MikoWisp RiceNinja NatsuBell CedarMask SkyTanuki HoshiArrow YukiCrane TsukiHaze'
   ),
+  'general/4-letter': picks(
+    'Kelm Venn Brio Zuri Onyx Glim Lark Flux',
+    'Mira Rook Echo Volt Runa Kite Coda Nori'
+  ),
   'general/3-letter': picks(
     'ZIP RIO LUX ZEN ACE ELF MUD JOY',
     'SUN TEA AIR WIT HUE JET INK ROD'
@@ -414,6 +422,7 @@ export const extraPicks = {
   'roblox/avatar': 'IndigoScarf StarShades VelvetWings CheckeredFox LaceHalo NeonHoodie'.split(' '),
   'roblox/rp': 'ScoutEden PiperWoods DoctorReed DaisyBrook SheriffGrey SageKeeper'.split(' '),
   'roblox/cool': 'RoofDash StudOrbit DriftGear StudioWave SkyVolt ArcadeBrick'.split(' '),
+  'roblox/rivals': 'DuelTempo PeekTrail ScopeDash ArcParry HitPulse AimVault'.split(' '),
   'roblox/tryhard': 'ClockSkip StageRush CleanLanding FastWrap WallHop TimerChase'.split(' '),
   'roblox/funny': 'ToastLegs JumpedTooLow RentAPet TallHatTax BeanOnWheels OopsMyFace'.split(' '),
 
@@ -475,6 +484,7 @@ export const extraPicks = {
   'general/funny': 'FrogOnCall ToastGhost ClumsyMango UnpaidNPC DuckAlarm BreadMode'.split(' '),
   'general/pro': 'Sevyn Arlo Nivok Toren Oskar Kelvo'.split(' '),
   'general/anime': 'AkiSword RainShrine MoonKitsune KoiCloud HanaBlade RedTanuki'.split(' '),
+  'general/4-letter': 'Vale Auri Cove Pike Orin Zelo'.split(' '),
   'general/3-letter': 'FUN ZIG LEO MAP HOP ODD'.split(' '),
   'general/edgy': 'BlackLark CinderMask RiftShade ThornCrown SableMoon GrimHollow'.split(' '),
 };

@@ -60,7 +60,8 @@ export default function ToolPreview({ choices, symbols=false, onCopy, copiedId, 
     </div>
     <div className="tn-crosslinks">
       <a href="#tool-library">{symbols?'Browse all symbols':'Filter styles'} ↓</a>
-      <Link to={symbols?'/stylish-text-generator':'/nickname-symbols'}>
+      <Link to={symbols?'/stylish-text-generator':'/nickname-symbols'}
+        state={/^[a-z0-9]{1,32}$/i.test(target) ? { styleName: target } : null}>
         {symbols?'Stylish text':'Nickname symbols'} <ArrowRight size={16} aria-hidden="true"/>
       </Link>
       <Link to="/gaming-passport#gp-alias" state={{ suggestedAlias }}>Build an Identity Kit <ArrowRight size={16} aria-hidden="true"/></Link>

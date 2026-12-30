@@ -306,6 +306,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.tryhardnames.com/roblox/rivals</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.tryhardnames.com/minecraft/smp</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -572,6 +577,11 @@
   </url>
   <url>
     <loc>https://www.tryhardnames.com/general/3-letter</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.tryhardnames.com/general/4-letter</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

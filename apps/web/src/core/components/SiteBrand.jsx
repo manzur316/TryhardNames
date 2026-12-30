@@ -36,6 +36,7 @@ export const nameGroups = [
   ['Roblox Names', [
     ['/roblox-names', 'All Roblox Names'],
     ['/roblox/rp', 'Roblox RP Names'],
+    ['/roblox/rivals', 'Roblox Rivals Names'],
     ['/roblox-names/cool', 'Cool Roblox Names'],
     ['/roblox-names/funny', 'Funny Roblox Names'],
     ['/roblox-names/aesthetic', 'Aesthetic Roblox Names'],
@@ -43,6 +44,8 @@ export const nameGroups = [
   ]],
   ['Gamer Names', [
     ['/gamer-names', 'All Gamer Names'],
+    ['/general/3-letter', '3 Letter Names'],
+    ['/general/4-letter', '4 Letter Names'],
     ['/gamer-names/cool', 'Cool Gamer Names'],
     ['/gamer-names/funny', 'Funny Gamer Names'],
     ['/gamer-names/pro', 'Pro Gamer Names'],
@@ -50,6 +53,7 @@ export const nameGroups = [
   ]],
   ['Game hubs', [
     ['/minecraft/pvp', 'Minecraft PvP Names'],
+    ['/cs2/cool', 'Cool CS2 Names'],
     ['/league-of-legends', 'League of Legends'],
     ['/free-fire-tryhard-names', 'Free Fire Names'],
     ['/valorant/sweaty', 'Sweaty Valorant Names'],

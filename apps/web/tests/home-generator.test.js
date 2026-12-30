@@ -88,7 +88,7 @@ test('each game and style collection owns 16 initial and six additional bases', 
     }
     const next = sampleNames(16, { game, keyword, exclude: [...names, ...more] });
     assert.equal(new Set(next).size, 16, slug);
-    if (keyword === '3-letter') assert.ok(next.every(n => n.length === 3));
+    if (keyword === '3-letter' || keyword === '4-letter') assert.ok(next.every(n => n.length === Number(keyword[0])));
     if (keyword === 'one-word') assert.ok(next.every(n => /^[A-Z]?[a-z]+$/.test(n)));
   }
 });
@@ -96,7 +96,7 @@ test('each game and style collection owns 16 initial and six additional bases', 
 test('every game, style and length has fresh batches with strict display options', () => {
   for (const game of ['', ...Object.keys(games)]) {
     for (const style of ['', ...Object.keys(styles)]) {
-      for (const [length, min, max] of [['',3,12],['short',3,5],['medium',6,8],['long',9,12]]) {
+      for (const [length, min, max] of [['',3,12],['three',3,3],['four',4,4],['short',3,5],['medium',6,8],['long',9,12]]) {
         const filters = { game, style, length };
         const previous = sampleNames(40, filters);
         const next = drawPicks(true, previous[0], filters, previous);

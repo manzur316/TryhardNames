@@ -31,7 +31,7 @@ import {
 import { bumpKrEcologyDraw, readKrEcologySession } from '@/seo/leagueOfLegends/krSessionSalt.js';
 import { cn } from '@/lib/utils.js';
 import AdSlot from '@/components/ads/AdSlot.jsx';
-import { SlidersHorizontal, Sparkles, ArrowUp, Type } from 'lucide-react';
+import { SlidersHorizontal, Sparkles, ArrowUp, Type, Star } from 'lucide-react';
 import { clusterTone } from './clusterTone.js';
 import './name-clusters.css';
 
@@ -462,14 +462,15 @@ const CollectionPage = ({ pageData }) => {
                 <span className="text-cyan-600 dark:text-cyan-300">{lastWord}</span>
               </h1>
               <p className={cn('text-base md:text-lg max-w-3xl mx-auto leading-relaxed', bodyClass)}>
-                {pageData.description}
+                {pageData.canStyleNames ? namesGridLead : pageData.description}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                {pageData.quickLinks ? pageData.quickLinks.map(({ slug, title }) => (
-                  <Link key={slug} to={'/' + slug} className="px-3 py-2 font-semibold"
+                {pageData.quickLinks ? pageData.quickLinks.map(({ slug, title, shortLabel }) => (
+                  <Link key={slug} to={'/' + slug} title={title}
+                    className={cn('px-3 py-2 font-semibold', shortLabel && 'tn-quick-link')}
                     onClick={() => trackEvent('INTERNAL_LINK_CLICK', {
                       pageSlug: pageData.slug, category, keyword, targetSlug: slug, targetTitle: title, placement: 'collection_intro',
-                    })}>{title}</Link>
+                    })}>{shortLabel || title}</Link>
                 )) : pageData.topicHub && (
                   <Link
                     to={pageData.topicHub.path || `/${pageData.topicHub.slug}`}
@@ -498,7 +499,7 @@ const CollectionPage = ({ pageData }) => {
               <div className="tn-collection-heading">
                 <div>
                   <h2><Sparkles aria-hidden="true"/>{namesGridTitle}</h2>
-                  <p>{namesGridLead}</p>
+                  {!pageData.canStyleNames && <p>{namesGridLead}</p>}
                 </div>
                 <a href="#name-filters"><SlidersHorizontal aria-hidden="true"/>Refine names</a>
               </div>
@@ -848,10 +849,13 @@ const CollectionPage = ({ pageData }) => {
                               {laneUi.evolveLabel || 'Similar reads'}
                             </button>
                             {pageData.canStyleNames && (
-                              <Link to="/stylish-text-generator" state={{ styleName: s }}
-                                aria-label={`Style ${s}`} className="tn-style-link inline-flex items-center gap-1.5 min-h-11"
-                                onClick={() => trackEvent('INTERNAL_LINK_CLICK', { pageSlug: pageData.slug, targetSlug: 'stylish-text-generator' })}>
-                                <Type size={16} aria-hidden /> Style name
+                              <Link to={exactLength ? '/nickname-symbols' : '/stylish-text-generator'} state={{ styleName: s }}
+                                aria-label={exactLength ? `Add symbols to ${s}` : `Style ${s}`}
+                                className="tn-style-link inline-flex items-center gap-1.5 min-h-11"
+                                onClick={() => trackEvent('INTERNAL_LINK_CLICK', {
+                                  pageSlug: pageData.slug, targetSlug: exactLength ? 'nickname-symbols' : 'stylish-text-generator',
+                                })}>
+                                {exactLength ? <><Star size={16} aria-hidden /> Add symbols</> : <><Type size={16} aria-hidden /> Style name</>}
                               </Link>
                             )}
                           </div>

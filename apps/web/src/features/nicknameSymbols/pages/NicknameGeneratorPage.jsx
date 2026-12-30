@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { faqPageSchema } from '@/seo/schema.js';
 import ToolPreview from '../../ToolPreview.jsx';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { Check, AlertCircle, History, Trash2 } from 'lucide-react';
@@ -11,7 +12,15 @@ import { PreviewTagStrip } from '../components/PreviewTagStrip.jsx';
 import { useNicknameSymbols } from '../hooks/useNicknameSymbols.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 
+const symbolFaqs = [
+  { question: 'What symbols look good with a short gaming name?', answer: 'Compare ZIP★, ✦ZIP✦ and 【ZIP】. One star keeps the start of the name clear. A matching pair makes the name stand apart in a bio. Plain ZIP is easiest to search.' },
+  { question: 'Can I use these symbols in every username?', answer: 'No. A game may accept a star in a profile but reject it in a username. Check the exact field before saving and keep a version with letters only.' },
+  { question: 'Why does a symbol look different on another device?', answer: 'Fonts and emoji rendering vary. A filled star might look heavier or appear as an empty box. Compare the result on a second screen, or try a plain dash instead.' },
+];
+
 const NicknameGeneratorPage = () => {
+  const name = useLocation().state?.styleName;
+  const initialTag = typeof name === 'string' && /^[a-z0-9]{1,32}$/i.test(name) ? name : undefined;
   const { isDarkMode } = useTheme();
   const {
     previewTag,
@@ -23,7 +32,7 @@ const NicknameGeneratorPage = () => {
     savedNicknames,
     deleteNickname,
     recordCopy
-  } = useNicknameSymbols();
+  } = useNicknameSymbols(initialTag);
 
   const [copiedId, setCopiedId] = useState(null);
   const [toast, setToast] = useState({ visible: false, message: '', type: 'success' });
@@ -55,15 +64,16 @@ const NicknameGeneratorPage = () => {
   return (
     <>
       <SeoHead
-        title="Nickname Symbols Generator – Cool Characters for Gaming Names | TryhardNames"
-        description="Decorate nicknames with aesthetic symbols and Unicode extras—built for short gaming handles. Copy-ready characters for mobile shooters, Roblox and Discord."
+        title="Nickname Symbols - Copy &amp; Paste Stars, Crowns and Brackets"
+        description="Find gaming symbols by name or character. Copy a star, crown or bracket on its own, or preview a complete nickname with matching symbols on both sides."
+        jsonLd={[faqPageSchema(symbolFaqs)]}
         path="/nickname-symbols"
       />
 
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
           <h1>Nickname symbols</h1>
-          <p>Frame your gaming name or copy a single symbol.</p>
+          <p>Stars, crowns and brackets for gaming names, clan tags and bios.</p>
         </section>
 
         <AdPlaceholderZone position="top" />
@@ -96,6 +106,20 @@ const NicknameGeneratorPage = () => {
               isDarkMode={isDarkMode}
             />
 
+            <section className="space-y-4">
+              <h2 className="text-xl font-bold">Symbols for short gaming names</h2>
+              <nav aria-label="Short names and symbols" className="flex flex-wrap gap-x-5 font-semibold underline">
+                <Link className="py-3" to="/general/3-letter">3 letter names</Link>
+                <Link className="py-3" to="/general/4-letter">4 letter names</Link>
+                <Link className="py-3" to="/fortnite/symbols">Fortnite symbols</Link>
+              </nav>
+              {symbolFaqs.map(({ question, answer }) => (
+                <details key={question}>
+                  <summary className="cursor-pointer font-semibold py-3">{question}</summary>
+                  <p className="leading-relaxed">{answer}</p>
+                </details>
+              ))}
+            </section>
             {savedNicknames.length > 0 && (
               <div className={`${bgCard} border ${borderCard} rounded-xl p-4`}>
                 <h3 className={`text-sm font-semibold uppercase tracking-wide mb-3 flex items-center gap-2 ${textMuted}`}>

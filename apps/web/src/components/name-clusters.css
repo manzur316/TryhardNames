@@ -16,6 +16,7 @@
 }
 .tn-cluster-intro > div > a { color: var(--tn-accent); min-height: 44px; }
 .tn-cluster-intro > div > a:hover { border-color: currentColor; }
+.tn-cluster-intro > div > a.tn-quick-link { font-size: .925rem; letter-spacing: 0; }
 .tn-cluster-intro > div:empty { display: none; }
 .tn-cluster .tn-format-tools, .tn-format-tools [role=group], .tn-format-tools button {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;

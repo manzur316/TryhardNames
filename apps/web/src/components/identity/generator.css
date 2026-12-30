@@ -37,6 +37,15 @@
 .tn-generator-hero :is(button,a):focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 4px; }
 .tn-generator-hero button:disabled { cursor: wait; }
 .tn-generator-hero svg { flex: none; }
+.tn-name-links {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0 24px;
+  margin: 10px auto 0; padding: 0 16px; color: var(--tn-focus);
+  font-weight: 650; font-size: .95rem; letter-spacing: 0;
+}
+.tn-name-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 540px) {
+  .tn-name-links { column-gap: 16px; font-size: .875rem; }
+}
 .tn-generator-intro { margin: 0 auto; text-align: center; padding-inline: 16px; }
 .tn-generator-intro h1 {
   font: 800 clamp(2.3rem,4.47vw,4.5rem)/1.08 'DM Sans',system-ui,sans-serif;

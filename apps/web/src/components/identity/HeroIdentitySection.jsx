@@ -1,4 +1,5 @@
 import React, { useContext, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Bookmark, Check, Copy, Layers, RefreshCw, SlidersHorizontal, LockKeyhole } from 'lucide-react';
 import { FavoritesContext } from '@/contexts/FavoritesContext.jsx';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
@@ -109,7 +110,7 @@ export default function HeroIdentitySection({
             onChange={game => changeFilters({ ...filters, game })}/>
           <Filter label="Style" choices={{ '': 'All styles', ...styles }} value={filters.style}
             onChange={style => changeFilters({ ...filters, style })}/>
-          <Filter label="Base length" choices={{ '': 'Any length', short: '3–5 letters', medium: '6–8 letters', long: '9–12 letters' }}
+          <Filter label="Base length" choices={{ '': 'Any length', three: '3 letters', four: '4 letters', short: '3–5 letters', medium: '6–8 letters', long: '9–12 letters' }}
             value={filters.length} onChange={length => changeFilters({ ...filters, length })}/>
           <button type="button" disabled={!active} onClick={() => changeFilters(defaults)}>Reset filters</button>
         </div>
@@ -147,6 +148,13 @@ export default function HeroIdentitySection({
         </li>)}</ul>
       </div>}
     </div>
+    {!source && <nav aria-label="Name collections" className="tn-name-links">
+      <Link to="/roblox/rivals">Roblox Rivals</Link>
+      <Link to="/cs2/cool">CS2 names</Link>
+      <Link to="/general/3-letter">3 letters</Link>
+      <Link to="/general/4-letter">4 letters</Link>
+      <Link to="/nickname-symbols" state={{ styleName: letters }}>Add symbols</Link>
+    </nav>}
     <PassportSpotlight name={name}/>
   </section>;
 }

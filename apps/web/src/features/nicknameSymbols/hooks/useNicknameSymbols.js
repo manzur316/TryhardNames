@@ -5,9 +5,9 @@ import { filterGlyphs, buildComboRows, SYMBOL_CATEGORIES } from '../utils/symbol
 /**
  * Local-first nickname symbols — catalog ships with the bundle (no symbol API round-trip).
  */
-export const useNicknameSymbols = () => {
+export const useNicknameSymbols = (initialTag = 'Shadow') => {
   const { nicknames } = useData();
-  const [previewTag, setPreviewTag] = useState('Shadow');
+  const [previewTag, setPreviewTag] = useState(initialTag);
   const [activeCategory, setActiveCategory] = useState('All');
   const [savedNicknames, setSavedNicknames] = useState([]);
 

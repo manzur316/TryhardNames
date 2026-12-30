@@ -1,9 +1,14 @@
 /** Shared FAQ copy for homepage accordion + FAQ JSON-LD (must stay in sync) */
 export const HOME_PAGE_FAQS = [
   {
-    question: 'What makes a strong gaming handle?',
+    question: 'How do I choose a short tryhard name?',
     answer:
-      'Pick a base length you can read in a scoreboard and a style you can say out loud. Choose a game to limit your handle to letters and optional numbers. Use Any game to add decorative symbols for profiles.',
+      'Compare two lengths. ZIP sounds quick, while Flux gives you a sharper ending. For a matching duo, pair AIR with JET. Count any digits and symbols separately from the base letters.',
+  },
+  {
+    question: 'Can one gamertag work across different games?',
+    answer:
+      'Keep a plain username you can say in voice chat. A name like RushLens can follow you from Roblox Rivals to CS2. Reserve decorated versions for profile fields that accept symbols.',
   },
   {
     question: 'Will my generated name be unique everywhere?',

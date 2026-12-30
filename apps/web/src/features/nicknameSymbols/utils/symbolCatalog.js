@@ -138,13 +138,10 @@ export const CURATED_GLYPHS = [
  */
 export function buildComboRows(previewTag) {
   const tag = previewTag?.trim?.() || 'tag';
-  return nicknameSymbols.map((s) => ({
-    id: s.id,
-    name: s.name,
-    pattern: s.pattern,
-    copyText: s.pattern.replace(/\{name\}/g, tag),
-    preview: s.pattern.replace(/\{name\}/g, tag)
-  }));
+  return nicknameSymbols.map(({ id, name, pattern }) => {
+    const preview = pattern.replace(/\{name\}/g, () => tag);
+    return { id, name, pattern, copyText: preview, preview };
+  });
 }
 
 export function filterGlyphs(category) {

@@ -28,7 +28,7 @@ const MAX_INPUT_LENGTH = 500;
 const StylishTextGeneratorPage = () => {
   const { isDarkMode } = useTheme();
   const name = useLocation().state?.styleName;
-  const initialText = typeof name === 'string' && /^[A-Za-z]{3,12}$/.test(name) ? name : '';
+  const initialText = typeof name === 'string' && /^[a-z0-9]{1,32}$/i.test(name) ? name : '';
   const { 
     inputText, 
     setInputText, 

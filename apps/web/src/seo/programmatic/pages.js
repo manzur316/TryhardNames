@@ -1140,6 +1140,7 @@ const STYLE_DEFS = {
     sectionAngles: ['Brand-friendly names that scale', 'Patterns that improve recall'],
   },
   '4-letter': { label: '4-Letter', titleNoun: 'Names' },
+  rivals: { label: 'Rivals', titleNoun: 'Names' },
   duo: { label: 'Matching', titleNoun: 'Duo Names' },
   clan: { label: 'Team', titleNoun: 'Clan Names' },
   symbols: { label: 'Stylish', titleNoun: 'Names with Symbols' },
@@ -1188,7 +1189,7 @@ const ALLOWED = {
     'vct',
   ],
   fortnite: ['sweaty', 'funny', 'pro', 'og', 'cool', 'tryhard', '3-letter', '4-letter', 'duo', 'clan', 'symbols'],
-  roblox: ['cute', 'soft', 'aesthetic', 'anime', 'tiktok', 'avatar', 'rp', 'cool', 'tryhard', 'funny'],
+  roblox: ['cute', 'soft', 'aesthetic', 'anime', 'tiktok', 'avatar', 'rp', 'cool', 'tryhard', 'funny', 'rivals'],
   minecraft: ['smp', 'survival', 'pvp', 'bedwars', 'medieval', 'og', 'cool', 'brandable'],
   cs2: ['one-word', 'og', 'pro', 'cool', 'edgy', '3-letter', 'brandable'],
   apex: ['movement', 'predator', 'sweaty', 'pro', 'cool', 'tryhard', 'edgy'],
@@ -1209,7 +1210,7 @@ const ALLOWED = {
     'brandable',
     'cool',
   ],
-  general: ['best', 'cool', 'funny', 'pro', 'anime', '3-letter', 'edgy'],
+  general: ['best', 'cool', 'funny', 'pro', 'anime', '3-letter', '4-letter', 'edgy'],
 };
 
 const STYLE_INTENTS = {
@@ -1225,6 +1226,8 @@ const STYLE_INTENTS = {
   best: ['curated', 'brandable'],
   anime: ['fandom', 'aesthetic', 'brandable'],
   '3-letter': ['minimal', 'brandable'],
+  '4-letter': ['minimal', 'brandable'],
+  rivals: ['competitive', 'minimal'],
   smp: ['aesthetic', 'brandable'],
   survival: ['aesthetic', 'brandable'],
   pvp: ['competitive'],
@@ -1909,7 +1912,11 @@ export function getProgrammaticPageBySlug(slug) {
   const basePage = {
     canStyleNames: Boolean(gameGuides[pageSlug]),
     ...(guide?.next && {
-      quickLinks: guide.next.map(other => ({ slug: buildSlug(category, other), title: buildLinkTitle(category, other) })),
+      quickLinks: guide.next.map(other => ({
+        slug: buildSlug(category, other),
+        title: buildLinkTitle(category, other),
+        ...(gameGuides[pageSlug] && { shortLabel: STYLE_DEFS[other].label }),
+      })),
       namesSectionTitle: guide.heading,
       namesSectionLead: guide.lead,
     }),

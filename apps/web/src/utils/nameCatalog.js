@@ -105,7 +105,7 @@ const shortEndings = {
 
 const themes = {
   minimal: 'one-word clean og brandable 3-letter 4-letter realistic cool',
-  competitive: 'sweaty pro tryhard tactical jett chamber radiant aim vct pvp bedwars movement predator',
+  competitive: 'sweaty pro tryhard tactical jett chamber radiant aim vct pvp bedwars movement predator rivals',
   japanese: 'anime',
   fantasy: 'medieval survival smp rp',
   dark: 'edgy reyna mafia cartel gang street',
@@ -116,6 +116,7 @@ const byKeyword = Object.fromEntries(Object.entries(themes).flatMap(([style, key
   words(keys).map(key => [key, style])));
 
 const topics = {
+  rivals: 'Duel Scope Slide Parry Rush Shot Peek Strafe Dash Aim Flick Burst',
   jett: 'Gale Breeze Wind Dash Drift Blade Lift Cloud Air Gust Storm Knife',
   reyna: 'Leer Soul Empress Dusk Drain Fang Gaze Shade Eye Hunt Orb Veil',
   chamber: 'Gold Tour Suit Ace Watch Fine Wire Scope Trip Mark Pin Luxe',

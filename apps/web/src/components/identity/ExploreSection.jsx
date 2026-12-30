@@ -39,7 +39,7 @@ function GameArt({ game }) {
 
 export default function ExploreSection({ games, styles }) {
   return <section className="tn-explore" aria-labelledby="tn-explore-heading">
-    <h2 id="tn-explore-heading">Explore TryHardNames</h2>
+    <h2 id="tn-explore-heading">Explore TryhardNames</h2>
     <div className="ex-features">
       {highlights.map(([name,description,action,path,id]) =>
         <Link key={id} to={path} className={'ex-cut ex-'+id}>

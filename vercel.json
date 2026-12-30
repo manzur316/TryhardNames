@@ -242,6 +242,10 @@
       "destination": "/general/3-letter.html"
     },
     {
+      "source": "/general/4-letter",
+      "destination": "/general/4-letter.html"
+    },
+    {
       "source": "/general/anime",
       "destination": "/general/anime.html"
     },
@@ -432,6 +436,10 @@
     {
       "source": "/roblox/funny",
       "destination": "/roblox/funny.html"
+    },
+    {
+      "source": "/roblox/rivals",
+      "destination": "/roblox/rivals.html"
     },
     {
       "source": "/roblox/rp",
@@ -942,6 +950,11 @@
       "permanent": true
     },
     {
+      "source": "/roblox/rivals.html",
+      "destination": "/roblox/rivals",
+      "permanent": true
+    },
+    {
       "source": "/minecraft/smp.html",
       "destination": "/minecraft/smp",
       "permanent": true
@@ -1209,6 +1222,11 @@
     {
       "source": "/general/3-letter.html",
       "destination": "/general/3-letter",
+      "permanent": true
+    },
+    {
+      "source": "/general/4-letter.html",
+      "destination": "/general/4-letter",
       "permanent": true
     },
     {

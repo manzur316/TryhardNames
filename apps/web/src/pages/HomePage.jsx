@@ -16,6 +16,7 @@ const HomePage = () => {
     { label: 'Pro', to: '/gamer-names/pro' },
     { label: 'Edgy', to: '/gamer-names/edgy' },
     { label: '3-letter', to: '/general/3-letter' },
+    { label: '4-letter', to: '/general/4-letter' },
     { label: 'Anime', to: '/general/anime' },
   ];
 
@@ -23,7 +24,7 @@ const HomePage = () => {
     { label: 'Valorant', to: '/valorant/sweaty' },
     { label: 'Fortnite', to: '/fortnite/tryhard' },
     { label: 'Call of Duty', to: '/cod/sweaty' },
-    { label: 'Counter-Strike 2', to: '/cs2/pro' },
+    { label: 'Counter-Strike 2', to: '/cs2/cool' },
     { label: 'League of Legends', to: '/league-of-legends' },
     { label: 'Free Fire', to: '/free-fire-tryhard-names' },
   ];
@@ -31,13 +32,14 @@ const HomePage = () => {
   return (
     <div className="tn-home text-slate-900 dark:text-dark-300 flex-grow flex flex-col">
       <SeoHead
-        title="Tryhard Names Generator | Gaming Names, Symbols & Stylish Text"
-        description="Generate tryhard names for your favorite games, customize them with symbols and stylish text, and save your picks to use across gaming profiles."
+        title="Tryhard Name Generator - Gaming Nicknames &amp; Gamertags"
+        description="Generate tryhard names, short usernames and gamertags for Roblox, Fortnite, CS2 and more. Pick a length, compare 10 ideas or copy a nickname with symbols."
         path="/"
         jsonLd={[...homeSchemas(), faqPageSchema(HOME_PAGE_FAQS)]}
       />
 
-      <HeroIdentitySection />
+      <HeroIdentitySection title="Tryhard Name Generator"
+        intro="Gaming nicknames, short usernames and gamertags for your next match." />
 
       <AdPlaceholderZone position="top" />
 

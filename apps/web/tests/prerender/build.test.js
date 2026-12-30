@@ -41,6 +41,24 @@ test('game guides and text tool have distinct search snippets and crawlable link
   }
 });
 
+test('home, compact tags and symbols lead to indexable pages without parameters', () => {
+  const home = read('index.html');
+  const sitemap = read('sitemap.xml');
+  const { rewrites } = getSeoRouting();
+  for (const slug of ['roblox/rivals', 'general/3-letter', 'general/4-letter', 'cs2/cool', 'nickname-symbols']) {
+    const path = '/' + slug;
+    assert.ok(home.includes('href="' + path + '"'), path);
+    assert.ok(sitemap.includes('<loc>' + absoluteUrl(path) + '</loc>'), path);
+    assert.equal(rewrites.find(rule => rule.source === path)?.destination, path + '.html');
+    const elements = nodes(parse(read(slug + '.html')));
+    assert.deepEqual(elements.filter(n => attr(n, 'rel') === 'canonical').map(n => attr(n, 'href')), [absoluteUrl(path)]);
+    assert.equal(elements.filter(n => n.tagName === 'h1').length, 1);
+    assert.ok(!elements.some(n => attr(n, 'name') === 'robots' && /noindex/i.test(attr(n, 'content'))));
+  }
+  assert.match(read('roblox-names/tryhard.html'), /href="\/roblox\/rivals"/);
+  assert.match(read('nickname-symbols.html'), /FAQPage/);
+});
+
 test('Free Fire has one discoverable canonical page and a permanent legacy alias', () => {
   const route = '/free-fire-tryhard-names';
   assert.ok(getPrerenderPaths().includes(route));
