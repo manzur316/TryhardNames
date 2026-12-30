@@ -162,6 +162,39 @@ try {
   assert.equal(await refine('Another mix').count(), 0);
   await refine('New draw').click();
   assert.ok(await cards.count() > 0);
+  for (const slug of ['roblox/rp', 'valorant/sweaty', 'cod/funny', 'minecraft/pvp']) {
+    await visit(slug);
+    assert.equal(await page.locator('#names .tn-style-link').count(), await cards.count());
+    for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => document.fonts.ready);
+      await cards.first().evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
+      if (out) await page.screenshot({ path: join(out, slug.replace('/', '-') + '-' + width + '.png') });
+    }
+  }
+  await page.getByRole('link', { name: 'Style PearlCut', exact: true }).click();
+  await page.waitForURL(origin + '/stylish-text-generator');
+  const input = page.locator('#text-input');
+  assert.equal(await input.inputValue(), 'PearlCut');
+  for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    if (out) await page.screenshot({ path: join(out, 'text-' + width + '.png') });
+  }
+  const search = page.getByRole('textbox', { name: 'Filter styles' });
+  await search.fill('try hard fonts');
+  assert.match(await page.locator('#tool-library').innerText(), /20 styles/);
+  await search.fill('cursive');
+  assert.match(await page.locator('#tool-library').innerText(), /4 styles/);
+  await search.fill('gothic');
+  assert.match(await page.locator('#tool-library').innerText(), /4 styles/);
+  await page.locator('h1').click();
+  await page.keyboard.press('Control+x');
+  assert.equal(await input.inputValue(), 'PearlCut');
+  await page.locator('.tn-tool-copy').first().click();
+  assert.equal(await page.evaluate(() => window.copiedName), await page.locator('.tn-sample output').innerText());
   assert.deepEqual(errors, []);
   console.log('Collection generation, filters, route isolation, Korean draw and responsive widths passed.');
 } finally {

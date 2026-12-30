@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import ToolPreview from '../../ToolPreview.jsx';
 import SeoHead from '@/seo/SeoHead.jsx';
 import { faqPageSchema } from '@/seo/schema.js';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { 
   Copy, Check, AlertCircle, 
   Search, Download, Share2, 
@@ -19,11 +19,16 @@ import { copyTextToClipboard } from '@/utils/clipboard.js';
 import { textStyles, exportAsText } from '../utils/textStyleConverter.js';
 
 const CATEGORIES = ['All', 'Competitive', 'Unicode', 'Decorative', 'Bio', 'Symbols', 'Identity'];
-const PRESETS = ['Gaming', 'Stylish', 'Cool', 'Gamer', 'Clan'];
+const PRESETS = ['Tryhard', 'PearlCut', 'TapDebt', 'BakerLily', 'LootTax'];
+const SEARCH_ALIASES = new Map([
+  ['tryhard', 'competitive'], ['try hard', 'competitive'], ['gothic', 'fraktur'],
+]);
 const MAX_INPUT_LENGTH = 500;
 
 const StylishTextGeneratorPage = () => {
   const { isDarkMode } = useTheme();
+  const name = useLocation().state?.styleName;
+  const initialText = typeof name === 'string' && /^[A-Za-z]{3,12}$/.test(name) ? name : '';
   const { 
     inputText, 
     setInputText, 
@@ -34,7 +39,7 @@ const StylishTextGeneratorPage = () => {
     saveText, 
     deleteText,
     generateStylishText
-  } = useStylishText();
+  } = useStylishText(initialText);
   
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -73,7 +78,9 @@ const StylishTextGeneratorPage = () => {
   const searchFilteredStyles = useMemo(() => {
     if (!styles?.length) return [];
 
-    const textToTransform = inputText || 'Stylish Text';
+    const textToTransform = inputText || 'Tryhard';
+    const query = searchQuery.trim().toLowerCase().replace(/\s+fonts?$/, '');
+    const q = SEARCH_ALIASES.get(query) ?? query;
     const cache = transformCacheRef.current;
     const cacheKeyPrefix = `${textToTransform}\u0001`;
 
@@ -91,11 +98,9 @@ const StylishTextGeneratorPage = () => {
       })
       .filter((style) => {
         const matchesCategory = selectedStyle === 'All' || style.category === selectedStyle;
-        const q = searchQuery.toLowerCase();
-        const matchesSearch =
-          !q ||
-          style.name?.toLowerCase().includes(q) ||
-          style.category?.toLowerCase().includes(q);
+        const matchesSearch = q === 'cursive'
+          ? /\bscript\b/i.test(style.name)
+          : !q || style.name.toLowerCase().includes(q) || style.category?.toLowerCase().includes(q);
         return matchesCategory && matchesSearch;
       });
   }, [styles, inputText, selectedStyle, searchQuery, generateStylishText]);
@@ -112,37 +117,6 @@ const StylishTextGeneratorPage = () => {
       setSelectedStyle('All');
     }
   }, [availableCategories, selectedStyle, setSelectedStyle]);
-
-  // Keyboard shortcuts (single subscription; deps stable per interaction contract)
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.target.matches?.('input,textarea,[contenteditable=true]')) return;
-      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-      const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
-
-      if (cmdOrCtrl && e.key === 'a' && document.activeElement?.id !== 'text-input') {
-        e.preventDefault();
-        const input = document.getElementById('text-input');
-        if (input) {
-          input.focus();
-          input.select();
-        }
-      }
-      if (cmdOrCtrl && e.key === 'c' && document.activeElement?.id !== 'text-input') {
-        if (searchFilteredStyles.length > 0 && searchFilteredStyles[0].success) {
-          e.preventDefault();
-          handleCopy(searchFilteredStyles[0].text, searchFilteredStyles[0].id);
-        }
-      }
-      if (cmdOrCtrl && e.key === 'x' && document.activeElement?.id !== 'text-input') {
-        e.preventDefault();
-        setInputText('');
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [searchFilteredStyles, handleCopy, setInputText]);
 
   const applyPreset = (preset) => {
     setInputText(preset);
@@ -188,15 +162,11 @@ const StylishTextGeneratorPage = () => {
     window.open(url, '_blank');
   };
 
-  const examples = [
-    '𝕾т𝖞𝖑𝖎ѕ𝖍', '𝒮𝓽𝓎𝓁𝒾𝓈𝒽', '𝕊𝕥𝕪𝕝𝕚𝕤𝕙', '🅂𝕥𝕪𝕝𝕚𝕤𝕙', 
-    '🆂𝕥𝕪𝕝𝕚𝕤𝕙', '🅢𝕥𝕪𝕝𝕚𝕤𝕙', 'ꌗ𝕥𝕪𝕝𝕚𝕤𝕙', 'ꑄ𝕥𝕪𝕝𝕚𝕤𝕙'
-  ];
-
   const faqs = [
-    { q: 'Where can I use these stylish fonts?', a: 'You can use them almost anywhere that accepts text input! They work great on Instagram, Twitter, TikTok, Discord, WhatsApp, and most gaming platforms.' },
-    { q: 'Why do some characters show up as boxes?', a: 'Some older devices or specific apps might not support all Unicode characters. If you see boxes, try a different style that uses more common symbols.' },
-    { q: 'Is there a limit to how much text I can convert?', a: 'Our tool currently supports up to 500 characters at a time to ensure fast performance and prevent browser lag.' }
+    { q: 'How do I make a tryhard name style?', a: 'Start with a short tag like TapDebt. Compare Hard Sans with Dot Run: bold letters keep the words together, while dots separate every letter. Keep a plain version for restricted fields.' },
+    { q: 'Are these fonts or symbols I can copy and paste?', a: 'The result is Unicode text, not a font file. Copying the letters carries their appearance into apps that support those characters. No font installation is needed.' },
+    { q: 'Why does a game reject my stylish name?', a: 'An account username may allow fewer characters than a bio or display name. Try plain letters for the username and save the styled version for a supported profile field.' },
+    { q: 'Why do I see boxes instead of letters?', a: 'The device or app may lack a matching glyph. Try a simpler style and check the result on another screen before changing your profile.' },
   ];
 
   const faqJsonLd = faqPageSchema(faqs.map((f) => ({ question: f.q, answer: f.a })));
@@ -204,8 +174,8 @@ const StylishTextGeneratorPage = () => {
   return (
     <>
       <SeoHead
-        title="Stylish Text Generator – Unicode Fonts & Cool Symbols | TryhardNames"
-        description="Create stylish Unicode text—bold, cursive, mirrored and decorative. Copy/paste for bios, Discord, TikTok and gaming tags."
+        title="Stylish Text Generator - Copy &amp; Paste Tryhard Fonts | TryhardNames"
+        description="Turn your name into tryhard fonts, bold letters, cursive or gothic text. Preview a gaming tag or bio, then copy and paste your favorite Unicode style."
         path="/stylish-text-generator"
         jsonLd={[faqJsonLd]}
       />
@@ -213,7 +183,7 @@ const StylishTextGeneratorPage = () => {
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
           <h1>Stylish text generator</h1>
-          <p>Type a name or bio to preview Unicode styles you can copy.</p>
+          <p>Tryhard fonts, cursive and bold Unicode text for gaming names and bios.</p>
         </section>
 
         <AdPlaceholderZone position="top" />
@@ -322,9 +292,6 @@ const StylishTextGeneratorPage = () => {
                     </div>
                   </details>
                 </div>
-                <p className="text-xs text-slate-500 dark:text-dark-500 max-w-md sm:text-right leading-snug">
-                  Outside the text field: Ctrl/Cmd+C copies the first visible style. Ctrl/Cmd+A focuses the field.
-                </p>
               </div>
             </div>
 
@@ -376,7 +343,7 @@ const StylishTextGeneratorPage = () => {
                           : 'bg-white dark:bg-dark-900 text-slate-600 dark:text-dark-400 hover:bg-slate-100 dark:hover:bg-dark-800 border border-slate-200 dark:border-dark-700'
                       }`}
                     >
-                      {cat}
+                      {cat === 'Competitive' ? 'Tryhard fonts' : cat}
                     </button>
                   ))}
                 </div>
@@ -398,36 +365,23 @@ const StylishTextGeneratorPage = () => {
               )}
             </div>
 
-            {/* Standardized SEO Section */}
             <section className="mt-16 max-w-4xl mx-auto">
-              <h2 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-dark-50">
-                Stylish Text Generator - Create Decorative Fonts & Symbols
-              </h2>
-              <p className="text-slate-700 dark:text-dark-300 mb-4 leading-relaxed">
-                Transform your standard text into eye-catching, decorative fonts instantly. Our stylish text generator helps you stand out on social media, gaming profiles, and messaging apps. With dozens of unique styles, you can perfectly match your digital aesthetic.
+              <h2 className="text-2xl font-bold mb-4">Tryhard name styles: one tag, three looks</h2>
+              <p className="mb-4 leading-relaxed">
+                PearlCut becomes <strong>𝗣𝗲𝗮𝗿𝗹𝗖𝘂𝘁</strong> in bold, <strong>𝔓𝔢𝔞𝔯𝔩ℭ𝔲𝔱</strong> in gothic
+                letters or <strong>ＰｅａｒｌＣｕｔ</strong> in fullwidth text. The last version takes up more
+                room in a narrow lobby. For a team list, keep the short version. For a profile heading,
+                the wider letters give the name more space.
               </p>
-
-              <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50 mt-12">
-                What are stylish text generators?
-              </h2>
-              <p className="text-slate-700 dark:text-dark-300 mb-4 leading-relaxed">
-                Stylish text generators use Unicode characters to create text that looks like different fonts. Since they use standard characters, you can copy and paste them anywhere that supports text input, bypassing the need for custom font files.
+              <p className="mb-4 leading-relaxed">
+                Keep a plain spelling nearby for friends who need to search for the name or use a screen reader.
               </p>
-              <p className="text-slate-700 dark:text-dark-300 mb-4 leading-relaxed">
-                These tools map regular letters to their visually similar counterparts in other Unicode blocks, such as mathematical alphanumeric symbols, enclosed alphanumerics, or fullwidth forms, allowing for incredible creativity in your digital presence.
-              </p>
-
-              <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50 mt-12">
-                Popular Examples
-              </h2>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 mb-12">
-                {examples.map((ex, i) => (
-                  <div key={i} className="p-3 bg-slate-100 dark:bg-dark-800 rounded text-center text-slate-900 dark:text-dark-50 font-medium">
-                    {ex}
-                  </div>
-                ))}
-              </div>
-
+              <nav aria-label="Gaming name ideas" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold underline">
+                <Link to="/minecraft/pvp">Minecraft PvP names</Link>
+                <Link to="/roblox/rp">Roblox RP names</Link>
+                <Link to="/valorant/sweaty">Sweaty Valorant names</Link>
+                <Link to="/cod/funny">Funny COD names</Link>
+              </nav>
               <h2 className="text-2xl font-bold mb-6 text-slate-900 dark:text-dark-50 mt-12">
                 Frequently Asked Questions
               </h2>

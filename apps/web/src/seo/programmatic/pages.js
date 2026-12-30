@@ -1,5 +1,6 @@
 import { collectionBases } from '../../utils/nameCatalog.js';
 import { fortniteGuides } from './fortniteGuides.js';
+import { gameGuides } from './gameGuides.js';
 import { faqPageSchema } from '../schema.js';
 import { getTopicHubRouteBySlug } from './topicHubRoutes.js';
 import { buildLolKoreanSummonerNames, mergeLolKoreanLanePageData } from '../leagueOfLegends/lolKoreanLane.js';
@@ -1426,6 +1427,8 @@ function unique(arr) {
 }
 
 function buildLinkTitle(category, keyword) {
+  const guide = gameGuides[buildSlug(category, keyword)];
+  if (guide) return guide.h1;
   if (category === 'fortnite' && fortniteGuides[keyword]?.h1) return fortniteGuides[keyword].h1;
   const cat = CATEGORY_DEFS[category];
   const style = STYLE_DEFS[keyword];
@@ -1650,6 +1653,7 @@ function buildNames({ category, keyword }) {
 
 // Worked examples use the names in each collection rather than generic game tips.
 const COLLECTION_GUIDES = {
+  ...gameGuides,
   'minecraft/medieval': {
     title: 'Medieval Minecraft Names for Knights, Builders and Kingdoms',
     description: 'Choose a medieval Minecraft name for your character, castle or guild. Compare knight titles, place names and matching surnames for a roleplay server.',
@@ -1849,13 +1853,12 @@ function buildFaqs({ category, keyword }) {
 }
 
 function buildRelated({ category, keyword }) {
-  const style = STYLE_DEFS[keyword];
   const sameCategory = (ALLOWED[category] || [])
     .filter((k) => k !== keyword)
     .slice(0, 4)
     .map((k) => ({
       slug: buildSlug(category, k),
-      title: `${STYLE_DEFS[k].label} ${CATEGORY_DEFS[category].label} ${STYLE_DEFS[k].titleNoun}`,
+      title: buildLinkTitle(category, k),
     }));
 
   const crossCategory = Object.keys(CATEGORY_DEFS)
@@ -1864,7 +1867,7 @@ function buildRelated({ category, keyword }) {
     .slice(0, 3)
     .map((c) => ({
       slug: buildSlug(c, keyword),
-      title: `${style.label} ${CATEGORY_DEFS[c].label === 'Gaming' ? 'Gaming' : CATEGORY_DEFS[c].label} ${style.titleNoun}`,
+      title: buildLinkTitle(c, keyword),
     }));
 
   return [...sameCategory, ...crossCategory];
@@ -1879,7 +1882,7 @@ export function getProgrammaticBreadcrumbSchemaItems(normalizedSlug) {
   if (!isProgrammaticSlug(normalized)) return null;
   const [category, keyword] = normalized.split('/').filter(Boolean);
   const pageSlug = buildSlug(category, keyword);
-  const breadcrumbName = `${CATEGORY_DEFS[category].label} ${STYLE_DEFS[keyword].label}`;
+  const breadcrumbName = gameGuides[pageSlug]?.h1 ?? `${CATEGORY_DEFS[category].label} ${STYLE_DEFS[keyword].label}`;
   return [{ name: breadcrumbName, path: `/${pageSlug}` }];
 }
 
@@ -1904,6 +1907,7 @@ export function getProgrammaticPageBySlug(slug) {
   const jsonLd = [faqPageSchema(faqs)];
 
   const basePage = {
+    canStyleNames: Boolean(gameGuides[pageSlug]),
     ...(guide?.next && {
       quickLinks: guide.next.map(other => ({ slug: buildSlug(category, other), title: buildLinkTitle(category, other) })),
       namesSectionTitle: guide.heading,

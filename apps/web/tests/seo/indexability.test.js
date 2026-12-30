@@ -38,6 +38,7 @@ test('generated recommendations and editorial links point to registered pages', 
     const page = getProgrammaticPageBySlug(slug);
     const links = [
       ...page.related,
+      ...(page.quickLinks || []),
       ...page.linkBlocks.flatMap(block => block.links),
       ...getEditorialBlocks({ category, keyword, slug }).flatMap(block => block.links || []),
     ];

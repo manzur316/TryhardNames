@@ -13,7 +13,7 @@ export const CuratedStyleRails = ({
   copiedId,
   isDarkMode
 }) => {
-  const sample = inputText?.trim() || 'Stylish Text';
+  const sample = inputText || 'Tryhard';
   const muted = isDarkMode ? 'text-dark-500' : 'text-slate-500';
 
   const rails = useMemo(() => {
@@ -48,9 +48,6 @@ export const CuratedStyleRails = ({
         >
           Curated picks
         </h2>
-        <p className={`text-sm ${muted} max-w-2xl`}>
-          Choose a style to copy your text. Swipe for more on mobile.
-        </p>
       </div>
 
       {rails.map((rail) => (

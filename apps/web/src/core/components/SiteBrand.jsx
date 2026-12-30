@@ -35,6 +35,7 @@ export function SiteBrand() {
 export const nameGroups = [
   ['Roblox Names', [
     ['/roblox-names', 'All Roblox Names'],
+    ['/roblox/rp', 'Roblox RP Names'],
     ['/roblox-names/cool', 'Cool Roblox Names'],
     ['/roblox-names/funny', 'Funny Roblox Names'],
     ['/roblox-names/aesthetic', 'Aesthetic Roblox Names'],
@@ -48,6 +49,7 @@ export const nameGroups = [
     ['/gamer-names/edgy', 'Edgy Gamer Names'],
   ]],
   ['Game hubs', [
+    ['/minecraft/pvp', 'Minecraft PvP Names'],
     ['/league-of-legends', 'League of Legends'],
     ['/free-fire-tryhard-names', 'Free Fire Names'],
     ['/valorant/sweaty', 'Sweaty Valorant Names'],

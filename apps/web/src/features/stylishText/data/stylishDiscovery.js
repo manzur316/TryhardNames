@@ -5,15 +5,15 @@
 export const STYLISH_DISCOVERY_RAILS = [
   {
     id: 'start-here',
-    title: 'Start here',
-    subtitle: 'Readable Unicode that works in-game and in bios.',
+    title: 'Tryhard fonts',
+    subtitle: 'Bold tags, spaced letters and classic clan styles.',
     styleIds: [
-      'mathSansSerifBold',
-      'doubleStruck',
-      'smallCaps',
       'comp_hardSans',
-      'monospace',
-      'quotedText'
+      'comp_doubleStruckPro',
+      'comp_starkMono',
+      'comp_dotRun',
+      'comp_wideTag',
+      'comp_xClassic'
     ]
   },
   {

@@ -31,7 +31,7 @@ import {
 import { bumpKrEcologyDraw, readKrEcologySession } from '@/seo/leagueOfLegends/krSessionSalt.js';
 import { cn } from '@/lib/utils.js';
 import AdSlot from '@/components/ads/AdSlot.jsx';
-import { SlidersHorizontal, Sparkles, ArrowUp } from 'lucide-react';
+import { SlidersHorizontal, Sparkles, ArrowUp, Type } from 'lucide-react';
 import { clusterTone } from './clusterTone.js';
 import './name-clusters.css';
 
@@ -233,8 +233,9 @@ const CollectionPage = ({ pageData }) => {
   const contextLabel = useMemo(() => (contextKey ? getContextLabel({ contextKey }) : null), [contextKey]);
 
   const editorialBlocks = useMemo(() => {
+    if (pageData.canStyleNames) return [];
     return getEditorialBlocks({ category, keyword, slug: pageData.slug });
-  }, [category, keyword, pageData.slug]);
+  }, [category, keyword, pageData.slug, pageData.canStyleNames]);
 
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
 
@@ -834,17 +835,26 @@ const CollectionPage = ({ pageData }) => {
                               className="shadow-[0_10px_24px_-18px_rgba(245,158,11,0.45)]"
                             />
                           </div>
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              similarTrigger.current = event.currentTarget;
-                              trackEvent('NAME_EVOLUTION_USED', { pageSlug: pageData.slug, category, keyword, name: s });
-                              evolveName(s);
-                            }}
-                            className={`${smallGhostButtonClass} self-start`}
-                          >
-                            {laneUi.evolveLabel || 'Similar reads'}
-                          </button>
+                          <div className="flex flex-wrap items-center justify-between gap-x-2">
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                similarTrigger.current = event.currentTarget;
+                                trackEvent('NAME_EVOLUTION_USED', { pageSlug: pageData.slug, category, keyword, name: s });
+                                evolveName(s);
+                              }}
+                              className={smallGhostButtonClass}
+                            >
+                              {laneUi.evolveLabel || 'Similar reads'}
+                            </button>
+                            {pageData.canStyleNames && (
+                              <Link to="/stylish-text-generator" state={{ styleName: s }}
+                                aria-label={`Style ${s}`} className="tn-style-link inline-flex items-center gap-1.5 min-h-11"
+                                onClick={() => trackEvent('INTERNAL_LINK_CLICK', { pageSlug: pageData.slug, targetSlug: 'stylish-text-generator' })}>
+                                <Type size={16} aria-hidden /> Style name
+                              </Link>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>

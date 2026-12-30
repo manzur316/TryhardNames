@@ -1,29 +1,29 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { RobloxNamesLayout } from '../components/RobloxNamesLayout.jsx';
 
 export const RobloxNamesAestheticPage = () => {
   const faqs = [
-    { q: 'What makes a name aesthetically pleasing?', a: 'Aesthetic names rely on visual harmony and phonetic flow. They avoid harsh consonants and numbers, favoring soft sounds, lowercase letters, and themes related to nature, space, or gentle emotions.' },
-    { q: 'Do aesthetic names work well in competitive gaming?', a: 'While they are most popular in social and roleplay games, using an aesthetic name in a competitive shooter can create a fun contrast. It shows you are relaxed and confident in your abilities.' },
-    { q: 'How can I make my aesthetic name more unique?', a: 'Combine aesthetic principles with personal touches. Instead of just "stxrry", try combining it with a favorite color or a subtle emotion. Replacing vowels with "x" or "v" is a common technique to ensure the name is available.' }
+    { q: 'What is a soft Roblox name for a pastel avatar?', a: 'Try PixelPetal for a pink outfit or MintPark for a green one. To keep the same name through outfit changes, use a place like LilacStudio.' },
+    { q: 'How can I make matching aesthetic usernames?', a: 'Choose one shared setting and give each friend a different detail. MintPark, CoralPark and LilacPark make a set without repeating the first word.' },
+    { q: 'Does the generator check Roblox availability?', a: 'No. Check your choice on Roblox. If HoneyBrick is taken, try HoneyTower or PearlBrick before adding digits.' },
   ];
 
   return (
     <RobloxNamesLayout
-      title="Aesthetic Roblox Names"
-      description="Soft, pleasing, and stylish names for a chill vibe."
-      seoTitle="Aesthetic Roblox Names – Soft, Stylish & Cute Ideas | TryhardNames"
-      seoDescription="Aesthetic Roblox name styles: lowercase vibes, soft themes, and clean spelling swaps that still fit Roblox username rules."
+      title="Aesthetic Roblox Name Generator"
+      description="Soft usernames for pastel outfits, cozy builds and roleplay characters."
+      seoTitle="Aesthetic Roblox Name Generator - Soft &amp; Cute Ideas | TryhardNames"
+      seoDescription="Generate aesthetic Roblox names for your avatar. Explore soft color pairs, matching usernames for friends and ideas like PixelPetal, MintPark and HoneyBrick."
       faqs={faqs}
       category="aesthetic"
       featuredTitle="Featured Aesthetic Roblox Names"
       exampleTitle="Aesthetic Roblox Name Examples"
     >
-      <h2>Aesthetic Roblox Names - Beautiful & Artistic Usernames</h2>
-      <p>Express your artistic side with a username that prioritizes visual harmony and poetic elegance. Aesthetic Roblox names are incredibly popular in fashion showcases, building games, and roleplay communities. They signal to other players that you appreciate design, mood, and a relaxed gaming atmosphere.</p>
-      <h2>What are aesthetic Roblox names?</h2>
-      <p>Aesthetic names are carefully crafted to look and sound beautiful. They focus heavily on flow, symmetry, and soft phonetic sounds. Unlike other categories that try to be loud or aggressive, aesthetic names are intentionally understated, often utilizing all-lowercase formatting to maintain a minimalist appearance.</p>
-      <p>These usernames frequently draw vocabulary from celestial bodies, weather phenomena, soft colors, and gentle emotions. A common trend in the aesthetic community is the strategic replacement of vowels with the letter 'x' or 'v', which not only looks visually distinct but helps players secure names that would otherwise be taken.</p>
+      <h2>From an outfit to a username</h2>
+      <p>A lilac sweater and a tiny paintbrush suggest LilacStudio. Keep Studio for a builder and change the color to match a new outfit. For a character who lives in the city, change the setting instead: LilacPlaza or LilacTower.</p>
+      <h2>One theme, two spellings</h2>
+      <p>PixelPetal makes both words easy to spot. For a softer look, compare it with <Link to="/roblox/aesthetic">lowercase aesthetic usernames</Link>. For a character who needs a surname, explore <Link to="/roblox/rp">Roblox RP names</Link>.</p>
     </RobloxNamesLayout>
   );
 };

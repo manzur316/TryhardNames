@@ -8,10 +8,38 @@ import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
 import { adsenseClient, adsenseVerification } from '../../scripts/adsense.js';
 import { allowsCollectionAds } from '../../src/config/adsPhase1.js';
+import { gameGuides } from '../../src/seo/programmatic/gameGuides.js';
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
 const read = file => readFileSync(new URL('../../dist/' + file, import.meta.url), 'utf8');
+
+test('game guides and text tool have distinct search snippets and crawlable links', () => {
+  const titles = new Set();
+  const descriptions = new Set();
+  const tool = read('stylish-text-generator.html');
+  assert.match(tool, /Tryhard fonts/);
+  for (const slug of ['minecraft/pvp', 'roblox/rp', 'valorant/sweaty', 'cod/funny']) {
+    assert.ok(tool.includes('href="/' + slug + '"'), slug);
+  }
+  for (const slug of [...Object.keys(gameGuides), 'roblox-names/aesthetic', 'stylish-text-generator']) {
+    const html = read(slug + '.html');
+    const elements = nodes(parse(html));
+    const title = elements.find(n => n.tagName === 'title').childNodes[0].value;
+    const description = attr(elements.find(n => attr(n, 'name') === 'description'), 'content');
+    assert.ok(title && !titles.has(title), slug);
+    assert.ok(description && !descriptions.has(description), slug);
+    titles.add(title);
+    descriptions.add(description);
+    const guide = gameGuides[slug];
+    if (!guide) continue;
+    const heading = elements.find(n => n.tagName === 'h1');
+    assert.equal(nodes(heading).map(n => n.value).join(''), guide.h1);
+    assert.equal(description, guide.description);
+    assert.ok(html.includes('href="/stylish-text-generator"'), slug);
+    assert.ok(html.includes(guide.faqs[0].question), slug);
+  }
+});
 
 test('Free Fire has one discoverable canonical page and a permanent legacy alias', () => {
   const route = '/free-fire-tryhard-names';

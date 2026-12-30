@@ -6,9 +6,9 @@ import { validateTransform } from '../utils/textStyleConverter.js';
 /** Client-side catalog (single source of truth with `textStyles` transforms). Avoids API ids that never matched real transforms. */
 export const STYLISH_TEXT_FALLBACK_STYLE_LIST = getAllStyles().slice(0, 12).map(({ id, name, category }) => ({ id, name, category }));
 
-export const useStylishText = () => {
+export const useStylishText = (initialText = '') => {
   const { names } = useData();
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(initialText);
   const [selectedStyle, setSelectedStyle] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [savedTexts, setSavedTexts] = useState([]);

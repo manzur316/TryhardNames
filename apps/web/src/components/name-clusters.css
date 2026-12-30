@@ -102,6 +102,8 @@
   letter-spacing: .01em; margin: -4px 0 -10px -10px;
 }
 .tn-cluster .tn-cluster-actions .th-name-card-tertiary:hover { color: var(--tn-accent); }
+.tn-cluster .tn-style-link { color: var(--tn-accent); font-size: .9rem; font-weight: 600; }
+.tn-cluster .tn-style-link:hover { text-decoration: underline; }
 .tn-cluster .tn-cluster-pick:first-child::before {
   position: absolute; content: ''; inset: 6% 3% 30% -50%; border-radius: 50%;
   transform: rotate(-8deg); border-right: 4px solid var(--tn-signal);
