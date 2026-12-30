@@ -97,6 +97,7 @@ export const fortniteGuides = {
     ],
   },
   duo: {
+    tools: [{ slug: 'duo-name-generator', title: 'Duo Name Generator' }],
     title: 'Fortnite Duo Names: Matching Pairs for Two Players',
     h1: 'Matching Fortnite Duo Names',
     description: 'Find matching Fortnite duo names for two players. Pair StormScout with StormGuard or LootLeft with LootRight and copy each username separately.',
@@ -117,6 +118,7 @@ export const fortniteGuides = {
     ],
   },
   clan: {
+    tools: [{ slug: 'clan-name-generator', title: 'Clan Name Generator' }],
     title: 'Fortnite Clan Names & Short Team Tags',
     h1: 'Fortnite Clan Names',
     description: 'Choose a Fortnite clan name and a matching short tag for your squad. Compare team names like StormRelay and RiftPatrol with their roster initials.',

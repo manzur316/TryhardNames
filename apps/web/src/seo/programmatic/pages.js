@@ -1917,6 +1917,7 @@ export function getProgrammaticPageBySlug(slug) {
         title: buildLinkTitle(category, other),
         ...(gameGuides[pageSlug] && { shortLabel: STYLE_DEFS[other].label }),
       })),
+      toolLinks: guide.tools ?? [],
       namesSectionTitle: guide.heading,
       namesSectionLead: guide.lead,
     }),

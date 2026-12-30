@@ -8,8 +8,10 @@ import { languages, localeForPath, localizedRoutes } from '../../src/seo/locales
 import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
 import { adsenseClient, adsenseVerification } from '../../scripts/adsense.js';
+import { indexNowKey, indexNowUrls } from '../../scripts/indexnow.js';
 import { allowsCollectionAds } from '../../src/config/adsPhase1.js';
 import { gameGuides } from '../../src/seo/programmatic/gameGuides.js';
+import { clanTag, rosterOptions, drawRoster, teamGames, teamStyles } from '../../src/utils/teamNames.js';
 
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
@@ -94,6 +96,56 @@ test('home, compact tags and symbols lead to indexable pages without parameters'
   }
   assert.match(read('roblox-names/tryhard.html'), /href="\/roblox\/rivals"/);
   assert.match(read('nickname-symbols.html'), /FAQPage/);
+});
+
+test('IndexNow is opt-in and limited to canonical public sitemap URLs', () => {
+  assert.equal(indexNowKey(''), null);
+  assert.throws(() => indexNowKey('../bad-path'));
+  assert.equal(indexNowKey('sample-key'), 'sample-key');
+  for (const bad of ['/account', '/id/test', '/?test', '//example.com', '/api', '/404', '/cool-names']) {
+    assert.throws(() => indexNowUrls(['/es', bad]));
+  }
+  assert.deepEqual(indexNowUrls(['/fr', '/fr', '/duo-name-generator']), [absoluteUrl('/fr'), absoluteUrl('/duo-name-generator')]);
+});
+
+test('team tools replace legacy redirects with linked, indexable tools', () => {
+  const { redirects, rewrites } = getSeoRouting();
+  for (const mode of ['duo', 'clan']) {
+    const path = '/' + mode + '-name-generator';
+    assert.ok(!redirects.some(rule => rule.source === path));
+    assert.equal(rewrites.find(rule => rule.source === path)?.destination, path + '.html');
+    assert.ok(read('sitemap.xml').includes('<loc>' + absoluteUrl(path) + '</loc>'));
+    for (const file of ['index.html', 'fortnite/' + mode + '.html', 'general/best.html']) {
+      assert.ok(read(file).split('<main')[1].split('</main>')[0].includes('href="' + path + '"'), file + path);
+    }
+    const html = read(path.slice(1) + '.html');
+    assert.match(html, /FAQPage/);
+    assert.equal(nodes(parse(html)).filter(n => n.tagName === 'bdi').length, 12);
+  }
+});
+
+test('all game and style combinations produce six distinct matches within limits', () => {
+  for (const game of ['any', ...teamGames]) for (const style of Object.keys(teamStyles)) {
+    for (const short of [true, false]) for (const prefix of [true, false]) {
+      const pool = rosterOptions({ mode: 'duo', game, style, short, prefix });
+      const batch = drawRoster(pool, [...pool[0]], () => 0);
+      assert.equal(new Set(batch.map(String)).size, 6);
+      assert.ok(!batch.includes(pool[0]));
+      for (const [a, b] of pool) {
+        assert.notEqual(a, b);
+        assert.ok(Math.max(a.length, b.length) <= (short ? 8 : 12));
+        assert.equal(prefix ? a.slice(0, 2) : a.slice(-2), prefix ? b.slice(0, 2) : b.slice(-2));
+      }
+    }
+    for (const word of ['', 'Q', 'Guard']) {
+      const pool = rosterOptions({ mode: 'clan', game, style, word });
+      assert.equal(new Set(drawRoster(pool, pool[0])).size, 6);
+      for (const name of pool) {
+        assert.ok(name.startsWith(word));
+        for (const size of [2, 3, 4]) assert.equal(clanTag(name, size).length, size);
+      }
+    }
+  }
 });
 
 test('Free Fire has one discoverable canonical page and a permanent legacy alias', () => {
@@ -210,7 +262,7 @@ test('private and live profile routes never receive a public content snapshot', 
 test('legacy game links use the same permanent destinations as client navigation', async () => {
   const { getClosestValidRoute } = await import('../../src/core/utils/routeValidator.js');
   const routes = getSeoRouting();
-  for (const [source, destination] of [['/valorant-names','/valorant/tryhard'], ['/clan-name-generator','/gamer-names']]) {
+  for (const [source, destination] of [['/valorant-names','/valorant/tryhard'], ['/cool-names','/gamer-names/cool']]) {
     assert.equal(getClosestValidRoute(source), destination);
     assert.deepEqual(routes.redirects.find(rule => rule.source === source), { source, destination, permanent: true });
     assert.ok(getPrerenderPaths().includes(destination));

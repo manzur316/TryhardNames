@@ -1,5 +1,4 @@
 export const LEGACY_ROUTE_MAP = {
-  '/clan-name-generator': '/gamer-names',
   '/cool-names': '/gamer-names/cool',
   '/funny-names': '/gamer-names/funny',
   '/valorant-names': '/valorant/tryhard',

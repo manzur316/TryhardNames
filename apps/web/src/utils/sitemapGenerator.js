@@ -4,7 +4,7 @@ import { getAllTopicHubPaths } from '../seo/programmatic/hubs.js';
 import { SITE_ORIGIN } from '../seo/constants.js';
 import { localizedRoutes } from '../seo/locales.js';
 
-const toolPages = ['/stylish-text-generator', '/nickname-symbols', '/gaming-passport'];
+const toolPages = ['/stylish-text-generator', '/nickname-symbols', '/gaming-passport', '/duo-name-generator', '/clan-name-generator'];
 const hubPages = ['/roblox-names', '/gamer-names', '/league-of-legends'];
 
 /** Indexable static routes not covered by hub/tool/dynamic lists */

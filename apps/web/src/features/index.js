@@ -14,7 +14,7 @@ export { default as FreeFireNamesPage } from '../pages/FreeFireNamesPage.jsx';
 export { default as CODNamesPage } from '../pages/CODNamesPage.jsx';
 export { default as LeagueOfLegendsNamesPage } from '../pages/LeagueOfLegendsNamesPage.jsx';
 export { default as LeagueOfLegendsNamesGeneratorPage } from '../pages/LeagueOfLegendsNamesGeneratorPage.jsx';
-export { default as ClanNameGeneratorPage } from '../pages/ClanNameGeneratorPage.jsx';
+export { ClanNameGeneratorPage, DuoNameGeneratorPage } from '../pages/TeamNameGeneratorPage.jsx';
 export { default as GamerBioGeneratorPage } from '../pages/GamerBioGeneratorPage.jsx';
 export { default as FavoritesPage } from '../pages/FavoritesPage.jsx';
 export { default as LeaderboardsPage } from '../pages/LeaderboardsPage.jsx';

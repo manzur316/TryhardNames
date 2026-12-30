@@ -162,7 +162,7 @@ try {
   assert.equal(await refine('Another mix').count(), 0);
   await refine('New draw').click();
   assert.ok(await cards.count() > 0);
-  for (const slug of ['roblox/rp', 'valorant/sweaty', 'cod/funny', 'minecraft/pvp']) {
+  for (const slug of ['roblox/rp', 'valorant/sweaty', 'cod/funny', 'general/best', 'minecraft/pvp']) {
     await visit(slug);
     assert.equal(await page.locator('#names .tn-style-link').count(), await cards.count());
     for (const [width, height] of [[390,844],[768,1024],[1440,900]]) {
@@ -184,6 +184,10 @@ try {
     if (out) await page.screenshot({ path: join(out, 'text-' + width + '.png') });
   }
   const search = page.getByRole('textbox', { name: 'Filter styles' });
+  for (const term of ['try hard name style', 'try hard stylish name']) {
+    await search.fill(term);
+    assert.match(await page.locator('#tool-library').innerText(), /20 styles/);
+  }
   await search.fill('try hard fonts');
   assert.match(await page.locator('#tool-library').innerText(), /20 styles/);
   await search.fill('cursive');
@@ -214,6 +218,7 @@ try {
   await page.goto(origin + '/');
   await page.locator('#root:not([data-prerendered]) .tn-output-name').waitFor();
   await responsive('home');
+  await responsive('home-tools', '.ex-tools');
   await page.locator('.tn-filter-toggle').click();
   await page.getByRole('switch', { name: 'Symbols' }).click();
   for (const [length, size] of [['three', 3], ['four', 4]]) {
@@ -308,6 +313,65 @@ try {
   }
   await page.locator('.tn-local-footer a[href="/about"]').click();
   await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.querySelector('link[hreflang]'));
+  for (const mode of ['duo', 'clan']) {
+    await page.goto(origin + '/' + mode + '-name-generator');
+    const stage = page.locator('#root:not([data-prerendered]) .team-stage');
+    await stage.waitFor();
+    await responsive(mode, '.tn-team');
+    const labels = () => stage.locator('bdi').allTextContents();
+    const before = await labels();
+    await page.locator('.team-generate').press('Enter');
+    assert.notDeepEqual(await labels(), before);
+    await page.getByRole('combobox', { name: 'Game', exact: true }).selectOption('fortnite');
+    await page.getByRole('combobox', { name: 'Style', exact: true }).selectOption('cute');
+    if (mode === 'duo') {
+      await page.getByRole('combobox', { name: 'Match', exact: true }).selectOption('start');
+      await page.getByRole('combobox', { name: 'Length', exact: true }).selectOption('short');
+      const [a, b] = await labels();
+      assert.equal(a.slice(0, 3), b.slice(0, 3));
+      assert.ok(a !== b && Math.max(a.length, b.length) <= 8);
+    } else {
+      const word = page.getByLabel('First word (optional)');
+      await word.fill('bad!');
+      assert.ok(await page.locator('.team-generate').isDisabled());
+      await word.fill('WWWWWWWWWW');
+      await page.getByLabel('Tag length').selectOption('4');
+      await responsive('clan-long', '.tn-team');
+      assert.ok((await labels())[0].startsWith('WWWWWWWWWW '));
+      assert.equal((await labels())[1].length, 4);
+      await word.fill('Ember');
+    }
+    const [a, b] = await labels();
+    await stage.locator('.team-icon').first().click();
+    assert.equal(await page.evaluate(() => window.copiedName), a);
+    await page.locator('.team-copy').click();
+    assert.equal(await page.evaluate(() => window.copiedName), mode === 'duo' ? a + '\n' + b : '[' + b + '] ' + a);
+    const save = stage.locator('.tn-save').first();
+    await save.click();
+    assert.equal(await save.getAttribute('aria-pressed'), 'true');
+    await save.click();
+    assert.equal(await save.getAttribute('aria-pressed'), 'false');
+    await page.getByRole('button', { name: 'Toggle dark mode' }).click();
+    await responsive(mode + '-alternate', '.tn-team');
+    await page.getByRole('button', { name: 'Toggle dark mode' }).click();
+  }
+  for (const [path, group, expected] of [
+    ['roblox-names/aesthetic', 'Matching Roblox usernames', 'MintPlaza'],
+    ['nickname-symbols', 'Quick copy symbols and pairs', '★'],
+    ['stylish-text-generator', 'Copy a tryhard name', null],
+  ]) {
+    await page.goto(origin + '/' + path);
+    const section = page.locator('#root:not([data-prerendered])').getByRole('group', { name: group });
+    await section.waitFor();
+    await responsive(path.replace('/', '-'), '[aria-label="' + group + '"]');
+    const first = section.getByRole('button').first();
+    assert.ok(await section.getByRole('button').evaluateAll(buttons =>
+      buttons.every(button => button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight)
+    ), path + ' clipped action');
+    const value = expected || (await first.textContent()).trim();
+    await first.click();
+    assert.equal(await page.evaluate(() => window.copiedName), value);
+  }
   assert.deepEqual(errors, []);
   console.log('Collection generation, filters, route isolation, Korean draw and responsive widths passed.');
 } finally {

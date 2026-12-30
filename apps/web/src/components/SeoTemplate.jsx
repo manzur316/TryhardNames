@@ -465,7 +465,7 @@ const CollectionPage = ({ pageData }) => {
                 {pageData.canStyleNames ? namesGridLead : pageData.description}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                {pageData.quickLinks ? pageData.quickLinks.map(({ slug, title, shortLabel }) => (
+                {pageData.quickLinks ? pageData.quickLinks.concat(pageData.toolLinks ?? []).map(({ slug, title, shortLabel }) => (
                   <Link key={slug} to={'/' + slug} title={title}
                     className={cn('px-3 py-2 font-semibold', shortLabel && 'tn-quick-link')}
                     onClick={() => trackEvent('INTERNAL_LINK_CLICK', {

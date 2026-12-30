@@ -28,6 +28,8 @@ import {
   PrivacyPolicyPage,
   TermsOfServicePage,
   GamerBioGeneratorPage,
+  ClanNameGeneratorPage,
+  DuoNameGeneratorPage,
   FavoritesPage,
   LeaderboardsPage,
 } from '@/features/index.js';
@@ -120,6 +122,8 @@ function App({ router: AppRouter = Router, location }) {
                             <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
                             <Route path="/terms-of-service" element={<TermsOfServicePage />} />
                             <Route path="/gamer-bio-generator" element={<GamerBioGeneratorPage />} />
+                            <Route path="/duo-name-generator" element={<DuoNameGeneratorPage />} />
+                            <Route path="/clan-name-generator" element={<ClanNameGeneratorPage />} />
                             <Route path="/favorites" element={<FavoritesPage />} />
                             {communityEnabled && <Route path="/players" element={<LeaderboardsPage directory />} />}
                             <Route path="/leaderboards" element={communityEnabled ? <LeaderboardsPage /> : <NameHighlightsPage />} />

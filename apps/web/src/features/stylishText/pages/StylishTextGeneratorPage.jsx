@@ -20,8 +20,15 @@ import { textStyles, exportAsText } from '../utils/textStyleConverter.js';
 
 const CATEGORIES = ['All', 'Competitive', 'Unicode', 'Decorative', 'Bio', 'Symbols', 'Identity'];
 const PRESETS = ['Tryhard', 'PearlCut', 'TapDebt', 'BakerLily', 'LootTax'];
+const NAME_EXAMPLES = [
+  { tag: 'TapDebt', style: 'comp_hardSans' },
+  { tag: 'PearlCut', style: 'mathFraktur' },
+  { tag: 'LootTax', style: 'comp_dotRun' },
+];
 const SEARCH_ALIASES = new Map([
-  ['tryhard', 'competitive'], ['try hard', 'competitive'], ['gothic', 'fraktur'],
+  ['tryhard', 'competitive'], ['tryhard name style', 'competitive'],
+  ['tryhard name styles', 'competitive'], ['tryhard stylish name', 'competitive'],
+  ['gothic', 'fraktur'],
 ]);
 const MAX_INPUT_LENGTH = 500;
 
@@ -79,7 +86,8 @@ const StylishTextGeneratorPage = () => {
     if (!styles?.length) return [];
 
     const textToTransform = inputText || 'Tryhard';
-    const query = searchQuery.trim().toLowerCase().replace(/\s+fonts?$/, '');
+    const query = searchQuery.trim().toLowerCase().replace(/\s+/g, ' ')
+      .replace(/^try hard\b/, 'tryhard').replace(/ fonts?$/, '');
     const q = SEARCH_ALIASES.get(query) ?? query;
     const cache = transformCacheRef.current;
     const cacheKeyPrefix = `${textToTransform}\u0001`;
@@ -174,8 +182,8 @@ const StylishTextGeneratorPage = () => {
   return (
     <>
       <SeoHead
-        title="Stylish Text Generator - Copy &amp; Paste Tryhard Fonts | TryhardNames"
-        description="Turn your name into tryhard fonts, bold letters, cursive or gothic text. Preview a gaming tag or bio, then copy and paste your favorite Unicode style."
+        title="Stylish Text Generator - Tryhard Fonts &amp; Name Styles"
+        description="Make a stylish gaming name with tryhard fonts. Compare bold, gothic and dotted versions of your tag, then copy and paste the Unicode text into your profile."
         path="/stylish-text-generator"
         jsonLd={[faqJsonLd]}
       />
@@ -183,7 +191,7 @@ const StylishTextGeneratorPage = () => {
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
           <h1>Stylish text generator</h1>
-          <p>Tryhard fonts, cursive and bold Unicode text for gaming names and bios.</p>
+          <p>Compare tryhard name styles, from bold tags to cursive bios.</p>
         </section>
 
         <AdPlaceholderZone position="top" />
@@ -202,10 +210,30 @@ const StylishTextGeneratorPage = () => {
                   isDarkMode={isDarkMode}
                 />
               </ToolPreview>
+              <div className="tn-presets">
+                <div role="group" aria-label="Copy a tryhard name">
+                  <p className="font-semibold uppercase">Copy a tryhard name</p>
+                  <div className="flex flex-wrap gap-2">
+                    {NAME_EXAMPLES.map(({ tag, style }) => {
+                      const { name, transform } = textStyles[style];
+                      const text = transform(tag);
+                      const id = 'example-' + style;
+                      const Icon = copiedId === id ? Check : Copy;
+                      return (
+                        <button key={id} type="button" className="inline-flex items-center gap-2 rounded-lg px-3"
+                          aria-label={`Copy ${tag} in ${name}`} title={`Copy ${tag} in ${name}`}
+                          onClick={() => handleCopy(text, id)}>
+                          {text}<Icon size={16} aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
               <div className="tn-presets space-y-4">
                 <div>
                   <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-dark-500 mb-2">
-                    Quick fill
+                    Try a plain name
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {PRESETS.map((preset) => (
@@ -366,15 +394,11 @@ const StylishTextGeneratorPage = () => {
             </div>
 
             <section className="mt-16 max-w-4xl mx-auto">
-              <h2 className="text-2xl font-bold mb-4">Tryhard name styles: one tag, three looks</h2>
+              <h2 className="text-2xl font-bold mb-4">Which tryhard name style fits a short tag?</h2>
               <p className="mb-4 leading-relaxed">
-                PearlCut becomes <strong>𝗣𝗲𝗮𝗿𝗹𝗖𝘂𝘁</strong> in bold, <strong>𝔓𝔢𝔞𝔯𝔩ℭ𝔲𝔱</strong> in gothic
-                letters or <strong>ＰｅａｒｌＣｕｔ</strong> in fullwidth text. The last version takes up more
-                room in a narrow lobby. For a team list, keep the short version. For a profile heading,
-                the wider letters give the name more space.
-              </p>
-              <p className="mb-4 leading-relaxed">
-                Keep a plain spelling nearby for friends who need to search for the name or use a screen reader.
+                Dot Run turns ZIP into Z·I·P with just two extra marks. On a longer tag like TapDebt,
+                it adds six. Hard Sans keeps the letters together for narrow team lists. Keep the plain
+                spelling for friends who search for your tag or use a screen reader.
               </p>
               <nav aria-label="Gaming name ideas" className="flex flex-wrap gap-x-5 gap-y-3 font-semibold underline">
                 <Link to="/minecraft/pvp">Minecraft PvP names</Link>

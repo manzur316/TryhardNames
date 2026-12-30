@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Flame, Gamepad2 } from 'lucide-react';
+import { ArrowRight, Flame, Gamepad2, Users, Shield } from 'lucide-react';
 import { communityEnabled } from '../../config/communityRelease.js';
 import './explore.css';
 
@@ -9,11 +9,14 @@ const highlights = [
   ['Identity Kit','Build your gaming identity.','Create Identity','/gaming-passport#gp-alias','identity'],
 ];
 const tools = [
+  ['Duo Names','/duo-name-generator','duo'],['Clan Names','/clan-name-generator','clan'],
   ['Roblox Names','/roblox-names','square'],['Gamer Names','/gamer-names','gamepad'],
   ['Stylish Text','/stylish-text-generator','type'],['Nickname Symbols','/nickname-symbols','spark'],
 ];
 
 function ToolIcon({ name }) {
+  if(name === 'duo') return <Users aria-hidden="true"/>;
+  if(name === 'clan') return <Shield aria-hidden="true"/>;
   if(name === 'gamepad') return <Gamepad2 aria-hidden="true"/>;
   if(name === 'type') return <span aria-hidden="true">Aa</span>;
   return <svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="4">

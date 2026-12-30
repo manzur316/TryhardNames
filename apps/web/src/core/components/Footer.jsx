@@ -23,6 +23,8 @@ export const Footer = () => (
       <nav aria-label="Tools">
         <h2>Tools</h2>
         <Link to="/">Generator</Link>
+        <Link to="/duo-name-generator">Duo Name Generator</Link>
+        <Link to="/clan-name-generator">Clan Name Generator</Link>
         <Link to="/nickname-symbols">Symbols</Link>
         <Link to="/stylish-text-generator">Stylish Text</Link>
         <Link to="/gamer-bio-generator">Gamer Bio Generator</Link>

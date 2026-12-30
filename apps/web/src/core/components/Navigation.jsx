@@ -74,6 +74,8 @@ export const Navigation = () => {
               {communityEnabled && <NavLink to="/players"><Users aria-hidden="true" />Discover Players</NavLink>}
               {communityEnabled && <NavLink to="/leaderboards"><Trophy aria-hidden="true" />Leaderboards</NavLink>}
               <div className="tn-heading">More tools</div>
+              <NavLink to="/duo-name-generator">Duo Name Generator</NavLink>
+              <NavLink to="/clan-name-generator">Clan Name Generator</NavLink>
               <NavLink to="/gamer-bio-generator">Gamer Bio Generator</NavLink>
               {nameGroups.map(([label, links]) => (
                 <details key={label}>

@@ -1,3 +1,6 @@
+const duoGenerator = { slug: 'duo-name-generator', title: 'Duo Name Generator' };
+const clanGenerator = { slug: 'clan-name-generator', title: 'Clan Name Generator' };
+
 // Each collection keeps its existing URL and name pool. Sibling links use game-local keywords.
 export const gameGuides = {
   'roblox/rivals': {
@@ -19,6 +22,30 @@ export const gameGuides = {
       { question: 'What is a short tryhard name for Roblox Rivals?', answer: 'Try SnapDuel or RushLens for eight letters. For something shorter, take the first word of TapOrbit and pair it with a single syllable, like TapRun.' },
       { question: 'Does a Rivals name have to include Roblox or RIVALS?', answer: 'A tag like SlideTrace already suggests a play style. Leaving the game out makes the same nickname easier to reuse with friends in another experience.' },
       { question: 'Are these Roblox usernames available?', answer: 'These are ideas, not live availability checks. Check the exact spelling on Roblox. If RailDash is taken, keep Rail and try RailPeek or RailTrace.' },
+    ],
+  },
+  'general/best': {
+    title: '16 Best Gaming Names: Our Gamertag Picks',
+    h1: '16 Best Gaming Names and Why We Picked Them',
+    description: 'Our pick for voice chat is Alden. For a duo, try NightSail and TideSong. Compare 16 handpicked gamertags by sound, spelling and how they look in a lobby.',
+    heading: 'Our 16 gamertag picks',
+    lead: 'CopperFox is our all-round pick. It gives you a clear image for a profile, a one-syllable nickname for voice chat and a spelling that still reads well as copperfox.',
+    next: ['4-letter', 'pro', 'cool'],
+    tools: [duoGenerator, clanGenerator],
+    sections: [
+      { title: 'Alden, CopperFox or Velori?', content: [
+        'For voice chat, we prefer Alden. Say "Alden, cover me" and the whole name fits in two beats. Rushlight is just as short, but "Rush" can sound like an order.',
+        'For a profile icon, pick CopperFox. A copper-colored fox gives you both a subject and a palette. OrbitInk is our alternative for a simple black ring around a dot.',
+        'For a character you play across games, try Velori. It leaves the class open. Emberfall is our pick for a fire mage, but it loses some of its charm when you switch to a goalkeeper.',
+      ] },
+      { title: 'How we would name a duo and a clan', content: [
+        'NightSail and TideSong share a nautical theme. Call them Night and Tide on voice. Compare that with NightSail and NightSong, where both players might answer to Night.',
+        'For a clan, move the theme into the group name. Northstar becomes Northstar Crew, leaving Alden and Marlow free to keep their own tags.',
+      ] },
+    ],
+    faqs: [
+      { question: 'Are these the most popular gaming names?', answer: 'This is an editorial shortlist, not a popularity ranking. We looked for names that are easy to call out, read in lowercase or picture as an icon.' },
+      { question: 'What if CopperFox is taken?', answer: 'Keep Fox if friends already call you that. Try EmberFox or CoralFox. To keep the color instead, try CopperKite. Check the exact spelling on your platform before switching.' },
     ],
   },
   'general/3-letter': {
@@ -147,20 +174,23 @@ export const gameGuides = {
     faqs: [{ question: 'What is a BedWars name for someone who saves bad jumps?', answer: 'VoidCatch describes the fall and BlockClutch describes the save. For a shorter twist, keep the action and try WoolSave.' }],
   },
   'roblox/rp': {
-    title: 'Roblox RP Names for Characters & Families',
-    h1: 'Roblox RP Names for Characters & Families',
-    description: 'Choose a Roblox roleplay name for a family, school, town or fantasy story. Try PiperVale, NurseFern and RangerOren, with matching names for friends.',
-    heading: 'Roleplay names by character',
-    lead: 'Start with a job for a town story, a shared surname for a family or a title for a fantasy world.',
+    title: 'Roblox RP Names for Families, School & Towns',
+    h1: 'Roblox RP Names for Families, School and Towns',
+    description: 'Pair Piper Vale and Mia Vale as siblings, or play NurseFern at school. Copy 16 Roblox roleplay names and turn one surname into a whole family.',
+    heading: '16 Roblox roleplay names to copy',
+    lead: 'Playing siblings? Start with PiperVale and change MiaMeadows to MiaVale. Playing classmates? Keep the two surnames and make Piper and Mia neighbors instead.',
     next: ['cute', 'avatar', 'aesthetic'],
-    sections: [{
-      title: 'Build a small cast from one RP name',
-      content: [
-        'Family: start with PiperVale. Add siblings RowanVale and MiaVale. They can change jobs without changing the family name.',
-        'School: try TutorHazel, CoachRowan and NurseFern. Calling someone Coach or Nurse still makes sense before the characters meet.',
-        'Kingdom: pair PrinceEli with AstraKnight and GroveScout. Give each character a different reason to visit the castle.',
-      ],
-    }],
+    tools: [duoGenerator],
+    sections: [
+      { title: 'Build the Vale family from three names', content: [
+        'Split PiperVale into Piper Vale. Keep Vale as the family name and borrow Rowan from CoachRowan for an older sibling, Rowan Vale.',
+        'For a parent who runs the bakery, turn BakerLily into Lily Vale. Use "Lily Vale" at home and "Baker Lily" at the counter. Piper and Rowan can still call her Mom.',
+      ] },
+      { title: 'Give two friends a scene to play', content: [
+        'School: CoachRowan sends a player with a twisted ankle to NurseFern. If the coach is also the older Vale sibling, use Coach Vale at practice and Rowan Vale at home.',
+        'Town: MayorJules needs PilotFinn to fly in supplies. For a mystery, swap the pilot for AgentQuill and make the missing cargo the first clue.',
+      ] },
+    ],
     faqs: [
       { question: 'What is a good Roblox RP name for a town story?', answer: 'BakerLily tells other players where to find your character. For a character who changes jobs often, try MiaMeadows and put the job in the role description.' },
       { question: 'Should my RP name be my Roblox username?', answer: 'A character name can stay inside the story. If the experience offers a roleplay name field, try the character there before changing anything on your account.' },
@@ -267,20 +297,23 @@ export const gameGuides = {
     faqs: [{ question: 'Which tryhard name works if I change agents?', answer: 'Crossfire and AceRoute describe a play rather than an ability. They still fit when you move from duelist to controller.' }],
   },
   'cod/funny': {
-    title: 'Funny COD Names for Warzone & Multiplayer',
-    h1: 'Funny COD Names for Warzone & Multiplayer',
-    description: 'Find funny Call of Duty names for Warzone squads and multiplayer lobbies. Copy DadOnComms, UAVegan or GulagTourist and match a teammate.',
-    heading: 'Lobby jokes and Warzone squad names',
-    lead: 'Try a bad callout, a missing plate or a loadout mistake your squad still brings up.',
+    title: '16 Funny COD Names for Warzone Duos & Squads',
+    h1: 'Funny COD Names for Warzone and Multiplayer',
+    description: 'Pair GulagTourist with BuyMeBack or go solo as UAVegan. Copy 16 funny Call of Duty names, from seven-letter puns to a four-player Warzone joke.',
+    heading: '16 funny Call of Duty names to copy',
+    lead: 'Give NeedPlates to the teammate who always asks for armor and LootTax to the one who takes the last plate. For a solo queue joke, ProneAlone needs no partner.',
     next: ['cool', 'sweaty', 'tryhard'],
-    sections: [{
-      title: 'Turn a squad mishap into a running joke',
-      content: [
-        'Warzone duo: pair GulagTourist with BuyMeBack. The first name sets up the trip and the second sends the bill.',
-        'Loot argument: NeedPlates and LootTax work best when the player holding all the plates takes the second name.',
-        'Multiplayer: FlashMyself explains a bad push. WrongLoadout gives you an excuse for the entire match.',
-      ],
-    }],
+    tools: [duoGenerator, clanGenerator],
+    sections: [
+      { title: 'One bad Warzone rotation, four squad names', content: [
+        'Start with a duo: GulagTourist takes another trip and BuyMeBack sends the bill. If "buy me back" already gets yelled every match, rename the second player GulagSponsor.',
+        'Add PingMyKeys as the driver and LostInGas as the passenger. Now the squad has a reason for missing the circle. For a shared clan name, try Last Circle Taxi.',
+      ] },
+      { title: 'Turn a multiplayer mistake into a solo tag', content: [
+        'FlashMyself is the pick for a player who blinds themselves on entry. If the whole team caught it, change one word to make FlashMySquad.',
+        'WrongLoadout works for a sniper who spawns with a shotgun. For the teammate who brought the right gun and still missed, go with MissedAgain.',
+      ] },
+    ],
     faqs: [
       { question: 'What is a short funny COD name?', answer: 'UAVegan packs a UAV joke into seven letters. LootTax is the same length and works even when your squad never calls in a streak.' },
       { question: 'How do we name a trio for Warzone?', answer: 'Try PingMyKeys, LostInGas and BuyMeBack. The names tell a three-part story without requiring a shared prefix.' },

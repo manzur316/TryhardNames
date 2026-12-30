@@ -94,6 +94,10 @@
       "destination": "/brandable-usernames.html"
     },
     {
+      "source": "/clan-name-generator",
+      "destination": "/clan-name-generator.html"
+    },
+    {
       "source": "/cod/cool",
       "destination": "/cod/cool.html"
     },
@@ -168,6 +172,10 @@
     {
       "source": "/de/valorant",
       "destination": "/de/valorant.html"
+    },
+    {
+      "source": "/duo-name-generator",
+      "destination": "/duo-name-generator.html"
     },
     {
       "source": "/edgy-gamer-tags",
@@ -588,11 +596,6 @@
   ],
   "redirects": [
     {
-      "source": "/clan-name-generator",
-      "destination": "/gamer-names",
-      "permanent": true
-    },
-    {
       "source": "/cool-names",
       "destination": "/gamer-names/cool",
       "permanent": true
@@ -745,6 +748,16 @@
     {
       "source": "/gaming-passport.html",
       "destination": "/gaming-passport",
+      "permanent": true
+    },
+    {
+      "source": "/duo-name-generator.html",
+      "destination": "/duo-name-generator",
+      "permanent": true
+    },
+    {
+      "source": "/clan-name-generator.html",
+      "destination": "/clan-name-generator",
       "permanent": true
     },
     {

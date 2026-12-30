@@ -11,7 +11,7 @@ import PassportSpotlight from './PassportSpotlight.jsx';
 import { drawPicks, firstPick, formatPick, outputFit } from './generatorModel.js';
 import './generator.css';
 
-function SavePick({ name, source, t }) {
+export function SavePick({ name, source, t = english }) {
   const { isFavorite, addFavorite, removeFavorite, isLoading } = useContext(FavoritesContext);
   const { locked, run } = useAsyncLock();
   const saved = isFavorite(name);

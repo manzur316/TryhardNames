@@ -12,6 +12,11 @@ import { PreviewTagStrip } from '../components/PreviewTagStrip.jsx';
 import { useNicknameSymbols } from '../hooks/useNicknameSymbols.js';
 import { copyTextToClipboard } from '@/utils/clipboard.js';
 
+const quickSymbols = [
+  ['★', 'star'], ['♔', 'crown'], ['♡', 'heart'], ['✦', 'sparkle'],
+  ['【】', 'bracket pair'], ['「」', 'corner brackets'],
+];
+
 const symbolFaqs = [
   { question: 'What symbols look good with a short gaming name?', answer: 'Compare ZIP★, ✦ZIP✦ and 【ZIP】. One star keeps the start of the name clear. A matching pair makes the name stand apart in a bio. Plain ZIP is easiest to search.' },
   { question: 'Can I use these symbols in every username?', answer: 'No. A game may accept a star in a profile but reject it in a username. Check the exact field before saving and keep a version with letters only.' },
@@ -64,8 +69,8 @@ const NicknameGeneratorPage = () => {
   return (
     <>
       <SeoHead
-        title="Nickname Symbols - Copy &amp; Paste Stars, Crowns and Brackets"
-        description="Find gaming symbols by name or character. Copy a star, crown or bracket on its own, or preview a complete nickname with matching symbols on both sides."
+        title="Nickname Symbols for Gaming - Copy &amp; Paste Stars and Crowns"
+        description="Copy stars, crowns, hearts and bracket pairs for your gaming name. Preview a nickname like ★ Shadow ★ or 【 Shadow 】 and copy the full name with its symbols."
         jsonLd={[faqPageSchema(symbolFaqs)]}
         path="/nickname-symbols"
       />
@@ -73,7 +78,19 @@ const NicknameGeneratorPage = () => {
       <div className="tn-tools flex-grow min-h-screen">
         <section className="tn-intro">
           <h1>Nickname symbols</h1>
-          <p>Stars, crowns and brackets for gaming names, clan tags and bios.</p>
+          <p>Copy a symbol or frame your gaming name.</p>
+          <div role="group" aria-label="Quick copy symbols and pairs" className="mx-auto mt-4 grid max-w-[196px] grid-cols-3 gap-2 min-[420px]:max-w-[400px] min-[420px]:grid-cols-6">
+            {quickSymbols.map(([symbol, label]) => {
+              const id = 'quick-' + symbol;
+              return (
+                <button key={id} type="button" title={`Copy ${label}`} aria-label={`Copy ${label}: ${symbol}`}
+                  className="inline-flex h-12 items-center justify-center whitespace-nowrap rounded-lg border text-2xl"
+                  onClick={() => handleCopy(symbol, id)}>
+                  {copiedId === id ? <Check size={20} aria-hidden="true" /> : symbol}
+                </button>
+              );
+            })}
+          </div>
         </section>
 
         <AdPlaceholderZone position="top" />

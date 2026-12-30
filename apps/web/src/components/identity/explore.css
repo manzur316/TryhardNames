@@ -51,7 +51,7 @@
   font:700 clamp(15px,1.4cqw,22px)/1 Rajdhani,sans-serif;letter-spacing:.01em;
 }
 .ex-button::before{inset:2px}
-.ex-tools{grid-template-columns:repeat(4,minmax(0,1fr));margin:2.3cqw 0 3cqw}
+.ex-tools{grid-template-columns:repeat(3,minmax(0,1fr));margin:2.3cqw 0 3cqw}
 .ex-tools .ex-cut{--cut:13px;--ex-color:#7893b5;min-height:7.8cqw;padding:1.15cqw;gap:1.4cqw;font:700 1.72cqw/1.1 Rajdhani,sans-serif}
 .ex-tools .ex-cut::before{background:linear-gradient(160deg,#536d972e,transparent 75%),var(--ex-surface)}
 .ex-tools .ex-cut>div{flex:none;width:6.4cqw;display:flex;align-items:center;height:4.25cqw;border-right:1px solid var(--ex-color);padding-inline:.72cqw 1.4cqw;color:#3284ab}

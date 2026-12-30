@@ -36,6 +36,10 @@ test('generated recommendations and editorial links point to registered pages', 
   for (const slug of slugs) {
     const [category, keyword] = slug.split('/');
     const page = getProgrammaticPageBySlug(slug);
+    for (const tool of page.toolLinks ?? []) {
+      assert.ok(APP_REGISTERED_STATIC_PATHS.includes('/' + tool.slug), slug + ' -> ' + tool.slug);
+      assert.ok(getSitemapUrls().some(item => item.path === '/' + tool.slug), tool.slug);
+    }
     const links = [
       ...page.related,
       ...(page.quickLinks || []),
