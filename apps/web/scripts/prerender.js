@@ -40,7 +40,10 @@ for (const route of paths) {
   const root = find(document, node => attr(node, 'id') === 'root');
   head.childNodes = head.childNodes.filter(node => node.tagName !== 'title' && attr(node, 'data-react-helmet') === undefined);
   append(head, parseFragment(rendered.head).childNodes);
-  if (route === '/' && verification) append(head, parseFragment(verification.meta).childNodes);
+  if (route === '/') {
+    append(head, parseFragment('<meta name="msvalidate.01" content="FF2ABEE4EFF507F0CA347AB0E2F27ABF">').childNodes);
+    if (verification) append(head, parseFragment(verification.meta).childNodes);
+  }
   root.childNodes = [];
   append(root, parseFragment(rendered.body).childNodes);
   root.attrs.push({name:'data-prerendered', value:'true'});
