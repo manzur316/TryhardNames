@@ -2,12 +2,14 @@
 import { getAllValidSlugs } from './pageLoader.js';
 import { getAllTopicHubPaths } from '../seo/programmatic/hubs.js';
 import { SITE_ORIGIN } from '../seo/constants.js';
+import { localizedRoutes } from '../seo/locales.js';
 
 const toolPages = ['/stylish-text-generator', '/nickname-symbols', '/gaming-passport'];
 const hubPages = ['/roblox-names', '/gamer-names', '/league-of-legends'];
 
 /** Indexable static routes not covered by hub/tool/dynamic lists */
 const staticPages = [
+  ...localizedRoutes.map(route => route.path),
   '/free-fire-tryhard-names',
   '/about',
   '/contact',

@@ -1,0 +1,18 @@
+.tn-local .tn-generator-hero { letter-spacing: 0; padding-bottom: 42px; }
+.tn-local .tn-generator-intro h1 { letter-spacing: 0; font-size: 3.25rem; overflow-wrap: anywhere; }
+.tn-local .tn-generator-intro p { max-width: 54rem; margin-inline: auto; font-size: 1.25rem; }
+.tn-local .tn-local-guide { width: min(92%, 1080px); margin-inline: auto; padding-top: 0; }
+.tn-local-guide section { margin: 0 0 48px; }
+.tn-local-guide h2 { font-size: 1.625rem; font-weight: 800; margin-bottom: 16px; text-wrap: balance; }
+.tn-local-guide p { max-width: 76ch; line-height: 1.7; color: var(--tn-secondary); }
+.tn-local-guide details { border-top: 1px solid var(--tn-divider); }
+.tn-local-guide summary { padding-block: 16px; cursor: pointer; font-weight: 700; }
+.tn-local-guide details p { padding-bottom: 18px; }
+@media (max-width: 960px) {
+  .tn-local .tn-generator-intro h1 { font-size: 2.5rem; }
+}
+@media (max-width: 600px) {
+  .tn-local .tn-generator-intro h1 { font-size: 1.875rem; }
+  .tn-local .tn-generator-intro p { font-size: 1rem; }
+  .tn-local-guide h2 { font-size: 1.375rem; }
+}

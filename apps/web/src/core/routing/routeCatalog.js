@@ -12,10 +12,12 @@
  */
 
 import { TOPIC_HUB_ROUTES } from '../../seo/programmatic/topicHubRoutes.js';
+import { localizedRoutes } from '../../seo/locales.js';
 import { communityEnabled } from '../../config/communityRelease.js';
 
 /** Exact pathname matches for every static `<Route>` in App.jsx (incl. topic hubs). */
 export const APP_REGISTERED_STATIC_PATHS = Object.freeze([
+  ...localizedRoutes.map(route => route.path),
   '/',
   '/404',
   '/about',

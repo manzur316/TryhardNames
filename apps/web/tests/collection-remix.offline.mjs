@@ -268,6 +268,46 @@ try {
   assert.equal(await input.inputValue(), base);
   await page.locator('.tn-crosslinks a[href="/nickname-symbols"]').click();
   assert.equal(await tag.inputValue(), base);
+  await page.goto(origin + '/fr');
+  await page.locator('#root:not([data-prerendered]) .tn-output-name').waitFor();
+  await responsive('home-fr', '.tn-languages');
+  await page.getByRole('button', { name: 'Filtres', exact: true }).click();
+  await page.getByLabel('Longueur').selectOption('three');
+  await page.getByRole('button', { name: '10 pseudos' }).click();
+  assert.equal(await page.locator('#generator bdi').count(), 10);
+  await page.locator('.tn-local-tabs a[href="/fr/roblox-rivals"]').click();
+  for (const [lang, path] of [['fr', '/fr/roblox-rivals'], ['de', '/de/roblox-rivals'], ['es', '/es/roblox-rivals'], ['en', '/roblox/rivals']]) {
+    if (lang !== 'fr') await page.locator('.tn-languages a[lang="' + lang + '"]').click();
+    await page.waitForURL(origin + path);
+    await page.waitForFunction(({ lang, path }) => document.documentElement.lang === lang &&
+      document.querySelector('link[rel="canonical"]')?.href === 'https://www.tryhardnames.com' + path, { lang, path });
+    assert.equal(await page.locator('link[rel="canonical"]').count(), 1);
+    assert.equal(await page.locator('link[hreflang]').count(), 5);
+    if (lang === 'en') break;
+    await responsive('rivals-' + lang, '.tn-languages');
+    assert.equal(await page.locator('#tn-filters select').first().inputValue(), 'roblox');
+    const first = page.locator('.tn-local-guide li').first();
+    await first.locator('.tn-copy').click();
+    assert.equal(await page.evaluate(() => window.copiedName), await first.locator('bdi').innerText());
+    const save = first.locator('.tn-save');
+    await save.click();
+    await first.locator('.tn-save[aria-pressed="true"]').waitFor();
+    await save.click();
+    await first.locator('.tn-save[aria-pressed="false"]').waitFor();
+  }
+  await page.locator('.tn-languages a[lang="es"]').click();
+  for (const game of ['fortnite', 'valorant']) {
+    await page.locator('.tn-local-tabs a[href="/es/' + game + '"]').click();
+    await page.getByRole('button', { name: 'Filtros', exact: true }).click();
+    assert.equal(await page.locator('#tn-filters select').first().inputValue(), game);
+    await page.getByLabel('Longitud').selectOption('four');
+    await page.getByRole('button', { name: '10 nombres' }).click();
+    const names = await page.locator('#generator bdi').allTextContents();
+    assert.equal(new Set(names).size, 10);
+    assert.ok(names.every(name => name.length === 4));
+  }
+  await page.locator('.tn-local-footer a[href="/about"]').click();
+  await page.waitForFunction(() => document.documentElement.lang === 'en' && !document.querySelector('link[hreflang]'));
   assert.deepEqual(errors, []);
   console.log('Collection generation, filters, route isolation, Korean draw and responsive widths passed.');
 } finally {

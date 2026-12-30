@@ -154,8 +154,40 @@
       "destination": "/cs2/pro.html"
     },
     {
+      "source": "/de",
+      "destination": "/de.html"
+    },
+    {
+      "source": "/de/fortnite",
+      "destination": "/de/fortnite.html"
+    },
+    {
+      "source": "/de/roblox-rivals",
+      "destination": "/de/roblox-rivals.html"
+    },
+    {
+      "source": "/de/valorant",
+      "destination": "/de/valorant.html"
+    },
+    {
       "source": "/edgy-gamer-tags",
       "destination": "/edgy-gamer-tags.html"
+    },
+    {
+      "source": "/es",
+      "destination": "/es.html"
+    },
+    {
+      "source": "/es/fortnite",
+      "destination": "/es/fortnite.html"
+    },
+    {
+      "source": "/es/roblox-rivals",
+      "destination": "/es/roblox-rivals.html"
+    },
+    {
+      "source": "/es/valorant",
+      "destination": "/es/valorant.html"
     },
     {
       "source": "/favorites",
@@ -204,6 +236,22 @@
     {
       "source": "/fortnite/tryhard",
       "destination": "/fortnite/tryhard.html"
+    },
+    {
+      "source": "/fr",
+      "destination": "/fr.html"
+    },
+    {
+      "source": "/fr/fortnite",
+      "destination": "/fr/fortnite.html"
+    },
+    {
+      "source": "/fr/roblox-rivals",
+      "destination": "/fr/roblox-rivals.html"
+    },
+    {
+      "source": "/fr/valorant",
+      "destination": "/fr/valorant.html"
     },
     {
       "source": "/free-fire-tryhard-names",
@@ -697,6 +745,66 @@
     {
       "source": "/gaming-passport.html",
       "destination": "/gaming-passport",
+      "permanent": true
+    },
+    {
+      "source": "/fr.html",
+      "destination": "/fr",
+      "permanent": true
+    },
+    {
+      "source": "/de.html",
+      "destination": "/de",
+      "permanent": true
+    },
+    {
+      "source": "/es.html",
+      "destination": "/es",
+      "permanent": true
+    },
+    {
+      "source": "/fr/fortnite.html",
+      "destination": "/fr/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/de/fortnite.html",
+      "destination": "/de/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/es/fortnite.html",
+      "destination": "/es/fortnite",
+      "permanent": true
+    },
+    {
+      "source": "/fr/roblox-rivals.html",
+      "destination": "/fr/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/de/roblox-rivals.html",
+      "destination": "/de/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/es/roblox-rivals.html",
+      "destination": "/es/roblox-rivals",
+      "permanent": true
+    },
+    {
+      "source": "/fr/valorant.html",
+      "destination": "/fr/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/de/valorant.html",
+      "destination": "/de/valorant",
+      "permanent": true
+    },
+    {
+      "source": "/es/valorant.html",
+      "destination": "/es/valorant",
       "permanent": true
     },
     {

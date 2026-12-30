@@ -4,6 +4,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { parse } from 'parse5';
 import { getPrerenderPaths, prerenderDestination } from '../../src/seo/prerender.js';
 import { absoluteUrl } from '../../src/seo/paths.js';
+import { languages, localeForPath, localizedRoutes } from '../../src/seo/locales.js';
 import { getSeoRouting } from '../../src/seo/routing.js';
 import { communityEnabled } from '../../src/config/communityRelease.js';
 import { adsenseClient, adsenseVerification } from '../../scripts/adsense.js';
@@ -13,6 +14,42 @@ import { gameGuides } from '../../src/seo/programmatic/gameGuides.js';
 const attr = (node, name) => node.attrs?.find(a => a.name === name)?.value;
 function nodes(node) { return [node, ...(node.childNodes || []).flatMap(nodes)]; }
 const read = file => readFileSync(new URL('../../dist/' + file, import.meta.url), 'utf8');
+
+test('translated pages and their originals have reciprocal language links and self canonicals', () => {
+  const sitemap = read('sitemap.xml');
+  const titles = new Set();
+  const descriptions = new Set();
+  const { rewrites } = getSeoRouting();
+  assert.equal(localizedRoutes.length, 12);
+  const paths = new Set(localizedRoutes.flatMap(route => Object.values(route.paths)));
+  assert.equal(paths.size, 16);
+  for (const path of paths) {
+    const route = localeForPath(path);
+    const elements = nodes(parse(read(prerenderDestination(path).slice(1))));
+    assert.equal(attr(elements.find(n => n.tagName === 'html'), 'lang'), route.lang, path);
+    assert.equal(attr(elements.find(n => attr(n, 'property') === 'og:locale'), 'content'), languages[route.lang].locale);
+    assert.deepEqual(elements.filter(n => attr(n, 'rel') === 'canonical').map(n => attr(n, 'href')), [absoluteUrl(path)]);
+    const links = elements.filter(n => n.tagName === 'link' && attr(n, 'rel') === 'alternate');
+    assert.equal(links.length, 5, path);
+    for (const [lang, url] of Object.entries({ ...route.paths, 'x-default': route.paths.en })) {
+      assert.equal(attr(links.find(n => attr(n, 'hreflang') === lang), 'href'), absoluteUrl(url), path);
+      assert.ok(elements.some(n => n.tagName === 'a' && attr(n, 'href') === url), path);
+    }
+    assert.ok(sitemap.includes('<loc>' + absoluteUrl(path) + '</loc>'), path);
+    if (route.lang === 'en') continue;
+    assert.equal(rewrites.find(r => r.source === path)?.destination, path + '.html');
+    assert.equal(elements.filter(n => n.tagName === 'h1').length, 1);
+    const title = elements.find(n => n.tagName === 'title').childNodes[0].value;
+    const description = attr(elements.find(n => attr(n, 'name') === 'description'), 'content');
+    assert.ok(title && !titles.has(title), path);
+    assert.ok(description && !descriptions.has(description), path);
+    titles.add(title);
+    descriptions.add(description);
+    const schemas = elements.filter(n => attr(n, 'type') === 'application/ld+json').map(n => JSON.parse(n.childNodes[0].value));
+    assert.ok(schemas.some(s => s['@type'] === 'FAQPage' && s.inLanguage === route.lang && s.mainEntity.length === 2));
+  }
+  assert.doesNotMatch(read('about.html'), /hreflang=/i);
+});
 
 test('game guides and text tool have distinct search snippets and crawlable links', () => {
   const titles = new Set();

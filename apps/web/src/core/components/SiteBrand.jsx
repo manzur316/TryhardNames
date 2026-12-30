@@ -6,9 +6,9 @@ import './siteBrand.css';
 // The same "a" repeats in both halves of the wordmark.
 const lowerA = 'M10 0H51Q78 0 78 27V80H23Q0 80 0 55Q0 31 23 31H54V26Q54 20 48 20H3ZM54 47H30Q23 47 23 54T30 61H54Z';
 
-export function SiteBrand() {
+export function SiteBrand({ home = '/', label = 'TryHardNames home' }) {
   return (
-    <Link className="tn-brand" to="/" aria-label="TryHardNames home">
+    <Link className="tn-brand" to={home} aria-label={label}>
       <svg className="tn-wordmark" viewBox="0 0 1385 245" width="232" height="41"
         aria-hidden="true" focusable="false" fill="currentColor" fillRule="evenodd">
         <path d="M0 46 41 0H219L180 46H132L112 147 48 196 81 46ZM113 245 137 112 207 75 195 102H242L251 52 308 0 284 153 222 197 233 140H180L169 197Z" />

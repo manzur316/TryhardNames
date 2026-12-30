@@ -1,6 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet';
 import { absoluteUrl, normalizePath } from './paths.js';
+import { languages, localeForPath } from './locales.js';
 import { DEFAULT_OG_IMAGE, DEFAULT_SITE_NAME } from './constants.js';
 
 /**
@@ -31,6 +32,7 @@ const SeoHead = ({
   jsonLd = [],
 }) => {
   const canonical = absoluteUrl(normalizePath(path));
+  const variants = !skipCanonical && !noIndex && localeForPath(path)?.paths;
   const image = ogImage || DEFAULT_OG_IMAGE;
   const robots = noIndex ? 'noindex, nofollow' : 'index, follow';
 
@@ -40,6 +42,9 @@ const SeoHead = ({
       <meta name="description" content={description} />
       <meta name="robots" content={robots} />
       {!skipCanonical && <link rel="canonical" href={canonical} />}
+      {variants && Object.entries({ ...variants, 'x-default': variants.en }).map(([code, url]) =>
+        <link key={code} rel="alternate" hrefLang={code} href={absoluteUrl(url)} />
+      )}
 
       <meta property="og:site_name" content={DEFAULT_SITE_NAME} />
       <meta property="og:type" content={ogType} />
@@ -47,7 +52,7 @@ const SeoHead = ({
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:image" content={image} />
-      <meta property="og:locale" content={lang === 'es' ? 'es_ES' : 'en_US'} />
+      <meta property="og:locale" content={languages[lang]?.locale || languages.en.locale} />
 
       <meta name="twitter:card" content={twitterCard} />
       <meta name="twitter:url" content={canonical} />

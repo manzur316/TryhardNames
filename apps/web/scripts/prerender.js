@@ -32,6 +32,7 @@ const paths = getPrerenderPaths();
 for (const route of paths) {
   const rendered = await renderPage(route);
   const document = parse(template);
+  find(document, node => node.tagName === 'html').attrs.find(a => a.name === 'lang').value = rendered.lang;
   const head = find(document, node => node.tagName === 'head');
   const root = find(document, node => attr(node, 'id') === 'root');
   head.childNodes = head.childNodes.filter(node => node.tagName !== 'title' && attr(node, 'data-react-helmet') === undefined);

@@ -2,7 +2,10 @@
 import React, { Suspense, lazy } from 'react';
 import { communityEnabled } from './config/communityRelease.js';
 import NameHighlightsPage from './pages/NameHighlightsPage.jsx';
-import { Route, Routes, BrowserRouter as Router } from 'react-router-dom';
+import { Route, Routes, BrowserRouter as Router, useLocation } from 'react-router-dom';
+import { localeForPath, localizedRoutes } from './seo/locales.js';
+import './pages/localizedGenerator.css';
+import { LanguageLinks, LocalHeader, LocalFooter } from './core/components/LocaleNavigation.jsx';
 import { ErrorBoundary } from '@/components/ErrorBoundary.jsx';
 import ScrollToTop from '@/components/ScrollToTop.jsx';
 import { Footer } from '@/core/components/Footer.jsx';
@@ -38,6 +41,7 @@ import { TOPIC_HUB_ROUTES } from '@/seo/programmatic/topicHubRoutes.js';
 import MinimalFavoritesPeek from '@/components/MinimalFavoritesPeek.jsx';
 
 // Lazy Loaded Routes
+const LocalizedGeneratorPage = lazy(() => import('./pages/LocalizedGeneratorPage.jsx'));
 const RobloxNamesMainPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesPage })));
 const RobloxNamesCoolPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesCoolPage })));
 const RobloxNamesFunnyPage = lazy(() => import('@/features/robloxNames').then(m => ({ default: m.RobloxNamesFunnyPage })));
@@ -64,6 +68,22 @@ const PageLoader = () => (
   </div>
 );
 
+function SiteLayout({ children }) {
+  const route = localeForPath(useLocation().pathname);
+  const translated = route && route.lang !== 'en';
+  return <>
+    <div className="tn-site flex flex-col min-h-screen bg-background text-foreground">
+      {translated ? <LocalHeader route={route} /> : <Navigation />}
+      {route && <LanguageLinks route={route} />}
+      {!translated && <Breadcrumbs />}
+      <main className="flex-grow flex flex-col">{children}</main>
+      {translated ? <LocalFooter lang={route.lang} /> : <Footer />}
+    </div>
+    <Toaster />
+    {!translated && <MinimalFavoritesPeek />}
+  </>;
+}
+
 function App({ router: AppRouter = Router, location }) {
   return (
     <ErrorBoundary>
@@ -76,13 +96,15 @@ function App({ router: AppRouter = Router, location }) {
                   <LegacyRouteHandler>
                     <FavoritesProvider>
                       <ScrollToTop />
-                      <div className="tn-site flex flex-col min-h-screen bg-background text-foreground">
-                        <Navigation />
-                        <Breadcrumbs />
-                        <main className="flex-grow flex flex-col">
+                      <SiteLayout>
                           <Routes>
                             {/* Core Routes */}
                             <Route path="/" element={<HomePage />} />
+                            {localizedRoutes.map(route => (
+                              <Route key={route.path} path={route.path} element={
+                                <Suspense fallback={null}><LocalizedGeneratorPage key={route.key} route={route} /></Suspense>
+                              } />
+                            ))}
                             <Route path="/stylish-text-generator" element={<StylishTextGeneratorPage />} />
                             <Route path="/nickname-symbols" element={<NicknameSymbolsPage />} />
                             <Route path="/identity-kit" element={<IdentityKitPage />} />
@@ -131,11 +153,7 @@ function App({ router: AppRouter = Router, location }) {
                             {/* Catch-all 404 Route */}
                             <Route path="*" element={<NotFoundPage />} />
                           </Routes>
-                        </main>
-                        <Footer />
-                      </div>
-                      <Toaster />
-                      <MinimalFavoritesPeek />
+                      </SiteLayout>
                     </FavoritesProvider>
                   </LegacyRouteHandler>
                 </RouteGuard>

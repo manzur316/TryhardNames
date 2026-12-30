@@ -23,6 +23,7 @@ export function renderPage(location) {
       const head = Helmet.renderStatic();
       if (failure) return reject(failure);
       resolve({
+        lang: head.htmlAttributes.toComponent().lang || 'en',
         body: Buffer.concat(chunks).toString('utf8'),
         head: head.title.toString() + head.meta.toString() + head.link.toString() + head.script.toString(),
       });
